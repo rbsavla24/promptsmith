@@ -18,6 +18,30 @@ css='''/* real-engine additions: inline conditional parts, textareas */
 .field label .opt{font-weight:400;color:var(--ink-3)}
 .sname .opt,.seg-f legend .opt{font-weight:400;color:var(--ink-3)}
 .fsec details.inner{margin:14px 0 0}
+/* preview: five folding sections, each its own card */
+.doc.sectioned{border:0;padding:0;background:transparent}
+.doc details.psec{white-space:normal;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:0 0 12px;overflow:hidden}
+.doc details.psec:last-child{margin-bottom:0}
+.doc details.psec>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 14px;cursor:pointer;font:600 15.5px/24px var(--font-sans);color:var(--ink);background:var(--surface-sunken)}
+.doc details.psec[open]>summary{border-bottom:1px solid var(--line)}
+.doc details.psec>summary::-webkit-details-marker{display:none}
+.doc details.psec>summary:hover .psec-t{color:var(--brand)}
+.doc details.psec>summary:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
+.doc .psec-chev{width:16px;height:16px;transform:rotate(90deg);transition:transform .15s;color:var(--ink-3)}
+.doc details.psec[open]>summary .psec-chev{transform:rotate(-90deg)}
+.doc .psec-cp,.doc .psec-dl{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink-2);cursor:pointer}
+.doc .psec-cp:hover,.doc .psec-dl:hover{background:var(--surface);border-color:var(--line)}
+.doc .psec-cp:focus-visible,.doc .psec-dl:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.doc .psec-cp.ok{color:var(--brand)}
+.doc .psec-cp .ic,.doc .psec-dl .ic{width:17px;height:17px}
+.doc .psec-cp{margin-left:auto}
+.doc .psec-dl{margin-left:2px}
+@media (max-width:480px){.doc .psec-bar .btn{margin-right:2px}}
+.doc .psec-b{white-space:pre-wrap;padding:12px 14px 14px}
+.doc .psec-none{margin:0;color:var(--ink-3)}
+.doc .psec-bar{white-space:normal;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;color:var(--ink-3);font:500 13px/20px var(--font-sans)}
+.doc .psec-bar .btn{min-height:34px;padding:4px 12px;font-size:13.5px}
+@media (prefers-reduced-motion:reduce){.doc .psec-chev{transition:none}}
 </style>'''
 i=head.rindex('</style>');head=head[:i]+css+head[i+8:]
 js=''
