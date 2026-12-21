@@ -27,5 +27,6 @@ app=pathlib.Path(str(REPO/'app/app.js')).read_text(encoding='utf-8')
 npa=pathlib.Path(str(REPO/'app/npa_app.js')).read_text(encoding='utf-8')
 app=rep(app,'\ndrawReg();\n})();','\n'+npa+'\ndrawReg();\n})();')
 out=head+'\n'+js+'<script>\n'+app+'\n</script>\n</body>\n</html>\n'
+out=out.replace('<title>Rezolv · Prompt builder</title>','<title>Promptsmith</title>').replace('<b>Rezolv</b> <span>Prompt builder</span>','<b>Promptsmith</b>')
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))
