@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Home: search box and the Load a saved setup / Start a new bot buttons sit on one row, the same height; the bot count ("14 bots", or "N matches" while searching) is inside the search box.
 - Home: the "Your voice bots" title, its intro line and the Live tags on bot cards are removed; the count reads "14 bots".
 - Every section of every bot now goes through a Markdown tidy (formatting only, words untouched): headings inside a section start at `##`, ALL-CAPS label lines become `##` headings, a blank line around each heading, no double blank lines. Guarded in build.py.
 - Markdown tidy also: `·` fake bullets become `-` bullets, a bare `<N>` is escaped so it isn't eaten as an HTML tag, a stray `.` after a table row is dropped, and lists get a blank line after a paragraph (so items like `5.` render as list items).

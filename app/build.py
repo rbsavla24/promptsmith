@@ -303,6 +303,9 @@ NAMES2=r"""
    out=[];
   PSEC.forEach(function(p,i){var t=String(psFile(p[0]).text||"");if(t.replace(/<!--[\s\S]*?-->/g,"").trim()==="")return;out.push("# "+T[i]+"\n\n"+inner(t.trim()))});
   return out.join("\n\n")+"\n"};
+ (function(){var q=document.getElementById("q"),c=document.getElementById("regCount"),x=document.getElementById("qX");
+   function fit(){q.style.paddingRight=(c.offsetWidth+(x.hidden?24:52))+"px"}
+   q.addEventListener("input",function(){setTimeout(fit,0)});new MutationObserver(fit).observe(c,{childList:true,characterData:true,subtree:true});window.addEventListener("resize",fit);setTimeout(fit,0)})();
  var ORD=["PDM","UP","BPTP","NPA"];FAMS.sort(function(x,y){return ORD.indexOf(x.id)-ORD.indexOf(y.id)});
  STEPS.when.o.forEach(function(o){if(o[0]==="pre"){o[1]="Pre Due"}if(o[0]==="post"){o[1]="Post Due"}if(o[0]==="npa"){o[1]="NPA / Settlements"}});
  TRAIL.when.pre="Pre Due";TRAIL.when.post="Post Due";TRAIL.when.npa="NPA / Settlements";
@@ -342,8 +345,17 @@ assert len(_re.findall(r'dataset\.cp', out))>=1 and out.count('psAll()')>=2, 'th
 R1('<h1 class="h1" id="homeH" tabindex="-1">Your voice bots</h1>\n      <p class="lead">Every live bot, grouped by the kind of call it makes. Open one to set it up for a client, or answer a few questions to find the right starting point.</p>','<h1 class="h1 vh" id="homeH" tabindex="-1">Voice bots</h1>')
 R1('<span class="live"><i aria-hidden="true"></i>Live</span>','')
 R1('Object.keys(V).length+" live bots"','Object.keys(V).length+" bots"')
+# Home: one row — search and count on the left, Load / Start a new bot on the right, same height
+R1('<div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn quiet" id="ldBtn"></button><button class="btn" id="nbBtn"></button></div>','')
+# the bot count sits inside the search box, left of the clear button; typed text stops before it
+R1('aria-label="Clear the search" hidden></button></div>','aria-label="Clear the search" hidden></button><span class="count q-count" id="regCount" aria-live="polite"></span></div>')
+R1('<span class="count" id="regCount" aria-live="polite"></span>','<div class="tb-actions"><button class="btn quiet" id="ldBtn"></button><button class="btn" id="nbBtn"></button></div>')
 R1('This is the live bot that matches your answers.','This is the bot that matches your answers.')
 out=out.replace('.home-head .t{flex:1;min-width:280px}','.home-head .t{flex:1;min-width:280px}\n#v-home .home-head .t{display:contents}',1)
+out=out.replace('#v-home .home-head .t{display:contents}','#v-home .home-head .t{display:contents}\n#v-home .home-head{margin:0}\n.tb-actions{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}.tb-actions .btn{height:42px}\n@media(max-width:760px){.tb-actions{margin-left:0;width:100%}.tb-actions .btn{flex:1 1 160px;justify-content:center}}',1)
+assert '.tb-actions{' in out
+out=out.replace('.search .q-clear .ic{position:static}','.search .q-clear .ic{position:static}\n.search .q-count{position:absolute;right:14px;top:0;height:42px;display:flex;align-items:center;font-size:13px;color:var(--ink-3);pointer-events:none;white-space:nowrap}\n.search:has(#qX:not([hidden])) .q-count{right:42px}',1)
+assert '.q-count{' in out
 out=out.replace('.live{display:inline-flex;align-items:center;gap:6px;color:var(--ink-3);font-size:13px}\n.live i{width:8px;height:8px;border-radius:50%;background:var(--success)}\n','',1)
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))

@@ -222,6 +222,9 @@ h1,h2,h3,p{margin:0}
 .home-head{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
 .home-head .t{flex:1;min-width:280px}
 #v-home .home-head .t{display:contents}
+#v-home .home-head{margin:0}
+.tb-actions{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}.tb-actions .btn{height:42px}
+@media(max-width:760px){.tb-actions{margin-left:0;width:100%}.tb-actions .btn{flex:1 1 160px;justify-content:center}}
 .toolbar{display:flex;gap:12px;align-items:center;margin-bottom:32px;flex-wrap:wrap}
 .search{position:relative;flex:1;min-width:240px;max-width:420px}
 .search .ic{position:absolute;left:12px;top:12px;color:var(--ink-3)}
@@ -229,6 +232,8 @@ h1,h2,h3,p{margin:0}
 .search input::-webkit-search-cancel-button,.search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
 .search .q-clear{position:absolute;right:5px;top:5px;width:32px;height:32px;border:0;background:none;color:var(--ink-3)}
 .search .q-clear .ic{position:static}
+.search .q-count{position:absolute;right:14px;top:0;height:42px;display:flex;align-items:center;font-size:13px;color:var(--ink-3);pointer-events:none;white-space:nowrap}
+.search:has(#qX:not([hidden])) .q-count{right:42px}
 .search .q-clear:hover{color:var(--ink);background:var(--surface-sunken)}
 .search input::placeholder{color:var(--ink-3)}
 .count{color:var(--ink-3);font-size:14px}
@@ -608,12 +613,12 @@ dialog[open]::backdrop{animation:fade-in var(--dur-overlay-in) var(--ease-out)}
     <div class="t">
       <h1 class="h1 vh" id="homeH" tabindex="-1">Voice bots</h1>
     </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn quiet" id="ldBtn"></button><button class="btn" id="nbBtn"></button></div>
+    
     <input type="file" id="ldFile" accept=".json,application/json" hidden>
   </div>
   <div class="toolbar">
-    <div class="search"><label class="vh" for="q">Search bots</label><span id="qIc"></span><input type="search" id="q" placeholder="Name, days past due or feature" autocomplete="off"><button type="button" class="icon-btn q-clear" id="qX" aria-label="Clear the search" hidden></button></div>
-    <span class="count" id="regCount" aria-live="polite"></span>
+    <div class="search"><label class="vh" for="q">Search bots</label><span id="qIc"></span><input type="search" id="q" placeholder="Name, days past due or feature" autocomplete="off"><button type="button" class="icon-btn q-clear" id="qX" aria-label="Clear the search" hidden></button><span class="count q-count" id="regCount" aria-live="polite"></span></div>
+    <div class="tb-actions"><button class="btn quiet" id="ldBtn"></button><button class="btn" id="nbBtn"></button></div>
   </div>
   <div id="reg"></div>
 </section>
@@ -3840,6 +3845,9 @@ window.__pbCfg=function(){if(!S)return null;return isN()?npaCfg():ecfg()};
    out=[];
   PSEC.forEach(function(p,i){var t=String(psFile(p[0]).text||"");if(t.replace(/<!--[\s\S]*?-->/g,"").trim()==="")return;out.push("# "+T[i]+"\n\n"+inner(t.trim()))});
   return out.join("\n\n")+"\n"};
+ (function(){var q=document.getElementById("q"),c=document.getElementById("regCount"),x=document.getElementById("qX");
+   function fit(){q.style.paddingRight=(c.offsetWidth+(x.hidden?24:52))+"px"}
+   q.addEventListener("input",function(){setTimeout(fit,0)});new MutationObserver(fit).observe(c,{childList:true,characterData:true,subtree:true});window.addEventListener("resize",fit);setTimeout(fit,0)})();
  var ORD=["PDM","UP","BPTP","NPA"];FAMS.sort(function(x,y){return ORD.indexOf(x.id)-ORD.indexOf(y.id)});
  STEPS.when.o.forEach(function(o){if(o[0]==="pre"){o[1]="Pre Due"}if(o[0]==="post"){o[1]="Post Due"}if(o[0]==="npa"){o[1]="NPA / Settlements"}});
  TRAIL.when.pre="Pre Due";TRAIL.when.post="Post Due";TRAIL.when.npa="NPA / Settlements";
