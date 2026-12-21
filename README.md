@@ -1,17 +1,23 @@
 # Promptsmith
 
 **Rezolv's prompt builder for Hindi-English collections voice bots.**
-Pick the kind of call, fill in the client's details, choose how the bot should behave, and get Ringg-ready prompt files — without hand-editing prompts.
+Pick the kind of call, fill in the client's details, choose how the bot should behave, and get clean Markdown prompt files ready for the Ringg and Rezolv panels — without hand-editing prompts.
 
-![Your voice bots](docs/screenshots/home.png)
+![Home page](docs/screenshots/home.png)
 
 ## Use it
 
 1. Download `Promptsmith.html` from the [latest release](../../releases/latest) (or open `dist/index.html`).
 2. Double-click it. It runs in any browser, fully offline — no install, no server, no internet.
-3. Open a bot from **Your voice bots**, or press **Start a new bot** and answer a few questions.
+3. Open a bot from the home page (grouped by loan life cycle: Pre Due → Post Due → Post Due – Broken Promise to Pay → NPA / Settlements), or press **Start a new bot** and answer a few questions.
 4. Fill in **Basics → Payment options → Call behaviour → Escalation**. The live preview shows exactly what changes in the bot and the analyzer as you go.
-5. **Review & build**: copy each file into Ringg, or download the Ringg `.zip`. Save the setup to reload it later.
+5. **Review & build** → **Files**:
+   - **Magic Port ZIP** — the full bot (prompt + configs) for the PromptPort plugin's Magic Port import.
+   - **5 Buckets ZIP** — the five prompt files (`1_First_Message.md` … `5_FAQs.md`). **Copy** gives all five under `# First Message`, `# Objective`, `# Response Guidelines`, `# Conversation Flow`, `# FAQs`.
+   - **Post Call Analyser** — the analyzer prompt.
+   - **PromptSmith Bot-Config** — download the setup to reload it later.
+
+   Import with the PromptPort plugin: on Ringg each file goes into its own field; on Rezolv the plugin fills First message and combines the other four into Main prompt.
 
 | Start a new bot | Set up (NPA settlement) |
 |---|---|
@@ -19,18 +25,20 @@ Pick the kind of call, fill in the client's details, choose how the bot should b
 
 ## Bots included (14)
 
-| Family | Bots | Prompt source |
+| Group (life-cycle order) | Bots | Prompt source |
 |---|---|---|
-| **Pre-due · PDM** — reminder before the due date | Non-NACH w/ PL · LR · HR no PL · HR w/ PL | UP/BPTP Bot Assembly Bench v9.68 |
-| **Post-due · Ultra Pushy (UP)** — overdue, no prior promise | Bucket X (1–30) · Bucket 2 +Field (31–60) · Bucket 3 +Field +Legal (61–90) | Bench v9.68 |
-| **BPTP · Ultra Pushy** — missed promise to pay | Bucket X · Bucket 2 (+Field) · Bucket 3 (+Field +Legal) | Bench v9.68 |
-| **Written-off & long-overdue (NPA)** | Settlement · Waiver · Stabilize · Legal | NPA team's Voice Bot Prompt Builder |
+| **Pre Due** — the EMI isn't due yet | Auto-debit set up — Low risk · keep balance ready<br>Auto-debit set up — High risk · keep balance ready<br>Auto-debit set up — High risk · pay now on the call<br>No auto-debit — Any risk · pay now on the call | UP/BPTP Bot Assembly Bench v9.68 |
+| **Post Due** — overdue, no earlier promise | Bucket X — 1–30 days overdue<br>Bucket 2 — 31–60 days overdue<br>Bucket 3 — 61–90 days overdue | Bench v9.68 |
+| **Post Due – Broken Promise to Pay** — missed a promised date | Bucket X — 1–30 days overdue<br>Bucket 2 — 31–60 days overdue<br>Bucket 3 — 61–90 days overdue | Bench v9.68 |
+| **NPA / Settlements** — long-overdue or written-off | No offer — Recover overdue EMIs<br>Notices sent — Follow up on legal notices<br>Fixed offer — Settle in one or two payments<br>Negotiable offer — Settle, with one extra discount | NPA team's Voice Bot Prompt Builder |
 
-Every bot's output is proven **byte-for-byte identical** to the builder it came from (bot prompt, analyzer and every Ringg file), apart from the deliberate fixes below.
+Every bot's prompt wording is proven identical to the builder it came from, apart from the deliberate changes below. The exported files are also Markdown-cleaned (formatting only — see **Markdown rule**).
 
 ### Deliberate changes vs the original builders
 1. **Bucket X** — the corrupted refusal-close line (`XXNOMATCHXX…`) is repaired.
 2. **Link actions** use the `@||name||` format: `@||send_payment_link||`, `@||resend_payment_link||`, `@||send_nach_registration_link||`.
+3. **Placeholder variables** `@{{token}}`, `@{{tokens}}` and the empty `@{{}}` are removed from the Post Due and Broken Promise bots.
+4. **NPA analyser headings** drop the internal "(v1.0)" label.
 
 ## Repository layout
 
@@ -63,6 +71,15 @@ node tests/pw.js && node tests/pw2.js && node tests/pw_npa.js && node tests/pw_c
 ```
 
 **The 5 Buckets Copy rule (every bot, including bots added later):** on the review page, Copy on the 5 Buckets ZIP row gives all five sections, each under a top-level heading, in this order: `# First Message`, `# Objective`, `# Response Guidelines`, `# Conversation Flow`, `# FAQs`. Everything after First Message is exactly the PromptPort plugin's 2-bucket Main Prompt: empty sections are skipped, sections are separated by one blank line, and a heading inside a section that names a section is written as a setext heading. Each section is byte-for-byte its file in the ZIP. The text comes from `psAll()` in `app/build.py`. `./build.sh` stops if any Copy path copies the raw bot text instead, and `tests/pw_copy.js` checks every bot listed on the home page, so a new bot is covered without changing the test.
+
+**The Markdown rule (every bot, including bots added later):** every section passes through `psFmt()` in `app/build.py` before any Copy, ZIP or Magic Port export. It changes formatting only, never a word:
+- headings inside a section start at `##` (only the five section names are ever `#`), never skip a level, and have a blank line around them;
+- standalone ALL-CAPS label lines (e.g. `STEP 1. IDENTITY`) become `##` headings;
+- `·` fake bullets become `-` bullets; lists get a blank line after a paragraph, so items like `5.` render as list items;
+- a bare `<N>` is escaped so renderers don't drop it as an HTML tag; a stray `.` after a table row is removed;
+- at most one blank line in a row, no trailing spaces; code blocks are left alone.
+
+`./build.sh` stops if any section skips `psFmt()`. Check a change by comparing the words of every section before and after (heading marks ignored) — they must be identical.
 
 **When a source builder changes:** replace its file in `sources/`, regenerate the engine (`node tools/gen_up/gen.js` · `node tools/gen_bptp/build.js sources/UP_BPTP_Bot_Assembly_Bench_v9_68.html engine/raw/bptp.js` · `node tools/gen_pdm/gen.js sources/UP_BPTP_Bot_Assembly_Bench_v9_68.html engine/raw/pdm.js` · `python3 tools/gen_npa/gen.py`), run the parity tests, then `./build.sh` and the end-to-end tests. Record the change in `CHANGELOG.md`.
 
