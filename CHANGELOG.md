@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Every section of every bot now goes through a Markdown tidy (formatting only, words untouched): headings inside a section start at `##`, ALL-CAPS label lines become `##` headings, a blank line around each heading, no double blank lines. Guarded in build.py.
+- Markdown tidy also: `·` fake bullets become `-` bullets, a bare `<N>` is escaped so it isn't eaten as an HTML tag, a stray `.` after a table row is dropped, and lists get a blank line after a paragraph (so items like `5.` render as list items).
 
 - Copy on the 5 Buckets ZIP row now gives all five sections under `#` headings (First Message, Objective, Response Guidelines, Conversation Flow, FAQs), matching the PromptPort plugin's 2-bucket Main Prompt below First Message. A build check and `tests/pw_copy.js` keep it that way for every bot, including new ones.
 - "Your bots" removed from the header path on every page; the PromptSmith logo goes home.
