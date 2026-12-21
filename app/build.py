@@ -338,5 +338,12 @@ assert out.count('window.psAll=function')==1, 'psAll() must be defined exactly o
 assert out.count('window.psFmt=function')==1 and 'psPlain=function(k){return psFmt(p0(k))}' in out, 'every section must go through psFmt() (Markdown tidy)'
 assert not _re.search(r'copied\([^;]{0,80}R2\.bot', out), 'a Copy button copies the raw bot text (R2.bot); route it through psAll()'
 assert len(_re.findall(r'dataset\.cp', out))>=1 and out.count('psAll()')>=2, 'the 5 Buckets Copy is not wired to psAll()'
+# Home: no visible "Your voice bots" title or intro line (a hidden heading stays for screen readers and the skip link); no "Live" tag on bot cards
+R1('<h1 class="h1" id="homeH" tabindex="-1">Your voice bots</h1>\n      <p class="lead">Every live bot, grouped by the kind of call it makes. Open one to set it up for a client, or answer a few questions to find the right starting point.</p>','<h1 class="h1 vh" id="homeH" tabindex="-1">Voice bots</h1>')
+R1('<span class="live"><i aria-hidden="true"></i>Live</span>','')
+R1('Object.keys(V).length+" live bots"','Object.keys(V).length+" bots"')
+R1('This is the live bot that matches your answers.','This is the bot that matches your answers.')
+out=out.replace('.home-head .t{flex:1;min-width:280px}','.home-head .t{flex:1;min-width:280px}\n#v-home .home-head .t{display:contents}',1)
+out=out.replace('.live{display:inline-flex;align-items:center;gap:6px;color:var(--ink-3);font-size:13px}\n.live i{width:8px;height:8px;border-radius:50%;background:var(--success)}\n','',1)
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))
