@@ -41,6 +41,10 @@ rep('/* ---- preview ---- */','/* ---- preview ---- */\n'+pathlib.Path(str(REPO/
 rep('function revealInDoc(el){var d=$("doc"),','function revealInDoc(el){var ps=el.closest("details.psec");if(ps&&!ps.open){ps.open=true;PSOPEN[ps.dataset.s]=true}var d=$("doc"),')
 rep('$("doc").innerHTML=r.html;lastDocHTML=r.html;','$("doc").innerHTML=r.html;sectionize();lastDocHTML=r.html;')
 rep('var first=paintFlashes();if(what&&first&&previewVisible())revealInDoc(first)}','var first=paintFlashes();if(what&&first){psRevealFlashes();if(previewVisible())revealInDoc(first)}}')
+# review page: the bot file is the same 5-section zip as the preview; the analyzer file is always "Bucket 6.md"
+rep(' var botN=c+"_"+fam+"_"+S.v+"_bot.md",anN=c+"_"+fam+"_"+S.v+"_analyzer.md";',' var botN=psZipName(),anN="Bucket 6.md";')
+rep('frow("file",botN,"The full bot prompt",','frow("zip","5 buckets ZIP",botN,')
+rep('if(bt.dataset.dl==="bot"||bt.dataset.dl==="analyzer"){var isB','if(bt.dataset.dl==="bot"){saveBlob(psZip(PSEC.map(function(p){return psFile(p[0])})),botN);toast("Downloaded "+botN,"check");return}\n  if(bt.dataset.dl==="bot"||bt.dataset.dl==="analyzer"){var isB')
 npa=pathlib.Path(str(REPO/'app/npa_app.js')).read_text(encoding='utf-8')
 pathlib.Path(str(REPO/'app/app.js')).write_text(s,encoding='utf-8')
 print("ok")
