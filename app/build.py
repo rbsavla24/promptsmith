@@ -50,7 +50,9 @@ for f in ['up','bptp','pdm','npa']:
 app=pathlib.Path(str(REPO/'app/app.js')).read_text(encoding='utf-8')
 npa=pathlib.Path(str(REPO/'app/npa_app.js')).read_text(encoding='utf-8')
 app=rep(app,'\ndrawReg();\n})();','\n'+npa+'\ndrawReg();\n})();')
+LOGO=open(str(REPO/'assets/logo.svg'),encoding='utf-8').read().strip()
 out=head+'\n'+js+'<script>\n'+app+'\n</script>\n</body>\n</html>\n'
-out=out.replace('<title>Rezolv · Prompt builder</title>','<title>Promptsmith</title>').replace('<b>Rezolv</b> <span>Prompt builder</span>','<b>Promptsmith</b>')
+out=out.replace('<title>Rezolv · Prompt builder</title>','<title>Promptsmith</title>').replace('<b>Rezolv</b> <span>Prompt builder</span>',LOGO.replace('<svg ','<svg class="ps-logo" aria-hidden="true" width="28" height="28" ',1)+'<b>Promptsmith</b>').replace('<title>Promptsmith</title>','<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'+__import__('urllib.parse').parse.quote(LOGO)+'">\n<title>Promptsmith</title>')
+out=out.replace('</style>','button.wordmark#homeLink{align-items:center}.wordmark .ps-logo{display:block;flex:none}</style>',1)
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))
