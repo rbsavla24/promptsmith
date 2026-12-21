@@ -226,5 +226,9 @@ R1('(b[0][1].charAt(0).toLowerCase()+b[0][1].slice(1))','b[0][1]')
 R1('var at=bot.indexOf(c[1]);if(!seen[c[0]]&&at>-1&&(d.length>=3||/["“]/.test(bot.charAt(at-1))))','if(!seen[c[0]]&&(d.length>=3?bot.indexOf(c[1])>-1:(bot.indexOf(\'"\'+c[1])>-1||bot.indexOf("“"+c[1])>-1)))')
 out=out.replace('.kv>div{display:grid;grid-template-columns:minmax(140px,40%) 1fr;','.kv>div{display:grid;grid-template-columns:minmax(min(140px,40%),40%) minmax(0,1fr);')
 R1('.rv-grid{grid-template-columns:1fr}','.rv-grid{grid-template-columns:minmax(0,1fr)}')
+# NPA setup header: no "Set for this call type" lock list
+R1("""<ul class="fixed">'+fx.map(function(x){return'<li>'+ic("lock","sm")+'<span>Set for this call type — '+esc(x.charAt(0).toLowerCase()+x.slice(1))+'</span></li>'}).join("")+'</ul>';""","';")
+# no lock list on any bot's Starting point card
+R1("""<ul class="fixed">'+fx.map(function(x){return'<li>'+ic("lock","sm")+'<span>'+x+'</span></li>'}).join("")+'</ul>';""","';")
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))
