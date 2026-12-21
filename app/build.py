@@ -262,6 +262,6 @@ R1("""<span class="vc-team">'+nw(v.row)+'</span>""","")
 R1('return [c,(typeof PLAIN!=="undefined"&&PLAIN[S.v])||v.name].filter(Boolean).join(" · ")','return [c,String(v.name||"").replace(/\\s*\\/\\s*/g," – ")].filter(Boolean).join(" · ")')
 R1("""<p class="lead" style="margin-top:4px">'+nw(PLAIN[S.v])+' for ""","""<p class="lead" style="margin-top:4px">'+nw(V[S.v].name)+' for """,2)
 # ===== align: last settings card ends level with the preview =====
-out=out.replace('</style>','#form > .fsec:last-child{margin-bottom:0}\n</style>',1)
+out=out.replace('</style>','#form > .fsec:last-child{margin-bottom:0}\n@media(min-width:981px){.rv-grid>div:last-child{align-self:end;top:auto;bottom:24px}}\n</style>',1)
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))
