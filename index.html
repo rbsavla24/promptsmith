@@ -3339,7 +3339,7 @@ function saveBlob(blob,name){if(DL){DL.save({filename:name,data:blob}).catch(fun
 function plainSave(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
 function zipName(){return((S.entity_en.trim()||S.entity.trim()||S.v)).replace(/\s+/g,"_")+"_ringg.zip"}
 function drawOut(){if(isN())return npaOut();var v=V[S.v],c=slug(S.entity_en),fam=v.fam==="PDM"?"PDM":v.fam,pend=signs(),G=[],R=asm(),FL=R.files||{},fnames=Object.keys(FL);
- var botN=c+"_"+fam+"_"+S.v+"_bot.md",anN=c+"_"+fam+"_"+S.v+"_analyzer.md";
+ var botN=psZipName(),anN="Bucket 6.md";
  var JR=S.journey==="custom"?"The client’s own journey ("+S.jsteps.split(/\n/).filter(function(x){return x.trim()}).length+" steps)":"Standard payment page";
  G.push(["Starting point",[["Bot",v.name],["Path",S.trail]]]);
  G.push(["Basics",[["Client (spoken)",S.entity],["Client (English)",S.entity_en],["Agent",S.agent],["Product",S.pdesc],["Customer name variable",S.namevar],["Name the loan product",onoff(S.spl)]]]);
@@ -3361,7 +3361,7 @@ function drawOut(){if(isN())return npaOut();var v=V[S.v],c=slug(S.entity_en),fam
   '</div><button class="btn quiet sm" id="backEdit">'+ic("arrowL","sm")+'Back to setup</button></div>';
  h+='<div class="rv-grid"><section class="card rv-card" aria-labelledby="rvS"><h2 id="rvS">Your settings</h2>'+G.map(function(g){return'<div class="kvg"><h3>'+g[0]+'</h3><dl class="kv">'+g[1].map(function(r){return'<div><dt>'+esc(r[0])+'</dt><dd'+(r[1]?"":' class="none"')+'>'+(r[0]==="Customer name variable"&&r[1]?'<code>'+esc(r[1])+'</code>':esc(r[1]||"—"))+'</dd></div>'}).join("")+'</dl></div>'}).join("")+'</section>';
  h+='<div><section class="card rv-card" aria-labelledby="rvF"><h2 id="rvF">Files</h2>'+
-  frow("file",botN,"The full bot prompt",two("bot",botN))+
+  frow("zip","5 buckets ZIP",botN,two("bot",botN))+
   frow("file",anN,"The analyzer prompt",two("analyzer",anN))+
   frow("zip",zipName(),fnames.length+" files, ready to load into Ringg",'<button class="btn sm" data-dl="zip">'+ic("download","sm")+'Download</button>')+
   '<details class="inner"><summary>'+ic("right","sm")+'What’s inside the zip</summary><ul>'+fnames.map(function(f){return'<li style="align-items:center"><code>'+esc(f)+'</code><span style="flex:1">'+esc(FDESC[f]||"Ringg")+'</span><button class="link" data-cpf="'+esc(f)+'" aria-label="Copy '+esc(f)+'">Copy</button></li>'}).join("")+'</ul></details>'+
@@ -3379,6 +3379,7 @@ function drawOut(){if(isN())return npaOut();var v=V[S.v],c=slug(S.entity_en),fam
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(done,done);else done()}
   if(bt.dataset.cp)copied(bt.dataset.cp==="bot"?R2.bot:R2.analyzer,"the "+(bt.dataset.cp==="bot"?"bot":"analyzer")+" prompt");
   if(bt.dataset.cpf)copied(R2.files[bt.dataset.cpf],bt.dataset.cpf);
+  if(bt.dataset.dl==="bot"){saveBlob(psZip(PSEC.map(function(p){return psFile(p[0])})),botN);toast("Downloaded "+botN,"check");return}
   if(bt.dataset.dl==="bot"||bt.dataset.dl==="analyzer"){var isB=bt.dataset.dl==="bot";saveBlob(new Blob([isB?R2.bot:R2.analyzer],{type:"text/markdown;charset=utf-8"}),isB?botN:anN);toast("Downloaded "+(isB?botN:anN),"check")}
   if(bt.dataset.dl==="json"){var st={};for(var k in S)if(k!=="trail")st[k]=S[k];
    saveBlob(new Blob([JSON.stringify({pb_setup:1,variant:S.v,scope:S.trail,settings:st,built:new Date().toISOString()},null,2)],{type:"application/json"}),c+"_"+S.v+"_setup.json");toast("Settings saved","check")}
