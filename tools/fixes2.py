@@ -111,3 +111,7 @@ for n,pairs in [('up',[('; referenced as `@{{token}}`)',')'),('Do NOT write as `
     f=E/(n+'.js'); s=f.read_text(encoding='utf-8')
     for a,b in pairs: s=rep(s,a,b)
     f.write_text(s,encoding='utf-8'); print(n,'token placeholders removed')
+
+# ---- NPA analysers: no internal version label in the heading ----
+f=E/'npa.js'; s=f.read_text(encoding='utf-8'); n=s.count('Extraction (v1.0)'); assert n>=4, n
+s=s.replace('Extraction (v1.0)','Extraction'); f.write_text(s,encoding='utf-8'); print('npa analyser version labels removed',n)

@@ -230,5 +230,35 @@ R1('.rv-grid{grid-template-columns:1fr}','.rv-grid{grid-template-columns:minmax(
 R1("""<ul class="fixed">'+fx.map(function(x){return'<li>'+ic("lock","sm")+'<span>Set for this call type — '+esc(x.charAt(0).toLowerCase()+x.slice(1))+'</span></li>'}).join("")+'</ul>';""","';")
 # no lock list on any bot's Starting point card
 R1("""<ul class="fixed">'+fx.map(function(x){return'<li>'+ic("lock","sm")+'<span>'+x+'</span></li>'}).join("")+'</ul>';""","';")
+# ===== naming: group · label · title · pills (approved 21 Dec 2026) =====
+NAMES2=r"""
+(function(){
+ var T={up4:["Bucket X","1–30 days overdue",["nolever"]],upb2:["Bucket 2","31–60 days overdue",["field-visit"]],upb3:["Bucket 3","61–90 days overdue",["field-visit","legal"]],
+  bx:["Bucket X","1–30 days overdue",["nolever"]],b2v2:["Bucket 2","31–60 days overdue",["field-visit"]],b3:["Bucket 3","61–90 days overdue",["field-visit","legal"]],
+  pdmLR:["Auto-debit set up","Low risk · keep balance ready",["remind"]],pdmHR:["Auto-debit set up","High risk · keep balance ready",["bounce"]],
+  pdmHRP:["Auto-debit set up","High risk · pay now on the call",["pay-link"]],pdmNN:["No auto-debit","Any risk · pay now on the call",["pay-link","nach-pitch"]],
+  npa_settlement:["Fixed offer","Settle in one or two payments",["credit"]],npa_waiver:["Negotiable offer","Settle, with one extra discount",["counter"]],
+  npa_stabilize:["No offer","Recover overdue EMIs",["field-visit","legal"]],npa_legal:["Notices sent","Follow up on legal notices",["branchpay","legal"]]};
+ var G={UP:["Post Due","The EMI is overdue, and the customer never promised a payment date."],BPTP:["Post Due – Broken Promise to Pay","The EMI is overdue, and the customer missed a date they promised."],PDM:["Pre Due","The EMI isn’t due yet. A reminder before the due date."],NPA:["NPA / Settlements","Long-overdue or written-off loans: settle, recover, or follow up on legal notices."]};
+ var od=dpdLabel;dpdLabel=function(v){return v.eb2||od(v)};
+ FAMS.forEach(function(f){if(!G[f.id])return;f.name=G[f.id][0];f.sub=G[f.id][1];FAMDESC[f.id]=G[f.id][1];
+  f.ids.forEach(function(id){if(!T[id])return;var v=V[id];v.eb2=T[id][0];PLAIN[id]=T[id][1];v.flags=T[id][2];v.row=f.name;v.name=f.name+" · "+T[id][1]})});
+ FAMS.filter(function(f){return f.id==="PDM"})[0].ids=["pdmLR","pdmHR","pdmHRP","pdmNN"];
+ STEPS.when.o.forEach(function(o){if(o[0]==="pre"){o[1]="Pre Due"}if(o[0]==="post"){o[1]="Post Due"}if(o[0]==="npa"){o[1]="NPA / Settlements"}});
+ TRAIL.when.pre="Pre Due";TRAIL.when.post="Post Due";TRAIL.when.npa="NPA / Settlements";
+ STEPS.ptp.h="A missed promise uses the Post Due – Broken Promise to Pay bots; otherwise the Post Due bots.";
+ STEPS.ptp.o=[["yes","Yes, a promise was missed","Broken Promise to Pay bots"],["no","No earlier promise","Post Due bots"]];
+ TRAIL.ptp={yes:"Broken promise",no:"No earlier promise"};
+ TR0={up4:"Post Due › No earlier promise › 1–30 days",upb2:"Post Due › No earlier promise › 31–60 days",upb3:"Post Due › No earlier promise › 61–90 days",bx:"Post Due › Broken promise › 1–30 days",b2v2:"Post Due › Broken promise › 31–60 days",b3:"Post Due › Broken promise › 61–90 days",
+  pdmNN:"Pre Due › No auto-debit",pdmLR:"Pre Due › Auto-debit set up › Low risk",pdmHR:"Pre Due › Auto-debit set up › High risk › Rely on auto-debit",pdmHRP:"Pre Due › Auto-debit set up › High risk › Pay on call",
+  npa_settlement:"NPA / Settlements › Fixed offer",npa_waiver:"NPA / Settlements › Negotiable offer",npa_stabilize:"NPA / Settlements › No offer › No notices",npa_legal:"NPA / Settlements › No offer › Notices sent"};
+ TRAIL.npa_offer={fixed:"Fixed offer",nego:"Negotiable offer",none:"No offer"};TRAIL.npa_legal={yes:"Notices sent",no:"No notices"};
+ FLAGW.nolever="No field visit or legal";FLAGW.remind="Reminder only";FLAGW.bounce="Mentions earlier bounce";FLAGW["pay-link"]="Payment link";FLAGW["nach-pitch"]="Auto-debit sign-up";FLAGW.credit="Credit-report option";FLAGW.counter="Counter-offers to your team";FLAGW.branchpay="Branch payment";FLAGW["field-visit"]="Field visit";FLAGW.legal="Legal notice";
+})();
+"""
+i=out.rindex('\ndrawReg();\n})();'); out=out[:i]+'\n'+NAMES2+out[i:]
+R1("""<span class="vc-team">'+nw(v.row)+'</span>""","")
+R1('return [c,(typeof PLAIN!=="undefined"&&PLAIN[S.v])||v.name].filter(Boolean).join(" · ")','return [c,String(v.name||"").replace(/\\s*\\/\\s*/g," – ")].filter(Boolean).join(" · ")')
+R1("""<p class="lead" style="margin-top:4px">'+nw(PLAIN[S.v])+' for ""","""<p class="lead" style="margin-top:4px">'+nw(V[S.v].name)+' for """,2)
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))
