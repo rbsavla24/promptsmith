@@ -1,0 +1,31 @@
+import pathlib as _pl
+REPO=_pl.Path(__file__).resolve().parents[1]
+import pathlib
+R=str(REPO/'design/approved_design.html')
+L=pathlib.Path(R).read_text(encoding='utf-8').split('\n')
+head='\n'.join(L[:636])  # through line 636 (before <script>)
+def rep(s,old,new):
+    assert s.count(old)==1,old
+    return s.replace(old,new)
+head=rep(head,'    <span class="pill" title="Prompt text in this build is sample text, not the stored goldens">Sample text</span>\n','')
+head=rep(head,'    <button class="btn" id="nbBtn"></button>','    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn quiet" id="ldBtn"></button><button class="btn" id="nbBtn"></button></div>\n    <input type="file" id="ldFile" accept=".json,application/json" hidden>')
+head=rep(head,'<title>','<meta name="claude:search" content="A prompt builder for Hindi-English collections voice bots. Pick a pre-due, post-due or NPA (written-off and long-overdue: settlement, EMI recovery, legal-notice follow-up) bot, fill in client details and settings, watch the live prompt preview update, then copy the bot prompt, analyzer and Ringg files or download the ZIP. Calm green-accented form layout with a three-column set-up screen.">\n<title>')
+css='''/* real-engine additions: inline conditional parts, textareas */
+.blk.in{display:inline;padding:1px 3px;margin:0;border-radius:5px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.field textarea{display:block;width:100%;min-height:104px;padding:10px 12px;border:1.5px solid var(--line-strong);border-radius:var(--radius-md);background:var(--surface);color:var(--ink);font:400 15px/22px var(--font-sans);resize:vertical}
+.field textarea::placeholder{color:var(--ink-3)}
+.field textarea:focus{border-color:var(--brand)}
+.field label .opt{font-weight:400;color:var(--ink-3)}
+.sname .opt,.seg-f legend .opt{font-weight:400;color:var(--ink-3)}
+.fsec details.inner{margin:14px 0 0}
+</style>'''
+i=head.rindex('</style>');head=head[:i]+css+head[i+8:]
+js=''
+for f in ['up','bptp','pdm','npa']:
+    js+='<script>\n'+pathlib.Path(str(REPO/'engine')+'/%s.js'%f).read_text(encoding='utf-8').replace('</script','<\\/script')+'\n</script>\n'
+app=pathlib.Path(str(REPO/'app/app.js')).read_text(encoding='utf-8')
+npa=pathlib.Path(str(REPO/'app/npa_app.js')).read_text(encoding='utf-8')
+app=rep(app,'\ndrawReg();\n})();','\n'+npa+'\ndrawReg();\n})();')
+out=head+'\n'+js+'<script>\n'+app+'\n</script>\n</body>\n</html>\n'
+pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
+print(len(out))

@@ -1,0 +1,152 @@
+/* Rezolv Prompt Builder — generated from tokens.json */
+:root, [data-theme="light"] {
+  --canvas: #f6f4ef; /* Page background behind everything. */
+  --surface: #ffffff; /* Cards, panels, inputs, the top bar. */
+  --surface-sunken: #efece5; /* Wells inside a card: the prompt preview, a sub-group of settings, table stripes. */
+  --line: #e2ded5; /* Hairline dividers and card borders. */
+  --line-strong: #8a8f88; /* Input and control borders (meets 3:1 on surface and canvas). */
+  --ink: #1b2320; /* Primary text and headings on canvas, surface and surface-sunken. */
+  --ink-2: #454e4a; /* Secondary text: descriptions and help lines on canvas, surface and surface-sunken. */
+  --ink-3: #5f6763; /* Muted text: meta lines, captions and placeholders on canvas, surface and surface-sunken. */
+  --brand: #0f6b5f; /* Primary actions, selected states, links and the focus ring. */
+  --brand-hover: #0b564c; /* Hover and pressed state of brand fills. */
+  --on-brand: #ffffff; /* Text and icons on a brand fill. */
+  --brand-soft: #e2efeb; /* Selected-choice background, included-part highlight, active nav item. */
+  --brand-ink: #0b4a42; /* Text on brand-soft. */
+  --value-soft: #fbefd5; /* Background behind a real value the user typed, inside the prompt preview. */
+  --value-ink: #6e4507; /* Text of a filled value on value-soft. */
+  --attention: #8a5300; /* Things still to do: a missing detail, a pending sign-off. Never an error. */
+  --attention-soft: #fdf3e1; /* Background for attention notes and missing-value chips. */
+  --attention-line: #e8c27e; /* Border of attention notes. */
+  --danger: #b3261e; /* True errors only: an invalid number, a time that cannot work. */
+  --danger-soft: #fbeae8; /* Background behind a danger message. */
+  --success: #1d6b45; /* Done states: all details valid, sign-off attached, copied. */
+  --success-soft: #e5f2ea; /* Background behind a success note. */
+  --removed-soft: #f4ece8; /* Background of a removed prompt part (shown only on request). */
+  --removed-ink: #6e4434; /* Text of a removed prompt part on removed-soft. */
+  --shadow-card: 0 1px 2px rgba(27,35,32,0.06), 0 1px 1px rgba(27,35,32,0.04); /* Resting cards. */
+  --shadow-raised: 0 8px 24px rgba(27,35,32,0.10), 0 2px 6px rgba(27,35,32,0.06); /* Dialogs, the sticky action bar, toasts. */
+}
+[data-theme="dark"] {
+  --canvas: #141816;
+  --surface: #1c211f;
+  --surface-sunken: #232927;
+  --line: #323a37;
+  --line-strong: #6c7570;
+  --ink: #eef1ee;
+  --ink-2: #c3cbc6;
+  --ink-3: #a2aba6;
+  --brand: #5cc3b1;
+  --brand-hover: #7fd3c4;
+  --on-brand: #0c1f1b;
+  --brand-soft: #173a34;
+  --brand-ink: #9fe0d3;
+  --value-soft: #3a2e15;
+  --value-ink: #f2cf8c;
+  --attention: #f0b65c;
+  --attention-soft: #352915;
+  --attention-line: #6a5023;
+  --danger: #ff8a80;
+  --danger-soft: #3a1d1b;
+  --success: #7ad3a2;
+  --success-soft: #173226;
+  --removed-soft: #2e2422;
+  --removed-ink: #e0b5a6;
+  --shadow-card: 0 1px 2px rgba(0,0,0,0.4);
+  --shadow-raised: 0 10px 28px rgba(0,0,0,0.55);
+}
+:root {
+  --space-1: 4px; /* Icon-to-label gap. */
+  --space-2: 8px; /* Between chips; inside compact controls. */
+  --space-3: 12px; /* Between related fields. */
+  --space-4: 16px; /* Control padding; gap between cards in a grid. */
+  --space-5: 24px; /* Card padding. */
+  --space-6: 32px; /* Between page sections. */
+  --space-7: 48px; /* Page top and bottom margins. */
+  --radius-sm: 6px; /* Chips, badges, small buttons. */
+  --radius-md: 10px; /* Inputs, buttons, choice rows. */
+  --radius-lg: 16px; /* Cards, panels, dialogs. */
+  --radius-pill: 999px; /* Toggles, segmented controls, status pills. */
+  --font-sans: "Hind", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --text-display: 600 30px/36px var(--font-sans); /* One page title per screen. */
+  --text-title: 600 22px/30px var(--font-sans); /* Wizard questions, card group titles. */
+  --text-heading: 600 17px/24px var(--font-sans); /* Section headings inside a card. */
+  --text-body: 400 15px/23px var(--font-sans); /* Default text, choice labels, form values. */
+  --text-body-strong: 600 15px/23px var(--font-sans); /* Setting names, choice titles. */
+  --text-small: 400 13.5px/20px var(--font-sans); /* Help text under a setting, meta lines. */
+  --text-label: 600 13px/18px var(--font-sans); /* Field labels and badges. Sentence case, never all caps. */
+  --text-caption: 500 12px/16px var(--font-sans); /* Smallest text: counts, timestamps. */
+  --text-prompt: 400 15px/26px var(--font-sans); /* The assembled prompt preview, Hindi and English mixed. */
+  --text-code: 400 12.5px/18px var(--font-mono); /* File names and runtime variables like @{{due_date}} only. */
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-strong {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 23px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.prompt {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 26px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}

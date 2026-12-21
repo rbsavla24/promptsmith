@@ -1,0 +1,49 @@
+{
+  "tool": "Voice Bot Prompt Builder",
+  "schema_version": "1.0",
+  "goldens_hash": "6bae0b45ec0c",
+  "archetype": "legal",
+  "preset": "Standard",
+  "preset_changed": false,
+  "values": {
+    "bank_name": "Sample Finance",
+    "agent_name": "Asha",
+    "agent_gender": "female",
+    "toll_free": "1800 000 0000",
+    "branch_open": "10:00",
+    "branch_close": "14:00",
+    "call_window_start": "09:00",
+    "call_window_end": "19:00",
+    "bureau_word": "CIBIL",
+    "language_switch": "explicit_request",
+    "operating_model": "branch",
+    "loan_digits_source": "function",
+    "pay_link": false,
+    "link_channels": "WhatsApp and SMS",
+    "part_payment": true,
+    "mention_credit": true,
+    "callback_offer": true,
+    "settlement_request_reply": "plain_no",
+    "ptp_window_days": 3,
+    "pay_bbps": false,
+    "bbps_biller_name": "",
+    "bbps_biller_alt": "",
+    "bbps_number_label": "loan account number",
+    "bbps_apps": "Google Pay, PhonePe, Paytm, CRED",
+    "pay_app": false,
+    "app_name": "",
+    "app_journey": {
+      "mode": "standard",
+      "steps": []
+    },
+    "link_journey": {
+      "mode": "standard",
+      "steps": []
+    },
+    "keys_include_other_text": false,
+    "runtime_aliases": {},
+    "mod_legal_settlement_offer": false
+  },
+  "approvals": [],
+  "saved_at": "2026-12-21T10:00:00.000Z"
+}

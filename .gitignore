@@ -1,0 +1,7 @@
+app/app.js
+tests/out/
+tests/shots/
+node_modules/
+__pycache__/
+*.zip
+.DS_Store

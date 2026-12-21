@@ -1,0 +1,109 @@
+{
+  "manifestVersion": 3,
+  "name": "Rezolv Prompt Builder",
+  "namespace": "RezolvPB",
+  "files": [
+    "components/ActionBar/README.md",
+    "components/Badge/README.md",
+    "components/Button/README.md",
+    "components/ChoiceCard/README.md",
+    "components/Field/README.md",
+    "components/FileRow/README.md",
+    "components/Notice/README.md",
+    "components/OptionTile/README.md",
+    "components/PromptPreview/README.md",
+    "components/SectionNav/README.md",
+    "components/Segmented/README.md",
+    "components/SignoffDialog/README.md",
+    "components/Switch/README.md",
+    "components/Toast/README.md",
+    "components/TopBar/README.md",
+    "components/VariantCard/README.md",
+    "components/bundle.css",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "ActionBar",
+      "group": "Feedback",
+      "summary": "ActionBar is the sticky bar at the bottom of the settings screen: what's left, and the one next step."
+    },
+    {
+      "name": "Badge",
+      "group": "Content",
+      "summary": "Badge labels a status or attribute in a few words."
+    },
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "Button runs one action; use primary for the single next step on a screen, secondary for alternatives and quiet for low-weight links like \"Start over\"."
+    },
+    {
+      "name": "ChoiceCard",
+      "group": "Inputs",
+      "summary": "ChoiceCard is one answer in the new-bot wizard: a large radio with a title and a one-line consequence."
+    },
+    {
+      "name": "Field",
+      "group": "Inputs",
+      "summary": "Field is a labelled text input with help, and a live hint that either says what's still needed or how the bot will speak the value."
+    },
+    {
+      "name": "FileRow",
+      "group": "Content",
+      "summary": "FileRow lists one output file with what it's for and its action."
+    },
+    {
+      "name": "Notice",
+      "group": "Feedback",
+      "summary": "Notice is an inline message block with an icon, a short title and one line of next step."
+    },
+    {
+      "name": "OptionTile",
+      "group": "Inputs",
+      "summary": "OptionTile is a multi-select tile for choosing payment routes or escalation paths."
+    },
+    {
+      "name": "PromptPreview",
+      "group": "Content",
+      "summary": "PromptPreview renders the assembled bot or analyzer prompt so the person can read exactly what the bot will say."
+    },
+    {
+      "name": "SectionNav",
+      "group": "Navigation",
+      "summary": "SectionNav is the left rail of the settings screen: each section with a step mark and how much is left, so the person always knows what remains."
+    },
+    {
+      "name": "Segmented",
+      "group": "Inputs",
+      "summary": "Segmented picks one of 2–4 short options inline."
+    },
+    {
+      "name": "SignoffDialog",
+      "group": "Feedback",
+      "summary": "SignoffDialog collects the approver and reference for a review-gated setting without cluttering the settings list."
+    },
+    {
+      "name": "Switch",
+      "group": "Inputs",
+      "summary": "Switch is a setting row: an on/off switch, its name and one help line saying what the bot will do when it's on."
+    },
+    {
+      "name": "Toast",
+      "group": "Feedback",
+      "summary": "Toast confirms a quick action that has no other visible result, like copying."
+    },
+    {
+      "name": "TopBar",
+      "group": "Navigation",
+      "summary": "TopBar is the light header on every screen: wordmark, a breadcrumb that says where the person is, and quiet global controls."
+    },
+    {
+      "name": "VariantCard",
+      "group": "Content",
+      "summary": "VariantCard shows one bot variant in the home grid: its band, a one-sentence plain-language description, its levers and that it is live."
+    }
+  ],
+  "assetGroups": []
+}

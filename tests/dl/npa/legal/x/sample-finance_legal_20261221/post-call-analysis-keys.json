@@ -1,0 +1,397 @@
+{
+  "format": "promptport/post-call-analysis-keys",
+  "version": 1,
+  "exportedAt": "2026-12-21T10:00:00.000Z",
+  "source": {
+    "dashboard": "ringg",
+    "bot": "Sample Finance Legal-notice follow-up – Standard"
+  },
+  "keys": [
+    {
+      "name": "reason",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "ptp_date",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "lb_switch",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "f1_engaged",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "f6b_method",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "objections",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "ptp_amount",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "ptp_window",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "amount_type",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "answered_by",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "disposition",
+      "type": "String",
+      "required": true,
+      "default": "NC"
+    },
+    {
+      "name": "income_date",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "levers_used",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "n_user_turn",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "ignored_turn",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "ignored_what",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "status_error",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "emi_frequency",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "f7_bot_closed",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "hardship_type",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "ptp_condition",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "sentiment_end",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "pp_paid_amount",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "asked_for_human",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "drop_off_reason",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "ptp_amount_type",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "reported_status",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "sentiment_start",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "disposition_date",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "disposition_time",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "disposition_turn",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "emi_day_of_month",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "f6_response_type",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "repetition_count",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "callback_datetime",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "f4a_amount_stated",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "f4b_waiver_stated",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "new_contact_owner",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "next_call_context",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "payment_ask_count",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "disposition_reason",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "missed_signal_turn",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "new_contact_number",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "commitment_strength",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "drop_off_after_step",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "f4c_deadline_stated",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "final_agreed_amount",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "final_intent_amount",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "missed_signal_quote",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "conflicting_offer_by",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "disposition_relative",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "emi_amount_requested",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "f3_loan_acknowledged",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "income_date_relative",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "loan_awareness_level",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "pp_balance_remaining",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "unanswered_questions",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "waiver_reveal_timing",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "bot_hardship_response",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "customer_final_intent",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "f2_identity_confirmed",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "lb_language_requested",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "new_contact_preferred",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "final_intent_condition",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "full_closure_requested",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "customer_offered_amount",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "ptp_read_back_confirmed",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "conflicting_offer_amount",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "final_blocking_objection",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "customer_understood_offer",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "positive_channel_affinity",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "concession_before_ask_type",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "concessions_offered_by_bot",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "customer_offered_instalments",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "customer_asked_to_repeat_count",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "different_settlement_requested",
+      "type": "String",
+      "required": true
+    },
+    {
+      "name": "different_settlement_offered_previously",
+      "type": "String",
+      "required": true
+    }
+  ]
+}
