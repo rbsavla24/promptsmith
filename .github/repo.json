@@ -1,0 +1,8 @@
+{
+  "name": "promptsmith",
+  "description": "Rezolv's offline prompt builder for Hindi-English collections voice bots — PDM, UP, BPTP and NPA bots, Ringg-ready export.",
+  "private": true,
+  "topics": ["voice-bot", "prompt-engineering", "collections", "ringg", "hindi", "prompt-builder"],
+  "has_wiki": false,
+  "has_projects": false
+}

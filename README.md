@@ -1,45 +1,69 @@
-# promptsmith
+# Promptsmith
 
-Rezolv's prompt builder for Hindi-English collections voice bots. One offline HTML file: pick a bot, fill in the client details and settings, watch the live prompt, then copy or download the bot prompt, analyzer and Ringg files.
+**Rezolv's prompt builder for Hindi-English collections voice bots.**
+Pick the kind of call, fill in the client's details, choose how the bot should behave, and get Ringg-ready prompt files — without hand-editing prompts.
 
-**Open:** `dist/index.html` (double-click; no server, no internet needed).
+![Your voice bots](docs/screenshots/home.png)
 
-## Bot families
+## Use it
 
-| Family | Bots | Source of the prompts |
+1. Download `Promptsmith.html` from the [latest release](../../releases/latest) (or open `dist/index.html`).
+2. Double-click it. It runs in any browser, fully offline — no install, no server, no internet.
+3. Open a bot from **Your voice bots**, or press **Start a new bot** and answer a few questions.
+4. Fill in **Basics → Payment options → Call behaviour → Escalation**. The live preview shows exactly what changes in the bot and the analyzer as you go.
+5. **Review & build**: copy each file into Ringg, or download the Ringg `.zip`. Save the setup to reload it later.
+
+| Start a new bot | Set up (NPA settlement) |
+|---|---|
+| ![New bot](docs/screenshots/new-bot.png) | ![Set up](docs/screenshots/npa-setup.png) |
+
+## Bots included (14)
+
+| Family | Bots | Prompt source |
 |---|---|---|
-| Pre-due · PDM | Non-NACH w/ PL, LR, HR no PL, HR w/ PL | UP/BPTP Bot Assembly Bench v9.68 |
-| Post-due · Ultra Pushy (UP) | Bucket X, Bucket 2 (+Field), Bucket 3 (+Field +Legal) | Bench v9.68 |
-| BPTP · Ultra Pushy | Bucket X, Bucket 2 (+Field), Bucket 3 (+Field +Legal) | Bench v9.68 |
-| Written-off & long-overdue (NPA) | Settlement, Waiver, Stabilize, Legal | NPA team's Voice Bot Prompt Builder |
+| **Pre-due · PDM** — reminder before the due date | Non-NACH w/ PL · LR · HR no PL · HR w/ PL | UP/BPTP Bot Assembly Bench v9.68 |
+| **Post-due · Ultra Pushy (UP)** — overdue, no prior promise | Bucket X (1–30) · Bucket 2 +Field (31–60) · Bucket 3 +Field +Legal (61–90) | Bench v9.68 |
+| **BPTP · Ultra Pushy** — missed promise to pay | Bucket X · Bucket 2 (+Field) · Bucket 3 (+Field +Legal) | Bench v9.68 |
+| **Written-off & long-overdue (NPA)** | Settlement · Waiver · Stabilize · Legal | NPA team's Voice Bot Prompt Builder |
 
-## How it is made
+Every bot's output is proven **byte-for-byte identical** to the builder it came from (bot prompt, analyzer and every Ringg file), apart from the deliberate fixes below.
+
+### Deliberate changes vs the original builders
+1. **Bucket X** — the corrupted refusal-close line (`XXNOMATCHXX…`) is repaired.
+2. **Link actions** use the `@||name||` format: `@||send_payment_link||`, `@||resend_payment_link||`, `@||send_nach_registration_link||`.
+
+## Repository layout
 
 ```
-sources/            original builders (the source of truth for prompt text)
-tools/gen_*/        lift each builder's templates + assembly code verbatim → engine/raw/*.js
-tests/test_*.js     parity: drive the original builder in a browser, compare output byte-for-byte with engine/raw
-tools/apply_fixes.py  Rezolv's deliberate changes on top → engine/*.js
-app/                UI (approved design in design/) + build.py → dist/index.html
-tests/pw*.js        end-to-end checks of dist/index.html
+dist/index.html       the builder (single offline file) — this is what people use
+sources/              original builders: source of truth for all prompt text
+tools/gen_*/          lift each builder's templates + assembly code verbatim → engine/raw/
+engine/raw/           generated engines, untouched
+tools/apply_fixes.py  Rezolv's deliberate changes → engine/
+app/                  UI code; build.py assembles dist/index.html
+design/               approved design system (tokens, components, rules)
+spec/                 forms and flows extracted from the source builders
+tests/                parity tests (vs originals) and end-to-end tests (dist)
 ```
 
-Deliberate changes vs the original builders (`tools/apply_fixes.py`):
-1. Bucket X: the corrupted `XXNOMATCHXX…` refusal-close line is repaired.
-2. Link actions use `@||send_payment_link||`, `@||resend_payment_link||`, `@||send_nach_registration_link||`.
+## Develop
 
-## Rebuild and test
-
-Needs Python 3 and Node 18+ with Playwright (`npm i playwright && npx playwright install chromium`).
+Needs Python 3.9+ and Node 18+ with Playwright (`npm i playwright && npx playwright install chromium`).
 
 ```bash
-./build.sh                                     # engine/raw → engine → dist/index.html
-node tests/test_up.js && node tests/test_bptp.js && node tests/test_pdm.js && node tests/test_npa.js   # parity with originals
-node tests/pw.js && node tests/pw2.js && node tests/pw_npa.js      # end-to-end on dist
+./build.sh
 ```
 
-When a source builder changes: replace the file in `sources/`, regenerate (`node tools/gen_up/gen.js`, `node tools/gen_pdm/gen.js <bench> engine/raw/pdm.js`, `node tools/gen_bptp/build.js <bench> engine/raw/bptp.js`, `python3 tools/gen_npa/gen.py`), run the parity tests, then `./build.sh`.
+```bash
+node tests/test_up.js && node tests/test_bptp.js && node tests/test_pdm.js && node tests/test_npa.js
+```
 
-Design system: `design/system/` (tokens, components, rules). Specs extracted from the source builders: `spec/`.
+```bash
+node tests/pw.js && node tests/pw2.js && node tests/pw_npa.js
+```
 
-**Private:** this repo contains production prompts. Keep it private.
+**When a source builder changes:** replace its file in `sources/`, regenerate the engine (`node tools/gen_up/gen.js` · `node tools/gen_bptp/build.js sources/UP_BPTP_Bot_Assembly_Bench_v9_68.html engine/raw/bptp.js` · `node tools/gen_pdm/gen.js sources/UP_BPTP_Bot_Assembly_Bench_v9_68.html engine/raw/pdm.js` · `python3 tools/gen_npa/gen.py`), run the parity tests, then `./build.sh` and the end-to-end tests. Record the change in `CHANGELOG.md`.
+
+## Confidential
+
+This repository contains Rezolv's production prompts. Keep it **private**. See [LICENSE](LICENSE).

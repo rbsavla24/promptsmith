@@ -1,0 +1,12 @@
+# Changelog
+
+## v1.0.0 — 2026-12-21
+
+First release.
+
+- One offline builder for 14 collections voice bots in four families: Pre-due PDM (4), Post-due Ultra Pushy (3), BPTP Ultra Pushy (3), and written-off / long-overdue NPA (4: settlement, waiver, stabilize, legal).
+- Guided "Start a new bot" questions; set-up with live bot and analyzer preview and a note of what each change did; sign-offs for review-gated settings; Review & build with per-file copy/download, Ringg zip, and save/load setup.
+- Prompts lifted verbatim from the UP/BPTP Bot Assembly Bench v9.68 and the NPA Voice Bot Prompt Builder; parity proven byte-for-byte (UP 21, BPTP 22, PDM 34, NPA 37 configurations).
+- Fixed: corrupted `XXNOMATCHXX` refusal-close line in Post-due Bucket X.
+- Changed: link actions use `@||send_payment_link||`, `@||resend_payment_link||`, `@||send_nach_registration_link||`.
+- Known, carried over from the source builders: UP and BPTP produce 6 Ringg files (variables at the end of `5_FAQs.md`); NPA flags a one-letter company name in its casing check; NPA's settlement notice ladder and softer-wording add-ons cannot be on together.
