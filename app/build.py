@@ -244,6 +244,7 @@ NAMES2=r"""
  FAMS.forEach(function(f){if(!G[f.id])return;f.name=G[f.id][0];f.sub=G[f.id][1];FAMDESC[f.id]=G[f.id][1];
   f.ids.forEach(function(id){if(!T[id])return;var v=V[id];v.eb2=T[id][0];PLAIN[id]=T[id][1];v.flags=T[id][2];v.row=f.name;v.name=f.name+" · "+T[id][1]})});
  FAMS.filter(function(f){return f.id==="PDM"})[0].ids=["pdmLR","pdmHR","pdmHRP","pdmNN"];
+ var ORD=["PDM","UP","BPTP","NPA"];FAMS.sort(function(x,y){return ORD.indexOf(x.id)-ORD.indexOf(y.id)});
  STEPS.when.o.forEach(function(o){if(o[0]==="pre"){o[1]="Pre Due"}if(o[0]==="post"){o[1]="Post Due"}if(o[0]==="npa"){o[1]="NPA / Settlements"}});
  TRAIL.when.pre="Pre Due";TRAIL.when.post="Post Due";TRAIL.when.npa="NPA / Settlements";
  STEPS.ptp.h="A missed promise uses the Post Due – Broken Promise to Pay bots; otherwise the Post Due bots.";
