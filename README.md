@@ -59,8 +59,10 @@ node tests/test_up.js && node tests/test_bptp.js && node tests/test_pdm.js && no
 ```
 
 ```bash
-node tests/pw.js && node tests/pw2.js && node tests/pw_npa.js
+node tests/pw.js && node tests/pw2.js && node tests/pw_npa.js && node tests/pw_copy.js
 ```
+
+**The 5 Buckets Copy rule (every bot, including bots added later):** on the review page, Copy on the 5 Buckets ZIP row gives all five sections, each under a top-level heading, in this order: `# First Message`, `# Objective`, `# Response Guidelines`, `# Conversation Flow`, `# FAQs`. Everything after First Message is exactly the PromptPort plugin's 2-bucket Main Prompt: empty sections are skipped, sections are separated by one blank line, and a heading inside a section that names a section is written as a setext heading. Each section is byte-for-byte its file in the ZIP. The text comes from `psAll()` in `app/build.py`. `./build.sh` stops if any Copy path copies the raw bot text instead, and `tests/pw_copy.js` checks every bot listed on the home page, so a new bot is covered without changing the test.
 
 **When a source builder changes:** replace its file in `sources/`, regenerate the engine (`node tools/gen_up/gen.js` · `node tools/gen_bptp/build.js sources/UP_BPTP_Bot_Assembly_Bench_v9_68.html engine/raw/bptp.js` · `node tools/gen_pdm/gen.js sources/UP_BPTP_Bot_Assembly_Bench_v9_68.html engine/raw/pdm.js` · `python3 tools/gen_npa/gen.py`), run the parity tests, then `./build.sh` and the end-to-end tests. Record the change in `CHANGELOG.md`.
 

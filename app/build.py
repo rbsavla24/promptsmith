@@ -239,11 +239,12 @@ NAMES2=r"""
   pdmHRP:["Auto-debit set up","High risk · pay now on the call",["pay-link"]],pdmNN:["No auto-debit","Any risk · pay now on the call",["pay-link","nach-pitch"]],
   npa_settlement:["Fixed offer","Settle in one or two payments",["credit"]],npa_waiver:["Negotiable offer","Settle, with one extra discount",["counter"]],
   npa_stabilize:["No offer","Recover overdue EMIs",["field-visit","legal"]],npa_legal:["Notices sent","Follow up on legal notices",["branchpay","legal"]]};
- var G={UP:["Post Due","The EMI is overdue, and the customer never promised a payment date."],BPTP:["Post Due – Broken Promise to Pay","The EMI is overdue, and the customer missed a date they promised."],PDM:["Pre Due","The EMI isn’t due yet. A reminder before the due date."],NPA:["NPA / Settlements","Long-overdue or written-off loans: settle, recover, or follow up on legal notices."]};
+ var G={UP:["Post Due","The EMI is overdue, and the customer never promised a payment date."],BPTP:["Post Due – Broken Promise to Pay","The EMI is overdue, and the customer missed a date they promised."],PDM:["Pre Due","The EMI isn’t due yet. A reminder before the due date."],NPA:["NPA / Settlements","Long-overdue or written-off loans: recover the overdue EMIs, follow up on legal notices, or settle."]};
  var od=dpdLabel;dpdLabel=function(v){return v.eb2||od(v)};
  FAMS.forEach(function(f){if(!G[f.id])return;f.name=G[f.id][0];f.sub=G[f.id][1];FAMDESC[f.id]=G[f.id][1];
   f.ids.forEach(function(id){if(!T[id])return;var v=V[id];v.eb2=T[id][0];PLAIN[id]=T[id][1];v.flags=T[id][2];v.row=f.name;v.name=f.name+" · "+T[id][1]})});
  FAMS.filter(function(f){return f.id==="PDM"})[0].ids=["pdmLR","pdmHR","pdmHRP","pdmNN"];
+ FAMS.filter(function(f){return f.id==="NPA"})[0].ids=["npa_stabilize","npa_legal","npa_settlement","npa_waiver"];
  (function(){function fgrp(){var c=[].filter.call(document.querySelectorAll(".rv-card"),function(x){var h=x.querySelector("h2");return h&&h.textContent==="Files"})[0];
   if(!c||c.querySelector(".fgroup"))return;var rows=[].slice.call(c.children).filter(function(r){return r.classList.contains("frow")}),det=[].filter.call(c.children,function(x){return x.tagName==="DETAILS"})[0];
   function f(t){return rows.filter(function(r){var k=r.querySelector("code");return k&&k.textContent===t})[0]}
@@ -253,6 +254,20 @@ NAMES2=r"""
   c.appendChild(mp);if(det)c.appendChild(det);c.appendChild(g);if(cf)c.appendChild(cf)}
   var d0=drawOut;drawOut=function(){var r=d0.apply(this,arguments);fgrp();return r};
   var n0=npaOut;npaOut=function(){var r=n0.apply(this,arguments);fgrp();return r}})();
+ /* Copy on the 5 Buckets row: all five sections, each under a top-level "# Heading" (the PromptPort plugin's 2-bucket rules, plus First Message on top) */
+ window.psAll=function(){var T=["First Message","Objective","Response Guidelines","Conversation Flow","FAQs"],
+   CN=[["firstmessage","welcomemessage","openingmessage","initialmessage"],["objective","objectives"],["responseguidelines","responseguideline"],["conversationscript","conversationflow","callscript"],["faqs","faq","frequentlyaskedquestions"]],
+   nn=function(x){return String(x).replace(/\\([\\`*_{}\[\]()#+\-.!])/g,"$1").replace(/[*_`]+/g,"").trim().replace(/^\s*\d+\s*[-_.)\]]*\s*/,"").toLowerCase().replace(/[^a-z0-9]/g,"")},
+   isSec=function(t){var n=nn(t);return !!n&&CN.some(function(a){return a.indexOf(n)>=0})},
+   inner=function(md){var L=String(md).split("\n"),open=null;for(var i=0;i<L.length;i++){var x=L[i],m;
+     if(open){m=x.match(/^ {0,3}(`{3,}|~{3,})[ \t]*$/);if(m&&m[1].charAt(0)===open.c&&m[1].length>=open.l)open=null;continue}
+     m=x.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);if(m&&!(m[1].charAt(0)==="`"&&m[2].indexOf("`")!==-1)){open={c:m[1].charAt(0),l:m[1].length};continue}
+     m=x.match(/^ {0,3}#(?!#)[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/);if(!m||!isSec(m[1]))continue;var t=m[1];
+     if(/^\\*([-*+>#=]|`{3}|~{3})/.test(t))t="\\"+t;else if(/^\d+\\*[.)]/.test(t))t=t.replace(/^(\d+)/,"$1\\");
+     var gap=i>0&&(/\S/.test(L[i-1])||L[i-1]===" ");L[i]=(gap?" \n":"")+t+"\n"+new Array(Math.max(3,Math.min(t.length,80))+1).join("=")}return L.join("\n")},
+   out=[];
+  PSEC.forEach(function(p,i){var t=String(psFile(p[0]).text||"");if(t.replace(/<!--[\s\S]*?-->/g,"").trim()==="")return;out.push("# "+T[i]+"\n\n"+inner(t.trim()))});
+  return out.join("\n\n")+"\n"};
  var ORD=["PDM","UP","BPTP","NPA"];FAMS.sort(function(x,y){return ORD.indexOf(x.id)-ORD.indexOf(y.id)});
  STEPS.when.o.forEach(function(o){if(o[0]==="pre"){o[1]="Pre Due"}if(o[0]==="post"){o[1]="Post Due"}if(o[0]==="npa"){o[1]="NPA / Settlements"}});
  TRAIL.when.pre="Pre Due";TRAIL.when.post="Post Due";TRAIL.when.npa="NPA / Settlements";
@@ -275,5 +290,17 @@ out=out.replace('</style>','#form > .fsec:last-child{margin-bottom:0}\n.kv dt,.k
 # ===== Bot-Config: same "Download" action as the other files =====
 R1("""data-dl="json">'+ic("download","sm")+'Save</button>""","""data-dl="json" aria-label="Download PromptSmith Bot-Config">'+ic("download","sm")+'Download</button>""",2)
 R1('PromptSmith Bot-Config.json");toast("Settings saved","check")','PromptSmith Bot-Config.json");toast("Downloaded "+mpBase()+" · PromptSmith Bot-Config.json","check")',2)
+# ===== 5 Buckets Copy: all five sections under # headings =====
+R1('if(bt.dataset.cp)copied(bt.dataset.cp==="bot"?R2.bot:R2.analyzer,"the "+(bt.dataset.cp==="bot"?"bot":"analyser")+" prompt");','if(bt.dataset.cp)copied(bt.dataset.cp==="bot"?psAll():R2.analyzer,bt.dataset.cp==="bot"?"all 5 sections, with headings":"the analyser prompt");')
+R1('if(bt.dataset.cp==="bot")copied(R2.bot,"the bot prompt");','if(bt.dataset.cp==="bot")copied(psAll(),"all 5 sections, with headings");')
+# ===== no lone "Your bots" crumb on the home page =====
+R1('$("crumbs").innerHTML=it.map(','$("crumbs").innerHTML=!it.length?"":it.map(')
+R1('var it=[["Your bots","home"]];','var it=[];')
+# ===== GUARD: the 5 Buckets Copy must give all five sections under # headings (plugin 2-bucket rules + First Message on top).
+# Every bot, including bots added later, goes through psAll(). The build stops if any Copy path copies the raw bot text again.
+import re as _re
+assert out.count('window.psAll=function')==1, 'psAll() must be defined exactly once'
+assert not _re.search(r'copied\([^;]{0,80}R2\.bot', out), 'a Copy button copies the raw bot text (R2.bot); route it through psAll()'
+assert len(_re.findall(r'dataset\.cp', out))>=1 and out.count('psAll()')>=2, 'the 5 Buckets Copy is not wired to psAll()'
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))

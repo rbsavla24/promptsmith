@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Copy on the 5 Buckets ZIP row now gives all five sections under `#` headings (First Message, Objective, Response Guidelines, Conversation Flow, FAQs), matching the PromptPort plugin's 2-bucket Main Prompt below First Message. A build check and `tests/pw_copy.js` keep it that way for every bot, including new ones.
+- "Your bots" removed from the header path on every page; the PromptSmith logo goes home.
+
 ## v1.0.0 — 2026-12-21
 
 First release.
