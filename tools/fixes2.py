@@ -104,3 +104,10 @@ s=rep(s,'BLOCKING_RULES = [','BLOCKING_RULES = ["branch_hours", "ptp_window", ')
 for mid,nm in [('settlement_notice_ladder','Mention the legal notices near the end'),('stab_settlement_offer','Offer a settlement if asked'),('legal_settlement_offer','Offer a settlement at the end'),('vehicle_surrender','Vehicle surrender as a last option'),('settlement_track_wording','Softer wording for visits and legal')]:
     s,k=re.subn(r'(\{"id": "'+mid+r'", "summary_label": )"[^"]*", "title": "[^"]*"',lambda m,nm=nm:m.group(1)+'"'+nm+'", "title": "'+nm+'"',s); assert k>=1,mid
 f.write_text(s,encoding='utf-8'); print('npa fixes2 written')
+
+# ---- no placeholder variables (@{{token}}, @{{tokens}}, @{{}}) written as examples inside the prompts ----
+for n,pairs in [('up',[('; referenced as `@{{token}}`)',')'),('Do NOT write as `@{{tokens}}`.','Do NOT write them as runtime variables.'),('not `@{{}}`)','not runtime variables)')]),
+                ('bptp',[('not `@{{}}` tokens)','not runtime variables)')])]:
+    f=E/(n+'.js'); s=f.read_text(encoding='utf-8')
+    for a,b in pairs: s=rep(s,a,b)
+    f.write_text(s,encoding='utf-8'); print(n,'token placeholders removed')
