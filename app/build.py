@@ -244,6 +244,15 @@ NAMES2=r"""
  FAMS.forEach(function(f){if(!G[f.id])return;f.name=G[f.id][0];f.sub=G[f.id][1];FAMDESC[f.id]=G[f.id][1];
   f.ids.forEach(function(id){if(!T[id])return;var v=V[id];v.eb2=T[id][0];PLAIN[id]=T[id][1];v.flags=T[id][2];v.row=f.name;v.name=f.name+" · "+T[id][1]})});
  FAMS.filter(function(f){return f.id==="PDM"})[0].ids=["pdmLR","pdmHR","pdmHRP","pdmNN"];
+ (function(){function fgrp(){var c=[].filter.call(document.querySelectorAll(".rv-card"),function(x){var h=x.querySelector("h2");return h&&h.textContent==="Files"})[0];
+  if(!c||c.querySelector(".fgroup"))return;var rows=[].slice.call(c.children).filter(function(r){return r.classList.contains("frow")}),det=[].filter.call(c.children,function(x){return x.tagName==="DETAILS"})[0];
+  function f(t){return rows.filter(function(r){var k=r.querySelector("code");return k&&k.textContent===t})[0]}
+  var mp=f("Magic Port ZIP"),b5=f("5 Buckets ZIP"),an=f("Post Call Analyser"),cf=f("PromptSmith Bot-Config");if(!mp||!b5||!an)return;
+  var g=document.createElement("div");g.className="fgroup";g.setAttribute("role","group");g.setAttribute("aria-label","Files also inside the Magic Port ZIP");
+  g.innerHTML='<p class="glbl">These files are also inside the Magic Port ZIP. You can copy or download each one separately.</p>';g.appendChild(b5);g.appendChild(an);
+  c.appendChild(mp);if(det)c.appendChild(det);c.appendChild(g);if(cf)c.appendChild(cf)}
+  var d0=drawOut;drawOut=function(){var r=d0.apply(this,arguments);fgrp();return r};
+  var n0=npaOut;npaOut=function(){var r=n0.apply(this,arguments);fgrp();return r}})();
  var ORD=["PDM","UP","BPTP","NPA"];FAMS.sort(function(x,y){return ORD.indexOf(x.id)-ORD.indexOf(y.id)});
  STEPS.when.o.forEach(function(o){if(o[0]==="pre"){o[1]="Pre Due"}if(o[0]==="post"){o[1]="Post Due"}if(o[0]==="npa"){o[1]="NPA / Settlements"}});
  TRAIL.when.pre="Pre Due";TRAIL.when.post="Post Due";TRAIL.when.npa="NPA / Settlements";
@@ -262,6 +271,9 @@ R1("""<span class="vc-team">'+nw(v.row)+'</span>""","")
 R1('return [c,(typeof PLAIN!=="undefined"&&PLAIN[S.v])||v.name].filter(Boolean).join(" · ")','return [c,String(v.name||"").replace(/\\s*\\/\\s*/g," – ")].filter(Boolean).join(" · ")')
 R1("""<p class="lead" style="margin-top:4px">'+nw(PLAIN[S.v])+' for ""","""<p class="lead" style="margin-top:4px">'+nw(V[S.v].name)+' for """,2)
 # ===== align: last settings card ends level with the preview =====
-out=out.replace('</style>','#form > .fsec:last-child{margin-bottom:0}\n@media(min-width:981px){.rv-grid>div:last-child{align-self:end;top:auto;bottom:24px}}\n</style>',1)
+out=out.replace('</style>','#form > .fsec:last-child{margin-bottom:0}\n.kv dt,.kv dd{min-width:0;overflow-wrap:anywhere}\n.fgroup{margin:4px 0 8px 22px;padding-left:18px;border-left:2px solid var(--line)}.fgroup .glbl{font-size:12px;color:var(--ink-3);margin:10px 0 2px}.rv-card>details.inner+.fgroup{margin-top:10px}.fgroup>.frow:last-of-type{border-bottom:0}@media(max-width:480px){.fgroup{margin-left:8px;padding-left:12px}}\n@media(min-width:981px){.rv-grid>div:last-child{align-self:end;top:auto;bottom:24px}}\n</style>',1)
+# ===== Bot-Config: same "Download" action as the other files =====
+R1("""data-dl="json">'+ic("download","sm")+'Save</button>""","""data-dl="json" aria-label="Download PromptSmith Bot-Config">'+ic("download","sm")+'Download</button>""",2)
+R1('PromptSmith Bot-Config.json");toast("Settings saved","check")','PromptSmith Bot-Config.json");toast("Downloaded "+mpBase()+" · PromptSmith Bot-Config.json","check")',2)
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))
