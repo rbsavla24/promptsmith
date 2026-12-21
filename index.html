@@ -2968,7 +2968,7 @@ function backToSetup(){navigate(function(){setPhase(1);$("cfgH").focus({preventS
 function drawScope(){if(isN())return npaScope();var v=V[S.v],fx=[];
  if(v.fam!=="PDM"){fx.push(v.field?"Field visits can be mentioned in this bucket.":"Field visits aren’t part of this bucket.");fx.push(v.legal?"Legal proceedings can be mentioned in this bucket.":"Legal proceedings aren’t part of this bucket.")}
  else(v.scoped||[]).forEach(function(k){fx.push(k==="hr"?(S.hr?"High-risk posture is on":"High-risk posture is off")+" — set by your starting point.":(S.nach?"Auto-debit (NACH) is active":"No auto-debit (NACH) on this account")+" — set by your starting point.")});
- $("scope").innerHTML='<div class="scope-row"><div class="t"><p class="eyebrow">Starting point</p><h1 id="cfgH" tabindex="-1">'+nw(PLAIN[S.v])+'</h1><p class="sub">'+nw(v.row)+'</p></div><button class="btn quiet sm" id="chg">Change</button></div><ul class="fixed">'+fx.map(function(x){return'<li>'+ic("lock","sm")+'<span>'+x+'</span></li>'}).join("")+'</ul>';
+ $("scope").innerHTML='<div class="scope-row"><div class="t"><p class="eyebrow">Starting point</p><h1 id="cfgH" tabindex="-1">'+nw(PLAIN[S.v])+'</h1><p class="sub">'+nw(v.row)+'</p></div><button class="btn quiet sm" id="chg">Change</button></div>';
  $("chg").onclick=function(){startWizard("back")}}
 
 /* ---- form building blocks ---- */
@@ -3653,7 +3653,7 @@ $("form").addEventListener("click",function(e){if(!isN())return;var b=e.target.c
 /* ---- scope card: what this call type fixes ---- */
 function npaScope(){var v=V[S.v],a=narch(),fx=[];
  Object.keys(NSCH.fields).forEach(function(id){var f=NSCH.fields[id];if(NE.isFixed(f,a)&&f.fixed_note&&f.fixed_note[a])fx.push(f.fixed_note[a]+".")});
- $("scope").innerHTML='<div class="scope-row"><div class="t"><p class="eyebrow">Starting point</p><h1 id="cfgH" tabindex="-1">'+nw(PLAIN[S.v])+'</h1><p class="sub">'+nw(v.row)+'</p></div><button class="btn quiet sm" id="chg">Change</button></div><ul class="fixed">'+fx.map(function(x){return'<li>'+ic("lock","sm")+'<span>Set for this call type — '+esc(x.charAt(0).toLowerCase()+x.slice(1))+'</span></li>'}).join("")+'</ul>';
+ $("scope").innerHTML='<div class="scope-row"><div class="t"><p class="eyebrow">Starting point</p><h1 id="cfgH" tabindex="-1">'+nw(PLAIN[S.v])+'</h1><p class="sub">'+nw(v.row)+'</p></div><button class="btn quiet sm" id="chg">Change</button></div>';
  $("chg").onclick=function(){startWizard("back")}}
 
 /* ---- preview: the engine's real text, typed values highlighted ---- */
