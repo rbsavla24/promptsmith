@@ -53,13 +53,13 @@ app=rep(app,'\ndrawReg();\n})();','\n'+npa+'\ndrawReg();\n})();')
 LOGO=open(str(REPO/'assets/logo.svg'),encoding='utf-8').read().strip()
 out=head+'\n'+js+'<script>\n'+app+'\n</script>\n</body>\n</html>\n'
 out=out.replace('<title>Rezolv · Prompt builder</title>','<title>PromptSmith</title>').replace('<b>Rezolv</b> <span>Prompt builder</span>',LOGO.replace('<svg ','<svg class="ps-logo" aria-hidden="true" width="28" height="28" ',1)+'<b>PromptSmith</b>').replace('<title>PromptSmith</title>','<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,'+__import__('urllib.parse').parse.quote(LOGO)+'">\n<title>PromptSmith</title>')
-out=out.replace('</style>','button.wordmark#homeLink{align-items:center}.frow code{font-family:inherit;font-weight:600;font-size:15px}@media(min-width:981px){.rv-grid>div:last-child{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto;overscroll-behavior:contain}}@media(max-width:480px){div.frow{flex-wrap:wrap}div.frow>div.t{flex:1 0 calc(100% - 48px)}.frow>:not(.fi):not(.t){margin-left:48px}}.sup-pv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin-top:2px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 12px;color:var(--ink)}.sup-h{grid-column:1/-1;font-size:12px;color:var(--ink-2)}.sup-k{color:var(--ink-2)}.sup-v{font-weight:600;overflow-wrap:anywhere}@media(max-width:480px){.sup-pv{grid-template-columns:1fr;gap:2px}.sup-v{margin-bottom:6px}}select:not([multiple]):not(#_){-webkit-appearance:none;appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 12 12\'%3E%3Cpath d=\'M2.5 4.5 6 8l3.5-3.5\' fill=\'none\' stroke=\'%23454e4a\' stroke-width=\'1.6\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px}[data-theme=dark] select:not([multiple]):not(#_){background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 12 12\'%3E%3Cpath d=\'M2.5 4.5 6 8l3.5-3.5\' fill=\'none\' stroke=\'%23c3cbc6\' stroke-width=\'1.6\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E")}.hm{display:flex;gap:8px}.hm select{flex:1;min-width:0}.hm{align-items:stretch}.hm .hm-ap{flex:none;margin:0;height:42px;box-sizing:border-box;padding:4px;gap:2px;align-items:stretch;flex-wrap:nowrap}.hm .hm-ap label{display:flex;margin:0}.hm .hm-ap span{display:flex;align-items:center;justify-content:center;padding:0 12px;height:auto;min-height:0;flex:1;border-radius:6px}@media(max-width:480px){.hm .hm-ap.seg{display:flex;grid-template-columns:none;width:auto}.hm .hm-ap span{justify-content:center;padding:0 10px}}.wordmark .ps-logo{display:block;flex:none}</style>',1)
+out=out.replace('</style>','button.wordmark#homeLink{align-items:center}.frow code{font-family:inherit;font-weight:600;font-size:15px}@media(min-width:481px){.frow .t small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}@media(max-width:480px){details.inner li{flex-wrap:wrap;justify-content:space-between}details.inner li>span{order:3;flex:1 0 100%!important}}@media(min-width:981px){.rv-grid>div:last-child{position:sticky;top:76px;max-height:calc(100vh - 216px);overflow-y:auto;overscroll-behavior:contain}}@media(max-width:480px){div.frow{flex-wrap:wrap}div.frow>div.t{flex:1 0 calc(100% - 48px)}.frow>:not(.fi):not(.t){margin-left:48px}}.sup-pv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin-top:2px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);padding:10px 12px;color:var(--ink)}.sup-h{grid-column:1/-1;font-size:12px;color:var(--ink-2)}.sup-k{color:var(--ink-2)}.sup-v{font-weight:600;overflow-wrap:anywhere}@media(max-width:480px){.sup-pv{grid-template-columns:1fr;gap:2px}.sup-v{margin-bottom:6px}}select:not([multiple]):not(#_){-webkit-appearance:none;appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 12 12\'%3E%3Cpath d=\'M2.5 4.5 6 8l3.5-3.5\' fill=\'none\' stroke=\'%23454e4a\' stroke-width=\'1.6\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-size:12px}[data-theme=dark] select:not([multiple]):not(#_){background-image:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'12\' height=\'12\' viewBox=\'0 0 12 12\'%3E%3Cpath d=\'M2.5 4.5 6 8l3.5-3.5\' fill=\'none\' stroke=\'%23c3cbc6\' stroke-width=\'1.6\' stroke-linecap=\'round\' stroke-linejoin=\'round\'/%3E%3C/svg%3E")}.hm{display:flex;gap:8px}.hm select{flex:1;min-width:0}.hm{align-items:stretch}.hm .hm-ap{flex:none;margin:0;height:42px;box-sizing:border-box;padding:4px;gap:2px;align-items:stretch;flex-wrap:nowrap}.hm .hm-ap label{display:flex;margin:0}.hm .hm-ap span{display:flex;align-items:center;justify-content:center;padding:0 12px;height:auto;min-height:0;flex:1;border-radius:6px}@media(max-width:480px){.hm .hm-ap.seg{display:flex;grid-template-columns:none;width:auto}.hm .hm-ap span{justify-content:center;padding:0 10px}}.wordmark .ps-logo{display:block;flex:none}</style>',1)
 # file-row names (Review & build)
 for a,b,n in [
  ('frow("zip","5 buckets ZIP",','frow("zip","5 Buckets ZIP",',1),
  ('anN="Bucket 6.md";','anN="Post Call Analyser.md";',1),
  ('frow("file",anN,"The analyzer prompt",','frow("file","Post Call Analyser",anN,',1),
- ('.replace(/\\s+/g,"_")+"_ringg.zip"}','.replace(/\\s+/g," ")+" · Magic Port.zip"}',1),
+ ('function zipName(){return((S.entity_en.trim()||S.entity.trim()||S.v)).replace(/\\s+/g,"_")+"_ringg.zip"}','function zipName(){return mpName(mpBase())}',1),
  ('frow("zip",zipName(),fnames.length+" files, ready to load into Ringg",','frow("zip","Magic Port ZIP",zipName(),',1),
  ('frow("zip",R.zipName,fn.length+" files in one folder, ready to load into Ringg",','frow("zip","Magic Port ZIP",R.zipName,',1),
  ('esc(FD[f]||"Ringg")','esc(FD[f]||"Bot file")',1),
@@ -69,5 +69,162 @@ for a,b,n in [
 ]:
     assert out.count(a)==n,(a,out.count(a)); out=out.replace(a,b)
 out=out.replace('Ready to build','Ready to download')
+# Magic Port ZIP = plugin format (5 prompt files + magicport.json)
+MPJS=open(str(REPO/'assets/magicport.js'),encoding='utf-8').read()
+for a,b,n in [
+ ('function saveBlob(blob,name){',MPJS+'\nfunction mpBase(){var v=V[S.v]||{},c=String(S.entity_en||S.entity||S.bank_name||"").trim();return [c,(typeof PLAIN!=="undefined"&&PLAIN[S.v])||v.name].filter(Boolean).join(" · ")}\nfunction mpGo(R2){var L=mpBuild(R2,mpBase());if(!L){toast("Fix the setup first — the prompt couldn’t be built.");return}saveBlob(makeZip(L),mpName(mpBase()));toast("Downloaded "+mpName(mpBase()),"check")}\nfunction saveBlob(blob,name){',1),
+ ('saveBlob(makeZip(Object.keys(R2.files).map(function(n){return{name:n,content:R2.files[n]}})),zipName());toast("Downloaded "+zipName(),"check")','mpGo(R2)',1),
+ ('saveBlob(new Blob([R2.zip()],{type:"application/zip"}),R2.zipName);toast("Downloaded "+R2.zipName,"check")','mpGo(R2)',1),
+ ('frow("zip","Magic Port ZIP",R.zipName,','frow("zip","Magic Port ZIP",mpName(mpBase()),',1),
+ ('R=asm(),FL=R.files||{},fnames=Object.keys(FL);','R=asm(),FL=R.files||{},fnames=Object.keys(FL).filter(function(n){return /^[1-5]_/.test(n)});',1),
+]:
+    assert out.count(a)==n,(a[:60],out.count(a)); out=out.replace(a,b)
+a='aria-label="Copy \'+esc(f)+\'">Copy</button></li>\'}).join("")+\'</ul></details>\''
+assert out.count(a)==1,out.count(a)
+out=out.replace(a,'aria-label="Copy \'+esc(f)+\'">Copy</button></li>\'}).join("")+\'<li style="align-items:center"><code>magicport.json</code><span style="flex:1">Variables, post-call analysis prompt and keys, language</span></li></ul></details>\'')
+out=out.replace('"Ringg · ','"')
+# variable renames requested by the team
+for a,b,n in [
+ ('@{{get_loan_4_digits.result}}','@{{masked_client_loan_id}}',None),
+ ('@{{get_loan_4_digits}}','@{{masked_client_loan_id}}',None),
+ ('`get_loan_4_digits`[[IF vehicle]]','`masked_client_loan_id`[[IF vehicle]]',None),
+ ('`emi_amount` (Hindi words), `emi_amount_en` (English words)','`emi_amount` (any language — the backend translates it)',None),
+]:
+    assert out.count(a)>0,a; out=out.replace(a,b)
+assert 'emi_amount_en' not in out
+# no "Ringg" anywhere: screens first, then prompt/engine text
+for a,b in [
+ ('<code>callee_name</code> is the Ringg default','<code>callee_name</code> is the platform default'),
+ (' to Ringg.":""',' to the custom variables.":""'),
+ ('</b> Ringg variable"','</b> custom variable"'),
+ ('amounts come from Ringg variables','amounts come from custom variables'),
+ ('"Ringg variables"','"Custom variables"'),
+ ('RINGG_VARIABLES','CUSTOM_VARIABLES'),
+ ('ringgMd','varsMd'),
+ ('dashboard: "ringg"','dashboard: "platform"'),
+ ('Ringg files','platform files'),
+ ('the Ringg list','the custom variables list'),
+ ('Ringg pre-feeds','the platform pre-feeds'),
+ ('Ringg inputs','platform inputs'),
+ ('Ringg runtime','platform runtime'),
+ ('Ringg call-time','platform call-time'),
+ ('not by Ringg at','not by the platform at'),
+ ('Ringg zip splitter','platform zip splitter'),
+ ('Ringg split','platform split'),
+]:
+    out=out.replace(a,b)
+out=out.replace('Ringg','platform').replace('RINGG','PLATFORM').replace('ringg','platform')
+# NPA review: only the 5 prompt files as single rows; zip contents list; consistent descriptions
+for a,b in [('"3_Response_Guidelines.md":"Prompt"','"3_Response_Guidelines.md":"Prompt — Response Guidelines"'),('"4_Conversation_Flow.md":"Prompt"','"4_Conversation_Flow.md":"Prompt — Conversation Flow"'),('"5_FAQs.md":"Prompt"','"5_FAQs.md":"Prompt — FAQs"')]:
+    assert out.count(a)==2,(a,out.count(a)); out=out.replace(a,b)
+a='fn.map(function(f){return frow("file",f,'
+assert out.count(a)==1; out=out.replace(a,'fn.filter(function(f){return /^[1-5]_/.test(f)}).map(function(f){return frow("file",f,')
+a="""frow("zip","Magic Port ZIP",mpName(mpBase()),'<button class="btn sm" data-dl="zip">'+ic("download","sm")+'Download</button>')+"""
+assert out.count(a)==1
+out=out.replace(a,a[:-1]+"""+'<details class="inner"><summary>'+ic("right","sm")+'What’s inside the zip</summary><ul>'+fn.filter(function(f){return /^[1-5]_/.test(f)}).map(function(f){return'<li style="align-items:center"><code>'+esc(f)+'</code><span style="flex:1">'+esc(FD[f]||"Bot file")+'</span></li>'}).join("")+'<li style="align-items:center"><code>magicport.json</code><span style="flex:1">Variables, post-call analysis prompt and keys, language</span></li></ul></details>'+""")
+# NPA Files panel = same 4 rows as the other bots; one naming pattern (Client · Bot)
+for a,b in [
+ ('frow("file",botN,"The full bot prompt, all parts in one",two("bot",botN))+\n  fn.filter(function(f){return /^[1-5]_/.test(f)}).map(function(f){return frow("file",f,esc(FD[f]||"Bot file"),two(f,f,"cpf"))}).join("")+\n',
+  'frow("zip","5 Buckets ZIP",psZipName(),two("bot",psZipName()))+\n  frow("file","Post Call Analyser","Post Call Analyser.md",two("analyzer","Post Call Analyser.md"))+\n'),
+ ('if(bt.dataset.cp==="bot")copied(R2.bot,"the bot prompt");\n  if(bt.dataset.dl==="bot"){saveBlob(new Blob([R2.bot],{type:"text/markdown;charset=utf-8"}),botN);toast("Downloaded "+botN,"check")}',
+  'if(bt.dataset.cp==="bot")copied(R2.bot,"the bot prompt");\n  if(bt.dataset.cp==="analyzer")copied(R2.analyzer,"the analyzer prompt");\n  if(bt.dataset.dl==="bot"){var zn=psZipName();saveBlob(psZip(PSEC.map(function(p){return psFile(p[0])})),zn);toast("Downloaded "+zn,"check")}\n  if(bt.dataset.dl==="analyzer"){saveBlob(new Blob([R2.analyzer],{type:"text/markdown;charset=utf-8"}),"Post Call Analyser.md");toast("Downloaded Post Call Analyser.md","check")}'),
+]:
+    assert out.count(a)==1,(a[:70],out.count(a)); out=out.replace(a,b)
+import re
+a='function psZipName(){var v=V[S.v]||{};return psBase([S.entity_en,v.name].filter(function(x){return String(x||"").trim()}).join(" "))+".zip"}'
+assert out.count(a)==1; out=out.replace(a,'function psZipName(){return psBase(mpBase())+".zip"}')
+a="'</code><small>'+desc+'</small></div>'"
+assert out.count(a)==1,out.count(a)
+out=out.replace(a,"'</code><small title=\"'+String(desc).replace(/<[^>]*>/g,'').replace(/\"/g,'&quot;')+'\">'+desc+'</small></div>'")
+# ===== independent-test fixes (21 Dec 2026) =====
+def R1(a,b,n=1):
+    global out
+    c=out.count(a); assert c==n,(a[:90],c); out=out.replace(a,b)
+# one plain name per bot, one heading style per group, plain question flow
+NAMES=r"""
+(function(){var ROW={up4:"Overdue · Bucket X",upb2:"Overdue · Bucket 2 · field visit",upb3:"Overdue · Bucket 3 · field visit + legal",
+ bx:"Missed promise · Bucket X",b2v2:"Missed promise · Bucket 2 · field visit",b3:"Missed promise · Bucket 3 · field visit + legal",
+ pdmNN:"Before due date · no auto-debit",pdmLR:"Before due date · auto-debit, low risk",pdmHR:"Before due date · auto-debit, high risk",pdmHRP:"Before due date · high risk, pay on call",
+ npa_settlement:"NPA · settlement",npa_waiver:"NPA · settlement with negotiation",npa_stabilize:"NPA · EMI recovery",npa_legal:"NPA · legal notices"};
+ for(var id in ROW)if(V[id]){V[id].row=ROW[id];V[id].name=ROW[id]}
+ var FN={UP:["Overdue","No earlier promise · 1–30 / 31–60 / 61–90 days"],BPTP:["Missed promise","A payment promise was missed · 1–30 / 31–60 / 61–90 days"],PDM:["Before the due date","Reminder before the EMI is due"],NPA:["Written-off and long-overdue loans",""]};
+ FAMS.forEach(function(f){if(FN[f.id]){f.name=FN[f.id][0];f.sub=FN[f.id][1];delete f.tag}});
+ STEPS.nach={q:"Is auto-debit set up for this loan?",h:"Before the due date there is no overdue count yet. Auto-debit decides whether the bot can rely on the EMI being taken automatically.",o:[["yes","Yes — auto-debit is set up","The EMI is taken automatically on the due date"],["no","No auto-debit","Pay on the call, and ask them to set up auto-debit"]]};
+ STEPS.risk={q:"How risky is repayment?",h:"Decides whether the bot mentions an earlier bounced payment and how firmly it asks.",o:[["low","Low risk","Warm reminder · clean repayment history"],["high","High risk","Mentions an earlier bounce once · firmer ask"]]};
+ STEPS.oncall={q:"Collect payment on the call?",h:"For a high-risk customer the bot can either rely on auto-debit or help them pay now.",o:[["no","No — rely on auto-debit","Keep-balance reminder only"],["yes","Yes — help them pay now","Payment link on the call"]]};
+ STEPS.ptp={q:"Did the customer miss a payment they promised?",h:"A missed promise uses the Missed promise bots; otherwise the Overdue bots.",o:[["yes","Yes — a promise was missed","Missed promise bots"],["no","No earlier promise","Overdue bots"]]};
+ STEPS.dpd={q:"How many days overdue?",h:"Days overdue decide the bucket, and with it whether field visits and legal steps can be mentioned.",o:[["1-30","1–30 days","Bucket X — no field visit, no legal"],["31-60","31–60 days","Bucket 2 — field visit"],["61-90","61–90 days","Bucket 3 — field visit + legal"]]};
+ TRAIL.nach={yes:"Auto-debit set up",no:"No auto-debit"};TRAIL.oncall={no:"Rely on auto-debit",yes:"Pay on call"};TRAIL.ptp={yes:"Missed promise",no:"No earlier promise"};TRAIL.dpd={"1-30":"1–30 days","31-60":"31–60 days","61-90":"61–90 days"};
+})();
+"""
+R1('window.__pbCfg=function(){return isN()?npaCfg():ecfg()};\n\ndrawReg();','window.__pbCfg=function(){return isN()?npaCfg():ecfg()};\n'+NAMES+'\ndrawReg();')
+# setup header: the bot's one name, no repeated "NPA" or internal path
+R1("'+nw(v.name)+' · '+nw(S.trail)+'","'+nw(v.row)+'",2)
+# preview copy / download only when every detail is filled in
+R1('$("doc").addEventListener("click",function(e){var b=e.target.closest(".psec-cp,.psec-dl,.psec-all");if(!b)return;e.preventDefault();e.stopPropagation();',
+   '$("doc").addEventListener("click",function(e){var b=e.target.closest(".psec-cp,.psec-dl,.psec-all");if(!b)return;e.preventDefault();e.stopPropagation();\n if(blockers().length){goReview();return}')
+R1('(b.length?" — "+b.length+" details left":"")','(b.length?" — "+b.length+" detail"+(b.length>1?"s":"")+" left":"")')
+# names typed by the user can't carry template markers into the prompt
+R1('function blockers(){if(isN())return npaBlockers();','function blockers(){var bb=blockers0(),TL={entity:"client name",agent:"agent’s name",entity_en:"client name in English",pdesc:"product",appname:"app name",sup:"support number"};\n for(var k in S)if(typeof S[k]==="string"&&/\\{\\{|\\}\\}|\\[\\[|\\]\\]|@\\(\\(|@\\|\\|/.test(S[k])&&(isN()?!/journey|steps|local|alias/.test(k):(k in TL)))bb.unshift([k,"Remove {{ }} or [[ ]] from the "+(isN()?nlabel(k).toLowerCase():TL[k])]);\n return bb}\nfunction blockers0(){if(isN())return npaBlockers();')
+# Magic Port and every per-file Copy use exactly the 5 Buckets files
+R1('function mpGo(R2){var L=mpBuild(R2,mpBase());','function mpGo(R2){if(blockers().length){goReview();return}var L=mpBuild(R2,mpBase(),PSEC.map(function(p){return psFile(p[0])}));')
+R1('if(bt.dataset.cpf)copied(R2.files[bt.dataset.cpf],bt.dataset.cpf);','if(bt.dataset.cpf)copied(psByName(bt.dataset.cpf),bt.dataset.cpf);',2)
+R1('function mpBase(){','function psByName(n){var p=PSEC.filter(function(x){return psName(x[0])===n})[0];return p?psFile(p[0]).text:""}\nfunction mpBase(){')
+# NPA "What's inside the zip": Copy on each file, like the other bots
+R1("""return'<li style="align-items:center"><code>'+esc(f)+'</code><span style="flex:1">'+esc(FD[f]||"Bot file")+'</span></li>'}""",
+   """return'<li style="align-items:center"><code>'+esc(f)+'</code><span style="flex:1">'+esc(FD[f]||"Bot file")+'</span><button class="link" data-cpf="'+esc(f)+'" aria-label="Copy '+esc(f)+'">Copy</button></li>'}""")
+# section card name = file name
+R1('["conversation script","Conversation Script","Conversation_Flow"]','["conversation script","Conversation Flow","Conversation_Flow"]')
+# sign-off check tells the truth
+R1("""ic("check","ok")+'<span>Sign-offs recorded</span>')""","""ic("check","ok")+'<span>'+(Object.keys(S.signoff||{}).filter(function(k){return S.signoff[k]}).length?"Sign-offs recorded":"No sign-offs needed")+'</span>')""")
+# load: own keys only; NPA toast names the client
+R1('if(!j||!j.settings||!V[j.variant]||!PB_ENGINE[j.variant])','if(!j||typeof j!=="object"||!j.settings||typeof j.variant!=="string"||!Object.prototype.hasOwnProperty.call(V,j.variant)||!Object.prototype.hasOwnProperty.call(PB_ENGINE,j.variant))')
+R1('toast("Loaded the setup for "+(base.entity_en||PLAIN[j.variant]),"check")','toast("Loaded the setup for "+(base.entity_en||base.bank_name||PLAIN[j.variant]),"check")',1)
+# NPA: no internal team names after labels; time hint only for a real time
+R1("""function team(k){return NTEAM[k]?' <span class="opt">· '+esc(NTEAM[k])+'</span>':""}""","function team(k){return\"\"}")
+R1('m=v.match(/^(\\d{1,2}):(\\d{2})$/);if(!m)return esc(nhelp(k));','m=v.match(/^(\\d{1,2}):(\\d{2})$/);if(!m||+m[1]>23||+m[2]>59)return esc(nhelp(k));')
+# one spelling: analyser
+R1('data-d="analyzer" tabindex="-1">Analyzer</button>','data-d="analyzer" tabindex="-1">Analyser</button>')
+out=out.replace('missing details in the bot or the analyzer','missing details in the bot or the analyser').replace('Bot and analyzer are built from the same settings','Bot and analyser are built from the same settings').replace('"the analyzer prompt"','"the analyser prompt"').replace('"the "+(bt.dataset.cp==="bot"?"bot":"analyzer")+" prompt"','"the "+(bt.dataset.cp==="bot"?"bot":"analyser")+" prompt"')
+# toast uses the full phone width; section nav shows that it scrolls
+out=out.replace('button.wordmark#homeLink{align-items:center}','button.wordmark#homeLink{align-items:center}.toast{width:max-content;max-width:calc(100vw - 32px)}@media(max-width:640px){.secnav,.sec-nav{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}}',1)
+# NPA sections use the same names as the other bots where they mean the same thing
+for a,b in [('About your company','Basics'),('How customers pay','Payment options'),('What the bot may say','Call behaviour')]:
+    out=out.replace('","'+a+'"','","'+b+'"')
+# support-number preview: also match the lowercase English reading; short entries wait for the full number
+R1('["Bot says (English)",g.map(function(x){return R(x,en)}).join(", ")],','["Bot says (English)",g.map(function(x){return R(x,en)}).join(", ")],["Bot says (English)",g.map(function(x){return R(x,lo)}).join(", ")],')
+R1('var C=[["Bot says (Hindi)"','if(d.length<3)return"Keep typing — you’ll see exactly how the bot says the full number.";\n var C=[["Bot says (Hindi)"')
+R1('That file isn’t a saved Prompt Builder setup','That file isn’t a saved PromptSmith setup')
+# ===== re-test round 2 =====
+R1('pdmNN:"No NACH mandate, so the bot helps the customer pay now and suggests registering NACH.",pdmLR:"NACH is registered and the account is low risk. A warm reminder to keep the balance ready.",pdmHR:"NACH is registered and the account is high risk. One concerned mention of the earlier bounce.",pdmHRP:"NACH is registered, high risk, and the bot helps the customer pay now on the call."',
+   'pdmNN:"No auto-debit is set up, so the bot helps the customer pay now and suggests setting up auto-debit.",pdmLR:"Auto-debit is set up and the account is low risk. A warm reminder to keep the balance ready.",pdmHR:"Auto-debit is set up and the account is high risk. One concerned mention of the earlier bounce.",pdmHRP:"Auto-debit is set up, the account is high risk, and the bot helps the customer pay now on the call."')
+R1('"Auto-debit (NACH)"','"Auto-debit"')
+R1('what changed in the bot and the analyzer','what changed in the bot and the analyser')
+R1('Used for file names and the analyzer','Used for file names and the analyser')
+R1('saved in config.json and APPROVALS.md — never in the prompt.','saved in the PromptSmith Bot-Config file — never in the prompt.')
+R1('b[0][1].toLowerCase()','(b[0][1].charAt(0).toLowerCase()+b[0][1].slice(1))')
+R1('c+"_"+S.v+" · PromptSmith Bot-Config.json"','mpBase()+" · PromptSmith Bot-Config.json"',4)
+# short support numbers: only a reading the prompt quotes counts as a match
+R1('C.forEach(function(c){if(!seen[c[0]]&&bot.indexOf(c[1])>-1){seen[c[0]]=1;r.push(c)}});','C.forEach(function(c){var at=bot.indexOf(c[1]);if(!seen[c[0]]&&at>-1&&(d.length>=3||/["“]/.test(bot.charAt(at-1)))){seen[c[0]]=1;r.push(c)}});')
+R1('if(d.length<3)return"Keep typing — you’ll see exactly how the bot says the full number.";\n','')
+# an app name that already ends in "app" is not said twice; __pbCfg is safe on the home screen
+APPFIX=r"""
+(function(){Object.keys(PB_ENGINE).forEach(function(id){var E=PB_ENGINE[id],f=E.assemble;if(!f||f._w)return;
+ E.assemble=function(c){var R=f.apply(this,arguments),n=String((c&&(c.app_name||c.appname))||"").trim();
+  if(R&&n&&/app$/i.test(n)){var rx=new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+" app\\b","g"),fx=function(t){return typeof t==="string"?t.replace(rx,n):t};
+   R.bot=fx(R.bot);R.analyzer=fx(R.analyzer);if(R.files)for(var k in R.files)R.files[k]=fx(R.files[k])}
+  return R};E.assemble._w=1})})();
+"""
+R1('window.__pbCfg=function(){return isN()?npaCfg():ecfg()};','window.__pbCfg=function(){if(!S)return null;return isN()?npaCfg():ecfg()};'+APPFIX)
+# long names wrap on the review page; an off-screen drawer never widens the page
+out=out.replace('button.wordmark#homeLink{align-items:center}','button.wordmark#homeLink{align-items:center}.frow .t,.frow .t small,.rv-head,.rv-card dd{overflow-wrap:anywhere;min-width:0}html,body{overflow-x:clip}',1)
+# ===== re-test round 3 =====
+for a,b in [('No prior PTP','No earlier promise'),('Broken PTP','Missed promise'),('› DPD ','› '),('Pre-due › NACH registered','Before due date › Auto-debit set up'),('Pre-due › No mandate','Before due date › No auto-debit'),('Mandate only','Rely on auto-debit')]:
+    out=out.replace(a,b)
+out=out.replace('Saved in config.json and APPROVALS.md; never written into the prompt','Saved in the PromptSmith Bot-Config file; never written into the prompt')
+R1('(b[0][1].charAt(0).toLowerCase()+b[0][1].slice(1))','b[0][1]')
+R1('var at=bot.indexOf(c[1]);if(!seen[c[0]]&&at>-1&&(d.length>=3||/["“]/.test(bot.charAt(at-1))))','if(!seen[c[0]]&&(d.length>=3?bot.indexOf(c[1])>-1:(bot.indexOf(\'"\'+c[1])>-1||bot.indexOf("“"+c[1])>-1)))')
+out=out.replace('.kv>div{display:grid;grid-template-columns:minmax(140px,40%) 1fr;','.kv>div{display:grid;grid-template-columns:minmax(min(140px,40%),40%) minmax(0,1fr);')
+R1('.rv-grid{grid-template-columns:1fr}','.rv-grid{grid-template-columns:minmax(0,1fr)}')
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))
