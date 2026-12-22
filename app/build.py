@@ -409,5 +409,16 @@ R1('window.psWC=function(t){',
  'if(b.dataset.pkd){var zn=psBase(mpBase())+" - post-call analysis keys.zip";saveBlob(psZip([{name:"post-call-analysis-keys.json",text:t}]),zn);toast("Downloaded "+zn,"check");return}'
  'var ok=function(){toast("Copied the analyser variables","check")};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,ok);else ok()},true);\n'
  'window.psWC=function(t){')
+# ===== Sign-off removed from the Pre-due / Post-due / Broken Promise bots (it never touched the prompt) =====
+R1('function signs(){if(isN())return[];','function signs(){return[];')
+R1("if(opt.review&&on&&S.signoff[k])h+=","if(false)h+=")
+R1("if(opt.review&&on&&!S.signoff[k])h+=","if(false)h+=")
+R1("if(opt.review&&on){var g=S.signoff[k];","if(false){var g=S.signoff[k];")
+R1('function openSign(k){','function openSign(k){return;')
+R1('if(sg==="signoff")h+=!on?','if(false)h+=!on?')
+R1('if(sg==="signoff"&&on)h+=g?','if(false)h+=g?')
+R1('Optional extras for this call type. Sign-off add-ons stay out of the build until you add the compliance approval reference; review add-ons work at once, but have the wording read before go-live.','Optional extras for this call type. Each works as soon as it is on; for those marked Needs review, have the wording read before go-live.')
+out=out.replace('</style>','.fields:has([data-ntp]){grid-template-columns:minmax(0,1fr)}\n</style>',1)
+R1("if(opt.review&&!on)h+='<span class=\"badge neutral\">Needs sign-off</span>';","")
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))

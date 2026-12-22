@@ -141,3 +141,17 @@ _a='"agent_name": {"label": "Bot\'s name", "type": "text", "default": "Asha"'
 assert _s.count(_a)>=1,_s.count(_a)
 _s=_s.replace(_a,'"agent_name": {"label": "Bot\'s name", "type": "text", "default": ""')
 _p.write_text(_s,encoding='utf-8');print('agent_name default emptied')
+
+# NPA: no sign-off / approval-reference gates. Add-ons and credit-report situations work as soon as they are on;
+# nothing is locked, blocked or listed as an approval.
+_p=E/'npa.js';_s=_p.read_text(encoding='utf-8')
+for _a,_b in [('var approved = m.compliance !== "signoff" || truthy(d[en + "_approval"]);','var approved = true;'),
+              ('      if (!truthy(d[af])) {\n        d.__locked.push(fid);','      if (false) {\n        d.__locked.push(fid);'),
+              ('function approvalsOf(schema, archId, d) {\n    var list = [];','function approvalsOf(schema, archId, d) {\n    return [];\n    var list = [];')]:
+    assert _s.count(_a)==1,_a; _s=_s.replace(_a,_b)
+_p.write_text(_s,encoding='utf-8');print('NPA approval gates removed')
+_p=E/'npa.js';_s=_p.read_text(encoding='utf-8')
+_a='if ((f.required || f.required_when_visible) && isVisible(schema, id, d) && !truthy(d[id])'
+assert _s.count(_a)==1
+_s=_s.replace(_a,'if ((f.required || f.required_when_visible) && !/_approval$/.test(id) && isVisible(schema, id, d) && !truthy(d[id])')
+_p.write_text(_s,encoding='utf-8');print('approval fields never required')

@@ -41,7 +41,7 @@ function npaCfg(){var c={_preset:npaPreset()},d=PB_ENGINE[S.v].defaults;
  if(window.__pbNow)c._now=window.__pbNow;
  return c}
 function nvals(){var o={};for(var k in S)o[k]=S[k];var fx=NE.fixedFor(NSCH,narch());for(var f in fx)o[f]=fx[f];return o}
-function nvis(k){return !!ndef(k)&&NE.isVisible(NSCH,k,nvals())}
+function nvis(k){if(/_approval$/.test(k))return false;return !!ndef(k)&&NE.isVisible(NSCH,k,nvals())}
 function non(k){return k==="trigger_mode"?S[k]==="per_call":!!S[k]}
 
 /* ---- copy: plain words first; the NPA team's label stays as the team name where it differs ---- */

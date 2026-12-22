@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- No sign-off or approval gates anywhere. Pre-due, Post-due and Broken Promise bots: the compliance sign-off notes, tags, counts, reminder and dialog are gone (they never changed the prompt). NPA bots: add-ons and credit-report situations work as soon as they are on, with no approval reference; approval fields, tags, dialog and blockers are removed, and the build lists no approvals. Prompts are identical to the previous build with approvals given (checked on every add-on and 123 regression cases).
+- NPA bots: time pickers (calling hours, branch hours) stack one per row so the hour, minutes and AM/PM always fit.
 - NPA bots: the bot's name starts empty (no prefilled "Asha"). Recover overdue EMIs: "Bot's name in English" is removed; the English-switch line and the analyser use the bot's name.
 - Analyser Variables file ends with a line break, matching the PromptPort keys export byte for byte in layout.
 - Review page: the Analyser Variables row's Copy and Download buttons use the same small icons as the rows above, so all three rows line up.

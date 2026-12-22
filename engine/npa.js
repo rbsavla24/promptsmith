@@ -341,7 +341,7 @@ var E = (function () { var module = { exports: {} }; var self;
       mods.forEach(function (m) {
         var en = "mod_" + m.id, hosted = !m.hosts || !m.hosts.length || m.hosts.indexOf(archId) >= 0;
         var requested = hosted && truthy(d[en]);
-        var approved = m.compliance !== "signoff" || truthy(d[en + "_approval"]);
+        var approved = true;
         var missing = (m.requires || []).filter(function (r) { return !reqHolds(r, d); });
         var clashes = (m.conflicts || []).filter(function (r) { return reqHolds(r, d); });
         var active = requested && approved && !missing.length && !clashes.length;
@@ -376,6 +376,7 @@ var E = (function () { var module = { exports: {} }; var self;
   }
   // approvals printed in every generated file and config.json
   function approvalsOf(schema, archId, d) {
+    return [];
     var list = [];
     (schema.modules || []).forEach(function (m) { if (m.compliance === "signoff" && d["mod__" + m.id]) list.push({ what: m.title || m.id, ref: str(d["mod_" + m.id + "_approval"]).trim(), module: m.id }); });
     var F = schema.fields || {};
@@ -574,7 +575,7 @@ var E = (function () { var module = { exports: {} }; var self;
       var f = fields[fid];
       if (f.compliance !== "signoff" || f.module || !truthy(d[fid]) || mine.indexOf(fid) < 0) return;
       var af = f.approval_field || fid + "_approval";
-      if (!truthy(d[af])) {
+      if (false) {
         d.__locked.push(fid); d[fid] = f.type === "checkbox" ? false : d[fid];
         if (f.type === "select") (f.options || []).forEach(function (o) { d[fid + "__" + o.value] = false; });
       }
@@ -896,7 +897,7 @@ var E = (function () { var module = { exports: {} }; var self;
         });
       }
       // required: always (when visible); required_when_visible: only when its show_if holds — same check, the flag documents intent
-      if ((f.required || f.required_when_visible) && isVisible(schema, id, d) && !truthy(d[id]) && f.type !== "checkbox" && f.type !== "journey")
+      if ((f.required || f.required_when_visible) && !/_approval$/.test(id) && isVisible(schema, id, d) && !truthy(d[id]) && f.type !== "checkbox" && f.type !== "journey")
         out.push({ rule: "required", severity: "error", file: null, field: id, msg: requiredMsg(id, f) });
     });
 
