@@ -562,7 +562,7 @@ var E = (function () { var module = { exports: {} }; var self;
         (Array.isArray(f.derive) ? f.derive : [f.derive]).forEach(function (name) {
           var fn = DERIVERS[name];
           if (!fn) throw EngineError("Unknown derive '" + name + "' on field " + id);
-          d[id + "_" + name] = fn(v);
+          d[id + "_" + name] = (typeof v === "string" && /^\u0007\w+\u0008$/.test(v)) ? v : fn(v);
         });
       }
     }

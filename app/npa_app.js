@@ -218,9 +218,15 @@ var NVALK=["bank_name","agent_name","toll_free","care_hours","cash_partner","lin
 function npaBuild(which,html){var ck="n"+which+(html?"h":"p"),r=asm();if(BCACHE.k!==ACACHE.k)BCACHE={k:ACACHE.k};if(BCACHE[ck])return BCACHE[ck];
  var real=which==="bot"?r.bot:r.analyzer,res={plain:real,kept:[],rem:0,miss:{},exact:false,lines:String(real||"").split("\n")};
  if(!html){BCACHE[ck]=res;return res}
- var s=String(real||""),vs=NVALK.map(function(k){return String(S[k]||"").trim()}).filter(function(x,i,a){return x.length>=2&&a.indexOf(x)===i}).sort(function(a,b){return b.length-a.length});
+ var s=String(real||""),NMISSL={bank_name:"company name",bank_name_en:"company name in English",agent_name:"bot’s name",toll_free:"customer-care number",helpline_number:"helpline number",cash_partner:"partner store",bbps_biller_name:"Bill Payments name",bbps_biller_alt:"other Bill Payments name",app_name:"app name",product_text:"loan product"};
+ /* empty settings: build a preview copy where each empty text field holds a marker, then show the marker as an "Add …" chip */
+ if(real){try{var mc=ecfg(),me=0;(PB_ENGINE[S.v].schema||[]).forEach(function(f){if(f.type==="text"&&!/_approval$/.test(f.key)&&!String(mc[f.key]==null?"":mc[f.key]).trim()){mc[f.key]="\u0007"+f.key+"\u0008";me++}});
+  if(me){var mr=PB_ENGINE[S.v].assemble(mc),mt=which==="bot"?mr.bot:mr.analyzer;if(mt&&/\u0007\w+\u0008/.test(mt))s=String(mt)}}catch(e){}}
+ s.replace(/\u0007(\w+)\u0008/g,function(_,k){res.miss[k]=1});
+ var vs=NVALK.map(function(k){return String(S[k]||"").trim()}).filter(function(x,i,a){return x.length>=2&&a.indexOf(x)===i}).sort(function(a,b){return b.length-a.length});
  vs.forEach(function(x){s=s.split(x).join("\u000e"+x+"\u000f")});
  var hx=esc(s).replace(/@\{\{([\w.]+)\}\}/g,'<span class="rt">@{{$1}}</span>').replace(/\u000e/g,'<span class="val">').replace(/\u000f/g,"</span>")
+  .replace(/\u0007(\w+)\u0008/g,function(_,k){return'<button class="miss" data-focus="'+k+'">'+ic("plus")+'Add '+esc(NMISSL[k]||npaLabel(k).toLowerCase())+'</button>'})
   .replace(/^#{1,6} (.*)$\n?/gm,"<h3>$1</h3>").replace(/\n+(<h3>)/g,"$1").replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n{3,}/g,"\n\n");
  if(!real)hx='<p class="help">'+esc(r.error||"Nothing to show yet.")+'</p>';
  res.html=hx;BCACHE[ck]=res;return res}

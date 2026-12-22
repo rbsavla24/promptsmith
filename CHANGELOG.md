@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- NPA bots: the preview shows "+ Add …" chips for empty settings (company, bot's name, care number, partner store, app…), like the other bots; a chip jumps to its field. Prompts and exports unchanged.
+- Playbook: preview chips are a required check for updated and new bots.
 - Pre Due: switches the chosen bot already decides are no longer shown (High-risk posture on the Low/High risk bots, Auto-debit (NACH) on all four); the Any risk bot keeps High-risk posture.
 - Magic Port export: stamped for PromptPort 5.9.5 (format 1 unchanged; checked with the 5.9.5 import code).
 - Docs: docs/LIVE_UPDATE_PLAYBOOK.md, how to update a bot from a live export, with tools/live_update/ comparison scripts.

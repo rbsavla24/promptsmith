@@ -182,3 +182,9 @@ _a='if (at < 0) names.push(n); else names.splice(at, 0, n);'
 assert _s.count(_a)==1
 _s=_s.replace(_a,'var af = (analysisKeys.after || {})[n]; if (af && names.indexOf(af) >= 0) at = names.indexOf(af) + 1;\n        '+_a)
 _p.write_text(_s,encoding='utf-8');print('NPA keys: per-bot flag and placement')
+# Preview chips: a preview-only marker (\u0007field\u0008, control characters nobody can type) passes through derived forms unchanged
+_p=E/'npa.js';_s=_p.read_text(encoding='utf-8')
+_a='d[id + "_" + name] = fn(v);'
+assert _s.count(_a)==1
+_s=_s.replace(_a,'d[id + "_" + name] = (typeof v === "string" && /^\\u0007\\w+\\u0008$/.test(v)) ? v : fn(v);')
+_p.write_text(_s,encoding='utf-8');print('NPA preview markers pass derivers')

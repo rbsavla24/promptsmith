@@ -118,7 +118,8 @@ All of these run in the **in-app browser at 1280 × 800**. Show the Browser pane
    - a blocked setup gives no download.
 
    Run long loops in the background and poll.
-5. **Run `tools/stabilize/check.py`** (must print OK) and `grep -ci ringg dist/index.html` (must be 0) after every build.
+5. **Preview chips.** With every text setting empty, the bot's preview must show a "+ Add …" chip wherever a setting is used, and no blank gaps like "and 's". Clicking a chip must focus its field, and filling it must turn the chip into the highlighted value. New text settings need a short label in `NMISSL` (NPA, `app/npa_app.js`) or `MISSL` (other bots). This applies to new bots too.
+6. **Run `tools/stabilize/check.py`** (must print OK) and `grep -ci ringg dist/index.html` (must be 0) after every build.
 
 ## 6. Publishing
 
