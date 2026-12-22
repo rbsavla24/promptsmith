@@ -64,8 +64,14 @@ function team(k){return NTEAM[k]?' <span class="opt">· '+esc(NTEAM[k])+'</span>
 
 /* ---- form building blocks (same components and classes as the other families; NPA data attributes) ---- */
 function nhid(k){return "hh_"+k}
+function nSupHelp(){var v=S.toll_free==null?"":String(S.toll_free),D={spoken_digits_en_groups:function(v){var EN=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];return String(v).trim().split(/[\s\-\/,.]+/).map(function(x){var g=x.replace(/\D/g,""),o=[],i=0;while(i<g.length){var j=i;while(j<g.length&&g[j]===g[i])j++;var n=j-i,w=EN[+g[i]];while(n>0){if(n===1){o.push(w);n=0}else if(n===3){o.push("triple "+w);n=0}else{o.push("double "+w);n-=2}}i=j}return o.join(" ")}).filter(Boolean).join(", ")},spoken_digits_hi_groups:function(v){var HI=["शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ"],g=String(v).trim().split(/[\s\-\/,.]+/).map(function(x){return x.replace(/\D/g,"").split("").map(function(c){return HI[+c]}).join(", ")}).filter(Boolean);return g.length?g.join("। ")+"।":""}},/* same rules as the engine's derivers */base=esc(nhelp("toll_free"));if(v.replace(/\D/g,"").length<3)return base;var hi="",en="";try{hi=D.spoken_digits_hi_groups(v);en=D.spoken_digits_en_groups(v)}catch(e){}if(!hi&&!en)return base;return base+'<span class="sup-pv"><span class="sup-h">In the prompt</span><span class="sup-k">Number</span><b class="sup-v">'+esc(v)+'</b><span class="sup-k">Bot says (Hindi)</span><b class="sup-v">'+esc(hi)+'</b><span class="sup-k">Bot says (English)</span><b class="sup-v">'+esc(en)+'</b></span>'}
+function ntp(k,lab){var v=String(S[k]||ndef(k).default||"10:00").match(/^(\d{1,2}):(\d{2})$/)||[0,10,0],H=+v[1],M=+v[2],h12=H%12||12,ap=H<12?"AM":"PM",id="f_"+k;
+ var ho="";for(var i=1;i<=12;i++)ho+='<option value="'+i+'"'+(i===h12?' selected':'')+'>'+i+'</option>';
+ var mo=[0,15,30,45].map(function(m){return '<option value="'+m+'"'+(m===M?' selected':'')+'>:'+(m<10?"0":"")+m+'</option>'}).join("");
+ return '<div class="field"><label for="'+id+'">'+esc(lab||nlabel(k))+'</label><div class="hm"><select id="'+id+'" data-ntp="'+k+'" data-part="h" aria-describedby="'+nhid(k)+'">'+ho+'</select><select id="'+id+'m" data-ntp="'+k+'" data-part="m" aria-label="'+esc(lab||nlabel(k))+', minutes" aria-describedby="'+nhid(k)+'">'+mo+'</select><div class="seg hm-ap" role="radiogroup" aria-label="'+esc(lab||nlabel(k))+', AM or PM">'+["AM","PM"].map(function(x){return '<label for="'+id+'ap_'+x+'"><input type="radio" id="'+id+'ap_'+x+'" name="'+id+'ap" value="'+x+'" data-ntp="'+k+'" data-part="ap"'+(x===ap?' checked':'')+'><span>'+x+'</span></label>'}).join("")+'</div></div><p class="help" id="'+nhid(k)+'" aria-live="polite">'+nTimeHelp(k)+'</p></div>'}
+function ntpSet(k){var h=+$("f_"+k).value,m=+$("f_"+k+"m").value,pm=$("f_"+k+"ap_PM").checked,H=(h%12)+(pm?12:0);S[k]=(H<10?"0":"")+H+":"+(m<10?"0":"")+m;var hp=$(nhid(k));if(hp)hp.innerHTML=nTimeHelp(k)}
 function ntxt(k,extraHelp,opt){var d=ndef(k),h=nhelp(k),v=S[k]==null?"":S[k];
- return '<div class="field"><label for="f_'+k+'">'+esc(nlabel(k))+team(k)+(opt?' <span class="opt">(optional)</span>':'')+'</label><input type="text" id="f_'+k+'" data-nt="'+k+'" value="'+esc(v)+'" placeholder="'+esc(d.placeholder||"")+'" autocomplete="off"'+(d.type==="number"?' inputmode="decimal"':'')+(d.required?' aria-required="true"':'')+' aria-describedby="'+nhid(k)+'"><p class="help" id="'+nhid(k)+'" aria-live="polite">'+(extraHelp!=null?extraHelp:esc(h))+'</p></div>'}
+ return '<div class="field"><label for="f_'+k+'">'+esc(nlabel(k))+team(k)+(opt?' <span class="opt">(optional)</span>':'')+'</label><input type="text" id="f_'+k+'" data-nt="'+k+'" value="'+esc(v)+'" placeholder="'+esc(d.placeholder||"")+'" autocomplete="off"'+(d.type==="number"?' inputmode="decimal"':'')+(d.required?' aria-required="true"':'')+' aria-describedby="'+nhid(k)+'"><p class="help" id="'+nhid(k)+'" aria-live="polite">'+(extraHelp!=null?extraHelp:k==="toll_free"?nSupHelp():esc(h))+'</p></div>'}
 function nshort(d){return d.options&&d.options.length<=3&&d.options.every(function(o){return String(o.label).length<=26})}
 function noptLabel(k,o){if(k==="payment_structure")return o.value==="two_shot"?"Full amount, or two parts":"One payment";if(k==="trigger_mode")return o.value==="off"?"No":"Yes";return o.label}
 function nseg(k,help){var d=ndef(k);return '<fieldset class="seg-f" id="row_'+k+'"><legend>'+esc(nlabel(k))+team(k)+'</legend>'+((help||nhelp(k))?'<p class="help">'+esc(help||nhelp(k))+'</p>':'')+'<div class="seg">'+d.options.map(function(o,i){var id="r_"+k+"_"+i;return'<label for="'+id+'"><input type="radio" id="'+id+'" name="seg_'+k+'" value="'+esc(o.value)+'" data-nseg="'+k+'"'+(String(S[k])===String(o.value)?" checked":"")+'><span>'+esc(noptLabel(k,o))+'</span></label>'}).join("")+'</div></fieldset>'}
@@ -95,11 +101,11 @@ function naliases(){var k="runtime_aliases",alt=S[k]&&Object.keys(S[k]).length>0
 var NALT=function(){return JSON.parse(JSON.stringify(((NSCH.fields.runtime_aliases.presets||[])[0]||{}).map||{}))};
 /* spoken previews for times */
 function nTimeHelp(k){var v=String(S[k]||""),m=v.match(/^(\d{1,2}):(\d{2})$/);if(!m)return esc(nhelp(k));var h=+m[1],mi=+m[2];
- var en=(h%12||12)+(mi?":"+m[2]:"")+(h<12?" AM":" PM");return "The bot will say: <b>"+(mi?esc(en):hHi(h))+"</b> · "+esc(en)}
+ var en=(h%12||12)+(mi?":"+m[2]:"")+(h<12?" AM":" PM");return "The bot will say: <b>"+hHi(v)+"</b> · "+esc(en)}
 function nf(k,o){if(!nvis(k))return"";var d=ndef(k);o=o||{};
  if(d.type==="checkbox")return nsw(k,o);if(d.type==="select")return nchoice(k);if(d.type==="journey")return njourney(k);if(d.type==="aliases")return naliases();
  return '<div class="fields" style="grid-template-columns:1fr">'+ntxt(k,d.type==="time"?nTimeHelp(k):null)+'</div>'}
-function nfs(ks,opt){var h="";ks.forEach(function(k){if(!nvis(k))return;var d=ndef(k);h+=d.type==="time"?ntxt(k,nTimeHelp(k)):d.type==="select"?nsel(k):ntxt(k,null,opt&&opt[k]==="opt")});return h?'<div class="fields">'+h+'</div>':""}
+function nfs(ks,opt){var h="";ks.forEach(function(k){if(!nvis(k))return;var d=ndef(k);h+=d.type==="time"?ntp(k):d.type==="select"?nsel(k):ntxt(k,null,opt&&opt[k]==="opt")});return h?'<div class="fields">'+h+'</div>':""}
 function ngroup(t,inner,badge){return inner?'<div class="group">'+(t?'<h3>'+esc(t)+(badge?' <span class="badge neutral" style="vertical-align:2px;margin-left:6px">'+badge+'</span>':'')+'</h3>':'')+inner+'</div>':""}
 function nmodName(f){return NLBL[f]||(nmods().filter(function(m){return m.field===f})[0]||{}).title||f}
 /* module dependency lines, in plain words */
@@ -108,12 +114,38 @@ function ndeps(m){var o=[];(m.requires||[]).forEach(function(r){var f=r.field||r
 var NSECS=[["co","About your company"],["hrs","Calling hours"],["offer","The offer"],["npay","How customers pay"],["say","What the bot may say"],["add","Add-ons"]];
 var NSECOF={};
 function nsec(id,title,intro,body){if(!body)return"";return sec(id,title,intro,body)}
+var NSECS_STAB=[["co","Company and bot"],["care","Customer care"],["data","Customer data"],["hrs","Calling hours"],["offer","Settlement"],["npay","Ways to pay"],["say","What the bot may say"],["rules","Collection rules"]];
+/* Recover overdue EMIs (the live prompt): its own eight sections */
+function stabForm(){var h="",b;REV={};NSECOF={};
+ function own(sid,ks){ks.forEach(function(k){NSECOF[k]=sid})}
+ function f(ks){return ks.map(function(k){return nvis(k)?(ndef(k).type==="text"||ndef(k).type==="time"?nfs([k]):nf(k)):""}).join("")}
+ /* 1 */ b=nfs(["bank_name","bank_name_en","agent_name","agent_name_en"])+ngroup("",nf("agent_gender"))+nfs(["recording_line"]);
+ h+=nsec("co","Company and bot","Who is calling. Take these from the client’s intake sheet.",b);own("co",["bank_name","bank_name_en","agent_name","agent_name_en","agent_gender","recording_line"]);
+ /* 2 */ b=nfs(["toll_free","care_hours"])+f(["help_target","branch_timings_mode"])+(nvis("stab_branch_open")?reveal("brt",'<div class="sub-panel">'+'<div class="fields" style="margin-top:0">'+ntp("stab_branch_open","Opens at")+ntp("stab_branch_close","Closes at")+'</div>'+f(["stab_branch_days"])+'</div>'):"");
+ h+=nsec("care","Customer care","Where customers get help with what the bot can’t answer.",b);own("care",["toll_free","care_hours","help_target","branch_timings_mode","stab_branch_open","stab_branch_close","stab_branch_days"]);
+ /* 3 */ b=f(["var_names","product_mode"])+(nvis("product_text")?nfs(["product_text"]):"")+nfs(["stab_bureau_word"])+f(["stab_bureau_script"]);
+ h+=nsec("data","Customer data","What your system sends on each call, and the words the bot uses for it.",b);own("data",["var_names","product_mode","product_text","stab_bureau_word","stab_bureau_script"]);
+ /* 4 */ b=nfs(["call_window_start","call_window_end"])+f(["next_emi_window"]);
+ h+=nsec("hrs","Calling hours","The bot only offers call-backs inside these hours. Allowed: 8 AM to 7 PM.",b);own("hrs",["call_window_start","call_window_end","next_emi_window"]);
+ /* 5 */ b=f(["stab_settlement","team_callback_time"]);
+ h+=nsec("offer","Settlement","What the bot does when the customer asks for a settlement or a discount.",b);own("offer",["stab_settlement","team_callback_time"]);
+ /* 6 */ var tiles=["pay_link","pay_branch","pay_field_pickup"].filter(nvis);
+ b='<div class="ocards" role="group" aria-label="Ways to pay">'+tiles.map(function(k){return ntile(k)}).join("")+'</div>';
+ if(S.pay_link&&nvis("pay_link"))b+=reveal("link",'<div class="sub-panel"><h3>Payment link</h3>'+f(["stab_link_channels"])+f(["link_methods"])+f(["link_resends"])+'</div>');
+ h+=nsec("npay","Ways to pay","Turn on every way your customers can pay. The bot only offers what’s on.",b);own("npay",tiles.concat(["stab_link_channels","link_methods","link_resends"]));
+ /* 7 */ b=ngroup("Consequences it may mention",f(["mention_field_visit","mention_legal","mention_bureau"]));
+ h+=nsec("say","What the bot may say","Every consequence is said as a possibility, never as a threat and never with a date.",b);own("say",["mention_field_visit","mention_legal","mention_bureau"]);
+ /* 8 */ var rk=["last_day_rule","min_offset","floor_emis","stepup_emis","half_round"],lk=["lim_charges","lim_hardno","lim_deflect","lim_name","lim_identity","lim_offtopic","close_words","turn_words"];
+ b=ngroup("Amounts and the last payment day",f(rk))+ngroup("Limits in a call",f(lk));
+ h+=nsec("rules","Collection rules","How the bot negotiates. The defaults are the live bot’s rules; change them only with your collections team.",b);own("rules",rk.concat(lk));
+ $("form").innerHTML=h}
 function npaForm(){var a=narch(),h="",b;REV={};NSECOF={};
+ if(a==="stabilize")return stabForm();
  function own(sid,ks){ks.forEach(function(k){NSECOF[k]=sid})}
  /* 1. About your company */
  b=nfs(["bank_name","bank_name_en","agent_name","agent_name_en","toll_free","care_hours"]);
  b+=ngroup("",nf("agent_gender")+nf("operating_model"));
- if(nvis("var_names"))b+=ngroup("Customer data from your system",nchoice("var_names")+nseg("product_mode")+(nvis("product_text")?nfs(["product_text"]):""));
+ if(nvis("var_names"))b+=ngroup("Customer data from your system",nseg("var_names")+nseg("product_mode")+(nvis("product_text")?nfs(["product_text"]):""));
  if(nvis("branch_open"))b+=reveal("branchhrs",'<div class="sub-panel"><h3>Branch hours</h3>'+nfs(["branch_open","branch_close"])+'</div>');
  h+=nsec("co","About your company","Who is calling, and how customers reach you. Take these from the client’s intake sheet.",b);
  own("co",["bank_name","bank_name_en","agent_name","agent_name_en","agent_gender","toll_free","care_hours","var_names","product_mode","product_text","operating_model","branch_open","branch_close"]);
@@ -163,9 +195,9 @@ function nOrd(){var w=[+S.waiver_step_pct,+S.waiver_capture_max_pct,+S.waiver_fa
 function npaSet(k,v,what){S[k]=v;redraw(what)}
 $("form").addEventListener("input",function(e){if(!isN())return;var t=e.target;
  if(t.dataset.nt){var k=t.dataset.nt,d=ndef(k),v=t.value;if(d&&d.type==="number"&&/^\s*\d+(\.\d+)?\s*$/.test(v))v=+v;S[k]=v;
-  var hp=$(nhid(k));if(hp&&d&&d.type==="time")hp.innerHTML=nTimeHelp(k);if($("nOrd")&&/^waiver_/.test(k))$("nOrd").innerHTML=nOrd();render()}
+  var hp=$(nhid(k));if(hp&&d&&d.type==="time")hp.innerHTML=nTimeHelp(k);if(hp&&k==="toll_free")hp.innerHTML=nSupHelp();if($("nOrd")&&/^waiver_/.test(k))$("nOrd").innerHTML=nOrd();render()}
  else if(t.dataset.njt){var j=t.dataset.njt;S["_j_"+j]=t.value;S[j]={mode:"custom",steps:t.value.split("\n").map(function(x){return x.trim()}).filter(Boolean)};render()}});
-$("form").addEventListener("change",function(e){if(!isN())return;var t=e.target;
+$("form").addEventListener("change",function(e){if(!isN())return;var t=e.target;if(t.dataset&&t.dataset.ntp){ntpSet(t.dataset.ntp);render();return}
  if(t.dataset.nseg){var k=t.dataset.nseg,d=ndef(k),o=d.options.filter(function(x){return String(x.value)===t.value})[0];npaSet(k,o?o.value:t.value,nlabel(k)+" → "+(o?noptLabel(k,o):t.value))}
  else if(t.dataset.ns){var k2=t.dataset.ns,d2=ndef(k2),o2=d2.options.filter(function(x){return String(x.value)===t.value})[0];npaSet(k2,o2?o2.value:t.value,nlabel(k2)+" → "+(o2?noptLabel(k2,o2):t.value))}
  else if(t.dataset.nm){FX.push({t:"tile",k:t.dataset.nm});npaSet(t.dataset.nm,t.checked,nlabel(t.dataset.nm)+(t.checked?" on":" off"))}

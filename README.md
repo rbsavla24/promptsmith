@@ -44,9 +44,21 @@ Every bot's prompt wording is proven identical to the builder it came from, apar
 6. **Recover overdue EMIs (NPA, no offer)** is the live "NPA - Hindi" bot's prompt and Post Call Analyser, word for word (`sources/stabilize_live/`, applied by `tools/stabilize_live.py`), with these settings:
    - company and bot name, each with an English version (used after a switch to English, and in the analyser);
    - bot voice Female or Male: the bot's own Hindi verb forms and the analyser's pronouns follow it; the customer is always gender-neutral (customer quotes in both forms, "they" in the analyser);
-   - variable names `callee_name`, `product_label`, `current_dpd`, `next_emi_due_date` or `customer_name`, `product_name`, `days_overdue`, `next_emi_date`;
+   - customer's name variable `callee_name` or `customer_name` (the other variables are always `product_label`, `current_dpd`, `next_emi_due_date`);
    - loan product sent by your system on each call, or the same typed text for every call;
    - customer-care number and hours; the bot reads the number in the language of the call (Hindi digit by digit, English with double / triple).
+
+   The defaults give the live text word for word. Every setting below changes the prompt and the analyser together (area modules in `tools/stabilize/`, applied in order values → rules → pay → settle → say), in 8 groups:
+   - **Company and bot** — names, voice, recording line.
+   - **Customer care** — number and hours, where unanswerable questions go (branch or care, care only, branch only), branch timings (never, or opening / closing time and days).
+   - **Customer data** — name variable, loan product, credit-bureau word and its script.
+   - **Calling hours** — call-back window, next-EMI mention window.
+   - **Settlement** — refuse plainly, pass to the team (with a callback time), or offer the approved settlement your dialler sends (`settlement_amount`, `discount_percent`, `offer_date`).
+   - **Ways to pay** — payment link, branch, field cash pickup (at least one); link channels, methods and resends. Steps renumber over the ways that are on; with the link off Magic Port drops `send_payment_link`.
+   - **Call behaviour** — whether the bot mentions field visits, legal recovery and the credit report.
+   - **Collection rules** — last payment day, minimum ask, smallest amount, step up, rounding, and per-call limits (charges, refusals, deflections, name, identity, off-topic, close and turn length).
+
+   The analyser stays under the 5,000-word limit in every combination (longest about 4,920).
 
    Its Magic Port ZIP carries the live bot's on-call `send_payment_link` tool (Authorization is the placeholder `Basic <base_64>`, never a real key) and its webhook; no pre-call tools. English is the secondary language.
 

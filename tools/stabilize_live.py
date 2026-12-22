@@ -8,13 +8,16 @@ product from the system or fixed text; care number read in Hindi or English digi
 and keys from the export (disposition_reason_other_text kept, <key>_other_text dropped);
 Magic Port tools: on-call send_payment_link only, Authorization "Basic <base_64>"; webhook from export.
 Idempotent: always rebuilds from the source files."""
-import json, pathlib, re
+import importlib, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / 'sources' / 'stabilize_live'
 ENG = ROOT / 'engine' / 'npa.js'
 APP = ROOT / 'app' / 'npa_app.js'
 MPJ = ROOT / 'assets' / 'magicport.js'
+sys.path.insert(0, str(ROOT / 'tools'))
+import stabilize as AREAS  # noqa: E402
+MODS = [importlib.import_module('stabilize.' + m) for m in AREAS.ORDER]
 
 G = lambda f, m: '[[IF agent_gender__female]]' + f + '[[ELSE agent_gender__female]]' + m + '[[ENDIF agent_gender__female]]'
 PROD = '[[IF product_mode__fixed]]{{product_text}}[[ELSE product_mode__fixed]]@{{product_label}}[[ENDIF product_mode__fixed]]'
@@ -118,6 +121,12 @@ def build_files():
     for n in ['1_First_Message.md', '2_Objective.md', '3_Response_Guidelines.md', '4_Conversation_Flow.md', '5_FAQs.md']:
         files[n] = '<!-- BODY-START -->\n' + prompt_file(n, (SRC / n).read_text(encoding='utf-8'))
     files['6_Analyzer.md'] = '<!-- BODY-START -->\n' + analyzer((SRC / '6_Analyzer.md').read_text(encoding='utf-8'))
+    # area modules (values, rules, pay, settle, say), in order
+    for m in MODS:
+        for n in list(files):
+            body = files[n][len('<!-- BODY-START -->\n'):]
+            body = m.analyser(body) if n == '6_Analyzer.md' else m.prompt(n, body)
+            files[n] = '<!-- BODY-START -->\n' + body
     for n, t in files.items():
         assert '[[TRIGGER' not in t and '\\[' not in t, n
         assert not re.search(r'(?i)chola|neha|नेहा|चोला', t), n + ': a client/agent name is left'
@@ -125,6 +134,7 @@ def build_files():
 
 
 KEEP = ['bank_name', 'bank_name_en', 'agent_name', 'agent_name_en', 'agent_gender', 'toll_free', 'care_hours', 'var_names', 'product_mode', 'product_text']
+REUSED = ['call_window_start', 'call_window_end', 'pay_link', 'pay_branch', 'pay_field_pickup', 'mention_field_visit', 'mention_legal']
 NEW_FIELDS = {
     'bank_name_en': {'label': 'Company name in English', 'type': 'text', 'default': '', 'required': True, 'help': '', 'group': 'Client',
                      'plain': 'Used once the call switches to English, and in the analyser.', 'step': 'details', 'section': 'Company',
@@ -132,12 +142,12 @@ NEW_FIELDS = {
     'agent_name_en': {'label': "Bot's name in English", 'type': 'text', 'default': '', 'required': True, 'help': '', 'group': 'Agent',
                       'plain': 'Used once the call switches to English, and in the analyser.', 'step': 'details', 'section': 'The bot',
                       'placeholder': 'e.g. Asha', 'summary_label': "Bot's name (English)", 'applies_to': ['stabilize']},
-    'var_names': {'label': 'Variable names your system sends', 'type': 'select', 'default': 'callee', 'required': True, 'help': '', 'group': 'Advanced',
-                  'options': [{'value': 'callee', 'label': 'callee_name, product_label, current_dpd, next_emi_due_date'},
-                              {'value': 'customer', 'label': 'customer_name, product_name, days_overdue, next_emi_date'}],
-                  'alias_map': {'callee_name': 'customer_name', 'product_label': 'product_name', 'current_dpd': 'days_overdue', 'next_emi_due_date': 'next_emi_date'},
-                  'plain': 'The names must match what your dialler sends on each call.', 'step': 'details', 'section': 'Customer data',
-                  'summary_label': 'Variable names', 'applies_to': ['stabilize']},
+    'var_names': {'label': "Customer's name variable", 'type': 'select', 'default': 'callee', 'required': True, 'help': '', 'group': 'Advanced',
+                  'options': [{'value': 'callee', 'label': 'callee_name'},
+                              {'value': 'customer', 'label': 'customer_name'}],
+                  'alias_map': {'callee_name': 'customer_name'},
+                  'plain': '', 'step': 'details', 'section': 'Customer data',
+                  'summary_label': "Customer's name variable", 'applies_to': ['stabilize']},
     'product_mode': {'label': 'Loan product', 'type': 'select', 'default': 'variable', 'required': True, 'help': '', 'group': 'Client',
                      'options': [{'value': 'variable', 'label': 'Sent by your system on each call'}, {'value': 'fixed', 'label': 'The same for every call'}],
                      'plain': 'Sent by your system: the bot says what arrives on the call. The same for every call: type it below.',
@@ -147,8 +157,8 @@ NEW_FIELDS = {
                      'step': 'details', 'section': 'Customer data', 'placeholder': 'e.g. personal loan', 'summary_label': 'Loan product (fixed)',
                      'applies_to': ['stabilize']},
 }
-FIXED = {'pay_link': True, 'pay_branch': True, 'pay_field_pickup': True, 'mention_field_visit': True, 'mention_legal': True,
-         'settlement_request_reply': 'plain_no', 'keys_include_other_text': True, 'runtime_aliases': {}, 'link_channels': 'WhatsApp and SMS'}
+FIXED = {'settlement_request_reply': 'plain_no', 'keys_include_other_text': True, 'runtime_aliases': {}, 'link_channels': 'WhatsApp and SMS'}
+DEFAULTS_STAB = {'pay_branch': True}
 RUNTIME = [
     {'name': 'callee_name', 'desc': 'Customer name as it should be spoken (always followed by जी)', 'format': 'text', 'example': 'Customer'},
     {'name': 'product_label', 'desc': 'Loan product as spoken', 'format': 'text', 'example': 'personal loan', 'show_if': {'field': 'product_mode', 'equals': 'variable'}},
@@ -169,19 +179,38 @@ def patch_engine():
     files = build_files()
     d['arch']['stabilize'] = files
     F = sc['fields']
-    for k, v in NEW_FIELDS.items():
+    fields = dict(NEW_FIELDS)
+    for m in MODS:
+        fields.update(m.FIELDS)
+    for k, v in fields.items():
         F[k] = v
+    keep = KEEP + REUSED + [k for m in MODS for k in m.FIELDS if k not in KEEP]
+    for k in REUSED:
+        F[k].setdefault('applies_to', None)
+        (F[k].get('fixed') or {}).pop('stabilize', None)
+    for k, v in DEFAULTS_STAB.items():   # live values where the shared field's default differs
+        F[k].setdefault('default_by_archetype', {})['stabilize'] = v
+    for cw in ('call_window_start', 'call_window_end'):
+        dv = F[cw].get('derive') if isinstance(F[cw].get('derive'), list) else [F[cw].get('derive')]
+        F[cw]['derive'] = [x for x in dv if x] + ([] if 'en_words' in dv else ['en_words'])
+    for m in MODS:
+        for flag, names in getattr(m, 'OPTIONAL_KEYS', {}).items():
+            d['keys']['optional'].setdefault(flag, [])
+            d['keys']['optional'][flag] += [n for n in names if n not in d['keys']['optional'][flag]]
     a = [x for x in sc['archetypes'] if x['id'] == 'stabilize'][0]
-    a['fields'] = [k for k in KEEP if k not in sc['common_fields']]
-    a['common_fields_exclude'] = [k for k in sc['common_fields'] if k not in KEEP]
-    a['runtime_vars'] = RUNTIME
-    a['rules'] = [r for r in a.get('rules', []) if r.get('type') != 'hours_within']
+    a['fields'] = [k for k in keep if k not in sc['common_fields']]
+    a['common_fields_exclude'] = [k for k in sc['common_fields'] if k not in keep]
+    a['runtime_vars'] = RUNTIME + [v for m in MODS for v in getattr(m, 'RUNTIME', [])]
+    a['rules'] = [r for r in a.get('rules', []) if r.get('type') in ('hours_within', 'at_least_one_of')]
+    for r in a['rules']:
+        if r['type'] == 'at_least_one_of' and 'pay_link' in r['fields']:
+            r['fields'] = ['pay_link', 'pay_branch', 'pay_field_pickup']
     a['presets'] = [{'label': 'Standard', 'values': {'care_hours': 'Monday to Saturday in office hours'}, 'description': a['presets'][0].get('description', '')}]
     for k, v in FIXED.items():
         F[k].setdefault('fixed', {})['stabilize'] = v
     # everything else that names stabilize in applies_to, and is not kept, is hidden at its default
     for k, f in F.items():
-        if k in KEEP or k in FIXED:
+        if k in keep or k in FIXED:
             continue
         if isinstance(f.get('applies_to'), list) and 'stabilize' in f['applies_to']:
             fx = f.setdefault('fixed', {})
@@ -196,8 +225,13 @@ def patch_engine():
     if 'spoken_digits_hi_groups: function' not in s:
         s = rep(s, '    spoken_digits_hi: function (v) { return spokenDigits(v, HI_DIGITS); },',
                 '    spoken_digits_hi: function (v) { return spokenDigits(v, HI_DIGITS); },\n'
+                '    en_words: function (v) { var t = parseHHMM(v); if (!t) return ""; var W = ["twelve","one","two","three","four","five","six","seven","eight","nine","ten","eleven"], h = t.h, w = W[h % 12] + (t.m === 30 ? " thirty" : t.m === 15 ? " fifteen" : t.m === 45 ? " forty five" : t.m ? " " + t.m : ""); return w + (h < 12 ? " in the morning" : h < 16 ? " in the afternoon" : " in the evening"); },\n'
                 '    spoken_digits_en_groups: function (v) { return str(v).trim().split(/[\\s\\-\\/,.]+/).map(function (x) { var g = x.replace(/\\D/g, ""), o = [], i = 0; while (i < g.length) { var j = i; while (j < g.length && g[j] === g[i]) j++; var n = j - i, w = EN_DIGITS[+g[i]]; while (n > 0) { if (n === 1) { o.push(w); n = 0; } else if (n === 3) { o.push("triple " + w); n = 0; } else { o.push("double " + w); n -= 2; } } i = j; } return o.join(" "); }).filter(Boolean).join(", "); },\n'
                 '    spoken_digits_hi_groups: function (v) { var g = str(v).trim().split(/[\\s\\-\\/,.]+/).map(function (x) { return x.replace(/\\D/g, "").split("").map(function (ch) { return HI_DIGITS[+ch]; }).join(", "); }).filter(Boolean); return g.length ? g.join("। ") + "।" : ""; },', 1, 'engine')
+        # payment sub-steps keep their order with no gap: link 5A, cash 5B, branch 5C, renumbered over the ways that are on
+        s = rep(s, '        t = tidy(fill(t, d));',
+                '        t = tidy(fill(t, d));\n'
+                '        if (archId === "stabilize") { var on5 = [["A", d.pay_link !== false], ["B", d.pay_field_pickup !== false], ["C", d.pay_branch !== false]], map5 = {}, nx5 = 0; on5.forEach(function (p) { if (p[1]) map5[p[0]] = "ABC"[nx5++]; }); t = t.replace(/\\b5([ABC])\\b/g, function (m, l) { return map5[l] ? "5" + map5[l] : m; }); }', 1, 'engine')
         s = rep(s, '      var txt = applyAliases(files[n], aliases);',
                 '      var txt = applyAliases(files[n], aliases).replace(/\u2983(call_datetime_ist|transcript)\u2984/g, "{{$1}}");', 1, 'engine')
         s = rep(s, '    var aliases = d.runtime_aliases && typeof d.runtime_aliases === "object" ? d.runtime_aliases : {};',
@@ -217,9 +251,7 @@ def patch_engine():
 def patch_app():
     h = ROOT / 'app' / 'hook.py'
     hs = h.read_text(encoding='utf-8')
-    if 'narch()!=="stabilize"' not in hs:
-        hs = rep(hs, "SECS=isN()?NSECS:SECS0;", 'SECS=isN()?NSECS.filter(function(x){return narch()!=="stabilize"||x[0]==="co"}):SECS0;', 1, 'hook')
-        h.write_text(hs, encoding='utf-8')
+    assert 'NSECS_STAB' in hs, 'hook.py: the Recover overdue EMIs sections are missing'
     s = APP.read_text(encoding='utf-8')
     if 'if(tiles.length)h+=nsec("npay"' not in s:
         s = rep(s, ' h+=nsec("npay",', ' if(tiles.length)h+=nsec("npay",', 1, 'app')
@@ -229,7 +261,7 @@ def patch_app():
     s = rep(s, ' b=nfs(["bank_name","agent_name","toll_free","care_hours"]);\n b+=ngroup("",nf("agent_gender")+nf("operating_model"));',
             ' b=nfs(["bank_name","bank_name_en","agent_name","agent_name_en","toll_free","care_hours"]);\n'
             ' b+=ngroup("",nf("agent_gender")+nf("operating_model"));\n'
-            ' if(nvis("var_names"))b+=ngroup("Customer data from your system",nchoice("var_names")+nseg("product_mode")+(nvis("product_text")?nfs(["product_text"]):""));', 1, 'app')
+            ' if(nvis("var_names"))b+=ngroup("Customer data from your system",nseg("var_names")+nseg("product_mode")+(nvis("product_text")?nfs(["product_text"]):""));', 1, 'app')
     s = rep(s, ' own("co",["bank_name","agent_name","agent_gender","toll_free","care_hours","operating_model","branch_open","branch_close"]);',
             ' own("co",["bank_name","bank_name_en","agent_name","agent_name_en","agent_gender","toll_free","care_hours","var_names","product_mode","product_text","operating_model","branch_open","branch_close"]);', 1, 'app')
     APP.write_text(s, encoding='utf-8')
@@ -239,13 +271,20 @@ def patch_magicport():
     s = MPJ.read_text(encoding='utf-8')
     extra = {'npa_stabilize': {'tools': json.loads((SRC / 'tools.json').read_text(encoding='utf-8')),
                                'events': json.loads((SRC / 'events.json').read_text(encoding='utf-8'))}}
-    blob = 'window.MP_EXTRA=' + json.dumps(extra, ensure_ascii=False) + ';\n'
-    s = re.sub(r'^window\.MP_EXTRA=.*;\n', '', s, flags=re.M)
+    blob = ('window.MP_EXTRA=' + json.dumps(extra, ensure_ascii=False) + ';\n'
+            # the payment-link tool goes only when the bot may send the link
+            'window.mpExtraTools=function(R){var x=((window.MP_EXTRA||{})[R.templateId]||{}).tools;if(!x)return {pre_call:[],on_call:[],post_call:[]};'
+            'var c=JSON.parse(JSON.stringify(x));if(R.templateId==="npa_stabilize"&&typeof S!=="undefined"&&S&&S.pay_link===false)'
+            'c.on_call=c.on_call.filter(function(t){return t.name!=="send_payment_link"});return c};\n')
+    s = re.sub(r'^window\.(MP_EXTRA|mpExtraTools)=.*;\n', '', s, flags=re.M)
     s = blob + s
+    old = 'tools:((window.MP_EXTRA||{})[R.templateId]||{}).tools||{pre_call:[],on_call:[],post_call:[]},'
+    if old in s:
+        s = s.replace(old, 'tools:mpExtraTools(R),', 1)
     a = 'tools:{pre_call:[],on_call:[],post_call:[]},events:[]}'
     if a in s:
-        s = s.replace(a, 'tools:((window.MP_EXTRA||{})[R.templateId]||{}).tools||{pre_call:[],on_call:[],post_call:[]},events:((window.MP_EXTRA||{})[R.templateId]||{}).events||[]}', 1)
-    assert 'MP_EXTRA||{})[R.templateId]||{}).tools' in s
+        s = s.replace(a, 'tools:mpExtraTools(R),events:((window.MP_EXTRA||{})[R.templateId]||{}).events||[]}', 1)
+    assert 'tools:mpExtraTools(R),' in s or 'MP_EXTRA||{})[R.templateId]||{}).tools' in s
     MPJ.write_text(s, encoding='utf-8')
 
 
