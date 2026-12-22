@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Settle in one or two payments: core wording follows the live "NPA 1 shot / 2shots - New(Hindi) - PL" exports — CARD 1–4, live Hindi lines (आप-wording, "क्या मैं … जी से बात कर रहा/रही हूँ?"), the hospital comfort question, PATH HUMAN / STEP 1 references, [individually] digit cues, "refreshed every morning", times spoken in words. Kept: gender-neutral customer, PromptSmith variable names, @||end_call||. Fixed: 2-shot figures list named the first installment twice.
+- Settle in one or two payments, review fixes: no installment/split wording in 1-shot (R2–R4 pack, ask set); store lines only with cash at a partner store; link-channel setting reaches every Hindi/English line; trigger-lane sentence only with the trigger on; female voice forms in the new-credit lanes; old card names gone from the analyser and add-ons (Waiver keeps its own); missing space with cash off.
+- Settle in one or two payments, exports: Magic Port ZIP carries the live send_payment_link tool (placeholder Authorization, dropped when the prompt has no link) and webhook; analysis keys match the live export (ptp_time, disposition_v2; disposition_reason_other_text via the free-text switch, now on by default for this bot).
+- NPA bots: the "# File 2 - Objective" heading is kept with auto-detect language (all NPA bots).
 - No sign-off or approval gates anywhere. Pre-due, Post-due and Broken Promise bots: the compliance sign-off notes, tags, counts, reminder and dialog are gone (they never changed the prompt). NPA bots: add-ons and credit-report situations work as soon as they are on, with no approval reference; approval fields, tags, dialog and blockers are removed, and the build lists no approvals. Prompts are identical to the previous build with approvals given (checked on every add-on and 123 regression cases).
 - NPA bots: time pickers (calling hours, branch hours) stack one per row so the hour, minutes and AM/PM always fit.
 - NPA bots: the bot's name starts empty (no prefilled "Asha"). Recover overdue EMIs: "Bot's name in English" is removed; the English-switch line and the analyser use the bot's name.

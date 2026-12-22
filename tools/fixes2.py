@@ -155,3 +155,30 @@ _a='if ((f.required || f.required_when_visible) && isVisible(schema, id, d) && !
 assert _s.count(_a)==1
 _s=_s.replace(_a,'if ((f.required || f.required_when_visible) && !/_approval$/.test(id) && isVisible(schema, id, d) && !truthy(d[id])')
 _p.write_text(_s,encoding='utf-8');print('approval fields never required')
+# NPA call-language block: the "# File 2 - Objective" heading sat inside the explicit-request branch,
+# so auto-detect builds lost it (Copy rule: all 5 sections under # headings). Move it after the branch.
+_p=E/'npa.js';_s=_p.read_text(encoding='utf-8')
+_a='# File 2 - Objective\\n[[ENDIF language_switch__auto_detect]]\\n'
+assert _s.count(_a)==1,_s.count(_a)
+_s=_s.replace(_a,'[[ENDIF language_switch__auto_detect]]\\n\\n# File 2 - Objective\\n')
+_s=_s.replace('switch back to Hindi when they ask for Hindi or goes back to speaking Hindi','switch back to Hindi when they ask for Hindi or go back to speaking Hindi')
+_p.write_text(_s,encoding='utf-8');print('NPA File 2 heading kept for auto-detect')
+# NPA: Hindi joiner for list settings ("WhatsApp and SMS" -> "WhatsApp और SMS"), used by the link-channel lines
+_p=E/'npa.js';_s=_p.read_text(encoding='utf-8')
+_a='    lower: function (v) { return str(v).toLowerCase(); },'
+assert _s.count(_a)==1
+_s=_s.replace(_a,_a+'\n    hi_and: function (v) { return str(v).replace(/\\s+and\\s+/gi, " और ").replace(/\\s+or\\s+/gi, " या "); },')
+_a='"link_channels": {"label": "Where the link is sent", "type": "text", "default": "WhatsApp and SMS",'
+assert _s.count(_a)==1
+_s=_s.replace(_a,_a+' "derive": ["hi_and"],')
+_p.write_text(_s,encoding='utf-8');print('link channels: Hindi form')
+# NPA keys: an "arch__<id>" flag (so a bot can have its own optional keys) and an "after" map that
+# places an optional key right after a named key (live export order)
+_p=E/'npa.js';_s=_p.read_text(encoding='utf-8')
+_a='d.__locked = [];'
+assert _s.count(_a)==1
+_s=_s.replace(_a,'d["arch__" + archId] = true;\n    '+_a)
+_a='if (at < 0) names.push(n); else names.splice(at, 0, n);'
+assert _s.count(_a)==1
+_s=_s.replace(_a,'var af = (analysisKeys.after || {})[n]; if (af && names.indexOf(af) >= 0) at = names.indexOf(af) + 1;\n        '+_a)
+_p.write_text(_s,encoding='utf-8');print('NPA keys: per-bot flag and placement')

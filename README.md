@@ -12,7 +12,7 @@ Pick the kind of call, fill in the client's details, choose how the bot should b
 3. Open a bot from the home page (grouped by loan life cycle: Pre Due → Post Due → Post Due – Broken Promise to Pay → NPA / Settlements), or press **Start a new bot** and answer a few questions.
 4. Fill in **Basics → Payment options → Call behaviour → Escalation**. The live preview shows exactly what changes in the bot and the analyzer as you go.
 5. **Review & build** → **Files**:
-   - **Magic Port ZIP** — the full bot for the PromptPort plugin's Magic Port import, in the plugin's own export format: the 5 prompt files, `magicport.json` (variables — every one the prompt uses plus `client_loan_id` — languages, post-call analysis prompt and keys) and `README-magicport.txt`. Tools and webhooks are not included yet.
+   - **Magic Port ZIP** — the full bot for the PromptPort plugin's Magic Port import, in the plugin's own export format: the 5 prompt files, `magicport.json` (variables — every one the prompt uses plus `client_loan_id` — languages, post-call analysis prompt and keys) and `README-magicport.txt`. Recover overdue EMIs and Settle in one or two payments also carry the live on-call `send_payment_link` tool (only when the prompt can send the link; Authorization is the placeholder `Basic <base_64>`) and the webhook. Pre-call tools are never included; add them in the dashboard.
    - **Analyser Variables** — the post-call analysis keys on their own, as a ZIP with `post-call-analysis-keys.json` (PromptPort keys-export format) or copied as JSON.
    - **Post Call Analyser word count** — shown next to the file, counted the way the voice panel counts words; red, with a warning in Checks, when it is over the 5,000-word analysis limit.
    - **5 Buckets ZIP** — the five prompt files (`1_First_Message.md` … `5_FAQs.md`). **Copy** gives all five under `# First Message`, `# Objective`, `# Response Guidelines`, `# Conversation Flow`, `# FAQs`.
@@ -32,7 +32,7 @@ Pick the kind of call, fill in the client's details, choose how the bot should b
 | **Pre Due** — the EMI isn't due yet | Auto-debit set up — Low risk · keep balance ready<br>Auto-debit set up — High risk · keep balance ready<br>Auto-debit set up — High risk · pay now on the call<br>No auto-debit — Any risk · pay now on the call | UP/BPTP Bot Assembly Bench v9.68 |
 | **Post Due** — overdue, no earlier promise | Bucket X — 1–30 days overdue<br>Bucket 2 — 31–60 days overdue<br>Bucket 3 — 61–90 days overdue | Bench v9.68 |
 | **Post Due – Broken Promise to Pay** — missed a promised date | Bucket X — 1–30 days overdue<br>Bucket 2 — 31–60 days overdue<br>Bucket 3 — 61–90 days overdue | Bench v9.68 |
-| **NPA / Settlements** — long-overdue or written-off | No offer — Recover overdue EMIs<br>Notices sent — Follow up on legal notices<br>Fixed offer — Settle in one or two payments<br>Negotiable offer — Settle, with one extra discount | NPA team's Voice Bot Prompt Builder; Recover overdue EMIs: the live "NPA - Hindi" bot export |
+| **NPA / Settlements** — long-overdue or written-off | No offer — Recover overdue EMIs<br>Notices sent — Follow up on legal notices<br>Fixed offer — Settle in one or two payments<br>Negotiable offer — Settle, with one extra discount | NPA team's Voice Bot Prompt Builder; Recover overdue EMIs: the live "NPA - Hindi" bot export; Settle in one or two payments: core wording from the live "NPA 1 shot / 2shots - New(Hindi) - PL" exports |
 
 Every bot's prompt wording is proven identical to the builder it came from, apart from the deliberate changes below. The exported files are also Markdown-cleaned (formatting only — see **Markdown rule**).
 
@@ -62,6 +62,8 @@ Every bot's prompt wording is proven identical to the builder it came from, apar
    The analyser stays under the 5,000-word limit in every combination (longest about 4,920).
 
    Its Magic Port ZIP carries the live bot's on-call `send_payment_link` tool (Authorization is the placeholder `Basic <base_64>`, never a real key) and its webhook; no pre-call tools. English is the secondary language.
+
+7. **Settle in one or two payments (NPA, fixed offer)** takes its core wording from the live "NPA 1 shot" and "NPA 2shots - New(Hindi) - PL" exports (applied by `tools/settle_live.py`). One bot covers both: **The offer → Payment plan** is *One payment* (1 shot) or *Full amount, or two parts* (2 shots). Deliberately kept from PromptSmith: the customer is gender-neutral ("they"), the variable names (`customer_name`, `mobile_last4`, `offer_date`, `installment_1_amount`, `installment_2_amount`, `installment_2_date`) and `@||end_call||`. The objection cards are numbered CARD 1–4 as in live. Every setting stays configurable (company, bot, voice, numbers, hours, partner store, loan-id label, link channels, payment methods, consequences, trigger lanes, add-ons). Its Magic Port ZIP has the live payment-link tool and webhook, and the live analysis keys (80; 79 with the free-text reason switch off).
 
 ## Repository layout
 
