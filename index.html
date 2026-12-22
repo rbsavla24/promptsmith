@@ -222,6 +222,7 @@ h1,h2,h3,p{margin:0}
 .home-head{display:flex;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
 .home-head .t{flex:1;min-width:280px}
 #v-home .home-head .t{display:contents}
+.anhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.anhead .wc{font-size:13px;color:var(--ink-3);white-space:nowrap}.anhead .wc.over{color:var(--danger);font-weight:600}.checks li.wcwarn,.checks li.wcwarn svg{color:var(--danger)}
 #v-home .home-head{margin:0}
 .tb-actions{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}.tb-actions .btn{height:42px}
 @media(max-width:760px){.tb-actions{margin-left:0;width:100%}.tb-actions .btn{flex:1 1 160px;justify-content:center}}
@@ -3450,11 +3451,11 @@ function drawOut(){if(isN())return npaOut();var v=V[S.v],c=slug(S.entity_en),fam
  h+='<div class="rv-grid"><section class="card rv-card" aria-labelledby="rvS"><h2 id="rvS">Your settings</h2>'+G.map(function(g){return'<div class="kvg"><h3>'+g[0]+'</h3><dl class="kv">'+g[1].map(function(r){return'<div><dt>'+esc(r[0])+'</dt><dd'+(r[1]?"":' class="none"')+'>'+(r[0]==="Customer name variable"&&r[1]?'<code>'+esc(r[1])+'</code>':esc(r[1]||"—"))+'</dd></div>'}).join("")+'</dl></div>'}).join("")+'</section>';
  h+='<div><section class="card rv-card" aria-labelledby="rvF"><h2 id="rvF">Files</h2>'+
   frow("zip","5 Buckets ZIP",botN,two("bot",botN))+
-  frow("file","Post Call Analyser",anN,two("analyzer",anN))+
+  frow("file","Post Call Analyser",anN,two("analyzer",anN)).replace("<code>Post Call Analyser</code>",'<span class="anhead"><code>Post Call Analyser</code>'+psWCspan(R.analyzer)+"</span>")+
   frow("zip","Magic Port ZIP",zipName(),'<button class="btn sm" data-dl="zip">'+ic("download","sm")+'Download</button>')+
   '<details class="inner"><summary>'+ic("right","sm")+'What’s inside the zip</summary><ul>'+fnames.map(function(f){return'<li style="align-items:center"><code>'+esc(f)+'</code><span style="flex:1">'+esc(FDESC[f]||"Bot file")+'</span><button class="link" data-cpf="'+esc(f)+'" aria-label="Copy '+esc(f)+'">Copy</button></li>'}).join("")+'<li style="align-items:center"><code>magicport.json</code><span style="flex:1">Variables, post-call analysis prompt and keys, language</span></li><li style="align-items:center"><code>README-magicport.txt</code><span style="flex:1">What the file is and how to import it</span></li></ul></details>'+
   frow("save","PromptSmith Bot-Config",mpBase()+" · PromptSmith Bot-Config.json",'<button class="btn quiet sm" data-dl="json" aria-label="Download PromptSmith Bot-Config">'+ic("download","sm")+'Download</button>')+'</section>';
- h+='<section class="card rv-card" aria-labelledby="rvC"><h2 id="rvC">Checks</h2><ul class="checks"><li>'+ic("check","ok")+'<span>No missing details in the bot or the analyser</span></li><li>'+ic("check","ok")+'<span>Bot and analyser are built from the same settings</span></li><li>'+(pend.length?ic("alert","att")+'<span>'+pend.length+' sign-off'+(pend.length>1?"s":"")+' still to add before go-live</span>':ic("check","ok")+'<span>'+(Object.keys(S.signoff||{}).filter(function(k){return S.signoff[k]}).length?"Sign-offs recorded":"No sign-offs needed")+'</span>')+'</li></ul></section></div></div>';
+ h+='<section class="card rv-card" aria-labelledby="rvC"><h2 id="rvC">Checks</h2><ul class="checks">'+psWCchk(R.analyzer)+'<li>'+ic("check","ok")+'<span>No missing details in the bot or the analyser</span></li><li>'+ic("check","ok")+'<span>Bot and analyser are built from the same settings</span></li><li>'+(pend.length?ic("alert","att")+'<span>'+pend.length+' sign-off'+(pend.length>1?"s":"")+' still to add before go-live</span>':ic("check","ok")+'<span>'+(Object.keys(S.signoff||{}).filter(function(k){return S.signoff[k]}).length?"Sign-offs recorded":"No sign-offs needed")+'</span>')+'</li></ul></section></div></div>';
  $("phase2").innerHTML=h;
  $("backEdit").onclick=backToSetup;
  $("phase2").onclick=function(e){var bt=e.target.closest("button");if(!bt)return;var R2=asm();
@@ -3726,11 +3727,11 @@ function npaOut(){var v=V[S.v],R=asm(),FL=R.files||{},fn=Object.keys(FL),c=slug(
  h+='<div class="rv-grid"><section class="card rv-card" aria-labelledby="rvS"><h2 id="rvS">Your settings</h2>'+G.map(function(g){return'<div class="kvg"><h3>'+g[0]+'</h3><dl class="kv">'+g[1].map(function(r){return'<div><dt>'+(g[0]==="Custom variables"?'<code>'+esc(r[0])+'</code>':esc(r[0]))+'</dt><dd'+(r[1]?"":' class="none"')+'>'+esc(r[1]||"—")+'</dd></div>'}).join("")+'</dl></div>'}).join("")+'</section>';
  h+='<div><section class="card rv-card" aria-labelledby="rvF"><h2 id="rvF">Files</h2>'+
   frow("zip","5 Buckets ZIP",psZipName(),two("bot",psZipName()))+
-  frow("file","Post Call Analyser","Post Call Analyser.md",two("analyzer","Post Call Analyser.md"))+
+  frow("file","Post Call Analyser","Post Call Analyser.md",two("analyzer","Post Call Analyser.md")).replace("<code>Post Call Analyser</code>",'<span class="anhead"><code>Post Call Analyser</code>'+psWCspan(R.analyzer)+"</span>")+
   frow("zip","Magic Port ZIP",mpName(mpBase()),'<button class="btn sm" data-dl="zip">'+ic("download","sm")+'Download</button>')+'<details class="inner"><summary>'+ic("right","sm")+'What’s inside the zip</summary><ul>'+fn.filter(function(f){return /^[1-5]_/.test(f)}).map(function(f){return'<li style="align-items:center"><code>'+esc(f)+'</code><span style="flex:1">'+esc(FD[f]||"Bot file")+'</span><button class="link" data-cpf="'+esc(f)+'" aria-label="Copy '+esc(f)+'">Copy</button></li>'}).join("")+'<li style="align-items:center"><code>magicport.json</code><span style="flex:1">Variables, post-call analysis prompt and keys, language</span></li><li style="align-items:center"><code>README-magicport.txt</code><span style="flex:1">What the file is and how to import it</span></li></ul></details>'+
   frow("save","PromptSmith Bot-Config",mpBase()+" · PromptSmith Bot-Config.json",'<button class="btn quiet sm" data-dl="json" aria-label="Download PromptSmith Bot-Config">'+ic("download","sm")+'Download</button>')+'</section>';
  var errs=lint.filter(function(l){return l.severity==="error"}),warns=lint.filter(function(l){return l.severity!=="error"});
- h+='<section class="card rv-card" aria-labelledby="rvC"><h2 id="rvC">Checks</h2><ul class="checks"><li>'+ic("check","ok")+'<span>Nothing blocks the build</span></li><li>'+ic("check","ok")+'<span>Bot and analyser are built from the same settings</span></li>'+
+ h+='<section class="card rv-card" aria-labelledby="rvC"><h2 id="rvC">Checks</h2><ul class="checks">'+psWCchk(R.analyzer)+'<li>'+ic("check","ok")+'<span>Nothing blocks the build</span></li><li>'+ic("check","ok")+'<span>Bot and analyser are built from the same settings</span></li>'+
   '<li>'+ic("check","ok")+'<span>'+(ap.length?ap.length+" approval reference"+(ap.length>1?"s":"")+" recorded — kept out of the prompt":"No add-ons that need an approval")+'</span></li>'+
   (errs.length?'<li>'+ic("alert","att")+'<span>Built prompt has a problem — '+errs.length+' item'+(errs.length>1?"s":"")+'. Tell the builder team.</span></li>':'')+
   (warns.length?'<li>'+ic("alert","att")+'<span>Worth a look — '+warns.length+' wording check'+(warns.length>1?"s":"")+'</span></li>':'<li>'+ic("check","ok")+'<span>Wording checks passed</span></li>')+'</ul>'+
@@ -3801,7 +3802,10 @@ window.__pbCfg=function(){if(!S)return null;return isN()?npaCfg():ecfg()};
     headings start at "##" inside a section (so "# First Message", "# Objective"... wrappers never collide),
     no skipped levels at the top, ALL-CAPS label paragraphs become "##" headings (words kept as they are),
     a blank line around every heading, one blank line between blocks, no trailing spaces. Code fences are left alone. */
- window.psFmt=function(md){var L=String(md).replace(/\r\n?/g,"\n").split("\n"),o=[],fence=null,i,x,m;
+ window.psWC=function(t){return String(t==null?"":t).trim().split(/\s+/).filter(Boolean).length};
+window.psWCspan=function(t){var n=psWC(t);return '<span class="wc'+(n>5000?" over":"")+'">'+n.toLocaleString("en-IN")+" words</span>"};
+window.psWCchk=function(t){return psWC(t)>5000?'<li class="wcwarn">'+ic("alert","att")+'<span>Post Call Analyser is over the 5,000-word analysis limit on the voice panel. Shorten it before pasting.</span></li>':""};
+window.psFmt=function(md){var L=String(md).replace(/\r\n?/g,"\n").split("\n"),o=[],fence=null,i,x,m;
    var isCaps=function(s,prev,next){if(prev!==""||next!=="")return false;s=s.trim();if(s.length<4||s.length>110)return false;
      if(!/^[A-Z0-9]/.test(s)||/^\d+[.)]\s/.test(s)||/[,;]$/.test(s))return false;
      var out=s.replace(/\([^()]*\)/g,"");if(/[\u0900-\u0DFF]/.test(out)||/[a-z]/.test(out))return false;
