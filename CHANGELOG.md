@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Pre Due: switches the chosen bot already decides are no longer shown (High-risk posture on the Low/High risk bots, Auto-debit (NACH) on all four); the Any risk bot keeps High-risk posture.
 - Magic Port export: stamped for PromptPort 5.9.5 (format 1 unchanged; checked with the 5.9.5 import code).
 - Docs: docs/LIVE_UPDATE_PLAYBOOK.md, how to update a bot from a live export, with tools/live_update/ comparison scripts.
 - Settle in one or two payments: core wording follows the live "NPA 1 shot / 2shots - New(Hindi) - PL" exports — CARD 1–4, live Hindi lines (आप-wording, "क्या मैं … जी से बात कर रहा/रही हूँ?"), the hospital comfort question, PATH HUMAN / STEP 1 references, [individually] digit cues, "refreshed every morning", times spoken in words. Kept: gender-neutral customer, PromptSmith variable names, @||end_call||. Fixed: 2-shot figures list named the first installment twice.

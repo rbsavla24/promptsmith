@@ -66,5 +66,8 @@ rep('s.innerHTML=!d?"The bot reads it out digit by digit.":supBox(d);','if($("f_
 rep('"The bot will say: <b>"+hHi(S.bo)+" से "+hHi(S.bc)+"</b>"','"The bot will say: <b>"+hHi(S.bo).replace(/ बजे$/,"")+" से "+hHi(S.bc)+"</b>"')
 rep('var hs=$("hrsSpk");if(hs){','var hs=$("hrsSpk");if(hs){(function(){var cf=$("bc").closest(".field"),fs=cf.parentNode,bad=!(tMin(S.bo)<tMin(S.bc));if(bad&&hs.parentNode!==cf)cf.appendChild(hs);if(!bad&&hs.parentNode===cf)fs.parentNode.insertBefore(hs,fs.nextSibling)})();')
 npa=pathlib.Path(str(REPO/'app/npa_app.js')).read_text(encoding='utf-8')
+# A switch the chosen bot already decides is not shown (High-risk posture on the risk-named Pre Due bots, NACH on every Pre Due bot)
+rep('''b+='<div class="group">'+sw("hr","High-risk posture","Off: a warm, light reminder. On: one concerned mention of the earlier bounce — never blame — and a firmer push.",{locked:(v.scoped.indexOf("hr")>=0)?"Set by your starting point.":null});''','''b+='<div class="group">'+((v.scoped.indexOf("hr")>=0)?"":sw("hr","High-risk posture","Off: a warm, light reminder. On: one concerned mention of the earlier bounce — never blame — and a firmer push.",{}));''')
+rep('''if(pay)b+=sw("nach","Auto-debit (NACH) is active","On: after paying now, the bot reminds them to keep the balance for the debit date. Off: it offers NACH registration once.",{locked:"Set by your starting point."})+seg(''','''if(pay)b+=seg(''')
 pathlib.Path(str(REPO/'app/app.js')).write_text(s,encoding='utf-8')
 print("ok")
