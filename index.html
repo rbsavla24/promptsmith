@@ -3047,8 +3047,8 @@ function drawForm(){if(isN())return npaForm();var v=V[S.v],pdm=v.fam==="PDM",pay
     sw("cash","Offer cash pickup at home","On: the customer can ask for a field executive to collect cash at home.",{review:"Compliance"})+
     sw("vehicle","Vehicle loan","On: the bot reads the vehicle number character by character in the opening, FAQ and privacy check.",{review:"Review"})+'</div>';
  }else{
-  b+='<div class="group">'+sw("hr","High-risk posture","Off: a warm, light reminder. On: one concerned mention of the earlier bounce — never blame — and a firmer push.",{locked:(v.scoped.indexOf("hr")>=0)?"Set by your starting point.":null});
-  if(pay)b+=sw("nach","Auto-debit (NACH) is active","On: after paying now, the bot reminds them to keep the balance for the debit date. Off: it offers NACH registration once.",{locked:"Set by your starting point."})+seg("pm","Part payments","Any amount is review-gated.",[["none","Full amount only"],["emi","At least one EMI"],["any","Any amount"]]);
+  b+='<div class="group">'+((v.scoped.indexOf("hr")>=0)?"":sw("hr","High-risk posture","Off: a warm, light reminder. On: one concerned mention of the earlier bounce — never blame — and a firmer push.",{}));
+  if(pay)b+=seg("pm","Part payments","Any amount is review-gated.",[["none","Full amount only"],["emi","At least one EMI"],["any","Any amount"]]);
   b+='</div><div class="group"><h3>Balance reminder details</h3>'+sw("weekend","Weekend due-date note","On: the bot mentions the due date falls on a weekend — the debit still runs that day.")+
     sw("bankbr","Say the bank branch","On: the balance reminder names the branch (@{{bank_branch}}).")+
     sw("last4","Say the account’s last 4 digits","On: the bot speaks the last four digits of the account in the balance reminder.",{review:"Compliance"})+
