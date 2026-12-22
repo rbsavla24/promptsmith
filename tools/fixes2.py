@@ -115,3 +115,14 @@ for n,pairs in [('up',[('; referenced as `@{{token}}`)',')'),('Do NOT write as `
 # ---- NPA analysers: no internal version label in the heading ----
 f=E/'npa.js'; s=f.read_text(encoding='utf-8'); n=s.count('Extraction (v1.0)'); assert n>=4, n
 s=s.replace('Extraction (v1.0)','Extraction'); f.write_text(s,encoding='utf-8'); print('npa analyser version labels removed',n)
+
+# Date token in the bot prompts: the value comes from the pre-call "greetings" API tool,
+# so it is @((greetings.date)) (as the NPA bots and the live Ringg bots use), never a
+# @{{greetings.date}} variable, which does not exist on Ringg. Analyzer prompts are left as they are.
+import re as _re2
+for _f in ('up.js','bptp.js','pdm.js'):
+    _p=E/_f;_s=_p.read_text(encoding='utf-8')
+    _keep='Relative-date resolution (use `@{{greetings.date}}'
+    _s2=_s.replace(_keep,'\x00KEEP\x00').replace('@{{greetings.date}}','@((greetings.date))').replace('\x00KEEP\x00',_keep)
+    print(_f,'date token ->',_s.count('@{{greetings.date}}')-_s2.count('@{{greetings.date}}'))
+    _p.write_text(_s2,encoding='utf-8')

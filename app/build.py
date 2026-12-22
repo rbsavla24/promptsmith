@@ -71,6 +71,8 @@ for a,b,n in [
 out=out.replace('Ready to build','Ready to download')
 # Magic Port ZIP = plugin format (5 prompt files + magicport.json)
 MPJS=open(str(REPO/'assets/magicport.js'),encoding='utf-8').read()
+import datetime as _dt
+MPJS=MPJS.replace('__PS_BUILD__',_dt.date.today().isoformat())
 for a,b,n in [
  ('function saveBlob(blob,name){',MPJS+'\nfunction mpBase(){var v=V[S.v]||{},c=String(S.entity_en||S.entity||S.bank_name||"").trim();return [c,(typeof PLAIN!=="undefined"&&PLAIN[S.v])||v.name].filter(Boolean).join(" · ")}\nfunction mpGo(R2){var L=mpBuild(R2,mpBase());if(!L){toast("Fix the setup first — the prompt couldn’t be built.");return}saveBlob(makeZip(L),mpName(mpBase()));toast("Downloaded "+mpName(mpBase()),"check")}\nfunction saveBlob(blob,name){',1),
  ('saveBlob(makeZip(Object.keys(R2.files).map(function(n){return{name:n,content:R2.files[n]}})),zipName());toast("Downloaded "+zipName(),"check")','mpGo(R2)',1),
@@ -357,5 +359,9 @@ assert '.tb-actions{' in out
 out=out.replace('.search .q-clear .ic{position:static}','.search .q-clear .ic{position:static}\n.search .q-count{position:absolute;right:14px;top:0;height:42px;display:flex;align-items:center;font-size:13px;color:var(--ink-3);pointer-events:none;white-space:nowrap}\n.search:has(#qX:not([hidden])) .q-count{right:42px}',1)
 assert '.q-count{' in out
 out=out.replace('.live{display:inline-flex;align-items:center;gap:6px;color:var(--ink-3);font-size:13px}\n.live i{width:8px;height:8px;border-radius:50%;background:var(--success)}\n','',1)
+# Magic Port: list the README the zip now carries
+_li='<code>magicport.json</code><span style="flex:1">Variables, post-call analysis prompt and keys, language</span></li>'
+assert out.count(_li)>=1
+out=out.replace(_li,_li+'<li style="align-items:center"><code>README-magicport.txt</code><span style="flex:1">What the file is and how to import it</span></li>')
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))

@@ -12,7 +12,7 @@ Pick the kind of call, fill in the client's details, choose how the bot should b
 3. Open a bot from the home page (grouped by loan life cycle: Pre Due → Post Due → Post Due – Broken Promise to Pay → NPA / Settlements), or press **Start a new bot** and answer a few questions.
 4. Fill in **Basics → Payment options → Call behaviour → Escalation**. The live preview shows exactly what changes in the bot and the analyzer as you go.
 5. **Review & build** → **Files**:
-   - **Magic Port ZIP** — the full bot (prompt + configs) for the PromptPort plugin's Magic Port import.
+   - **Magic Port ZIP** — the full bot for the PromptPort plugin's Magic Port import, in the plugin's own export format: the 5 prompt files, `magicport.json` (variables — every one the prompt uses plus `client_loan_id` — languages, post-call analysis prompt and keys) and `README-magicport.txt`. Tools and webhooks are not included yet.
    - **5 Buckets ZIP** — the five prompt files (`1_First_Message.md` … `5_FAQs.md`). **Copy** gives all five under `# First Message`, `# Objective`, `# Response Guidelines`, `# Conversation Flow`, `# FAQs`.
    - **Post Call Analyser** — the analyzer prompt.
    - **PromptSmith Bot-Config** — download the setup to reload it later.
@@ -39,6 +39,7 @@ Every bot's prompt wording is proven identical to the builder it came from, apar
 2. **Link actions** use the `@||name||` format: `@||send_payment_link||`, `@||resend_payment_link||`, `@||send_nach_registration_link||`.
 3. **Placeholder variables** `@{{token}}`, `@{{tokens}}` and the empty `@{{}}` are removed from the Post Due and Broken Promise bots.
 4. **NPA analyser headings** drop the internal "(v1.0)" label.
+5. **Date token** in the Pre Due, Post Due and Broken Promise prompts is `@((greetings.date))`, the pre-call `greetings` tool's value, as in the NPA bots.
 
 ## Repository layout
 
