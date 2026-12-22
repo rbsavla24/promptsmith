@@ -126,3 +126,11 @@ for _f in ('up.js','bptp.js','pdm.js'):
     _s2=_s.replace(_keep,'\x00KEEP\x00').replace('@{{greetings.date}}','@((greetings.date))').replace('\x00KEEP\x00',_keep)
     print(_f,'date token ->',_s.count('@{{greetings.date}}')-_s2.count('@{{greetings.date}}'))
     _p.write_text(_s2,encoding='utf-8')
+
+# company-name casing check: ignore ALL-CAPS matches (step/section labels such as THE TEST, THE LOCK),
+# unless the company name itself is all caps. Real case slips (test finance vs Test Finance) still flag.
+_p=E/'npa.js';_s=_p.read_text(encoding='utf-8')
+_a='tmp.forEach(function (x) { if (x.match !== ctx.bankName) out.push(x); });'
+assert _s.count(_a)==1
+_s=_s.replace(_a,'tmp.forEach(function (x) { if (x.match !== ctx.bankName && !(x.match === x.match.toUpperCase() && ctx.bankName !== ctx.bankName.toUpperCase())) out.push(x); });')
+_p.write_text(_s,encoding='utf-8');print('bank_casing ignores ALL-CAPS labels')

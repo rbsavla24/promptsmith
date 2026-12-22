@@ -976,7 +976,7 @@ var E = (function () { var module = { exports: {} }; var self;
       var esc = ctx.bankName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       var tmp = [];
       scan(new RegExp("\\b" + esc + "\\b", "gi"), text, file, "bank_casing", "error", function (m) { return "'" + m[0] + "' — must be '" + ctx.bankName + "'."; }, tmp);
-      tmp.forEach(function (x) { if (x.match !== ctx.bankName) out.push(x); });
+      tmp.forEach(function (x) { if (x.match !== ctx.bankName && !(x.match === x.match.toUpperCase() && ctx.bankName !== ctx.bankName.toUpperCase())) out.push(x); });
     }
     scan(/[a-z]'S\b/g, text, file, "apostrophe_S", "warn", function (m) { return "Odd casing '" + m[0] + "' (e.g. Bank'S)."; }, out);
     // runtime vars
