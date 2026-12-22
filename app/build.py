@@ -404,7 +404,7 @@ R1('window.psWC=function(t){',
  'var norm=function(t){t=String(t||"String");return /^date/i.test(t)?"String":/^(array|list)/i.test(t)?"Array":/^(number|int|integer|float)/i.test(t)?"Number":/^bool/i.test(t)?"Boolean":"String"};'
  'if(pk){try{(JSON.parse(pk).keys||[]).forEach(function(k){if(k&&ok(k.name)&&!seen[k.name]){seen[k.name]=1;var t=norm(k.type);if(t==="String"&&schema[k.name])t=schema[k.name];var o={name:k.name,type:t,required:k.required!==false};if(k.default!=null&&String(k.default)!=="")o.default=String(k.default);out.push(o)}})}catch(e){out=[]}}'
  'if(!out.length)Object.keys(schema).forEach(function(n){out.push({name:n,type:schema[n],required:true})});return out};\n'
- 'window.pkJSON=function(R){return JSON.stringify({format:"promptport/post-call-analysis-keys",version:1,exportedAt:new Date().toISOString(),source:{dashboard:"promptsmith",bot:String(mpBase()||"")},keys:pkKeys(R)},null,2)};\n'
+ 'window.pkJSON=function(R){return JSON.stringify({format:"promptport/post-call-analysis-keys",version:1,exportedAt:new Date().toISOString(),source:{dashboard:"promptsmith",bot:String(mpBase()||"")},keys:pkKeys(R)},null,2)+"\\n"};\n'
  'document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-pkc],[data-pkd]");if(!b)return;e.preventDefault();e.stopPropagation();if(blockers().length){goReview();return}var R=asm(),t=pkJSON(R);'
  'if(b.dataset.pkd){var zn=psBase(mpBase())+" - post-call analysis keys.zip";saveBlob(psZip([{name:"post-call-analysis-keys.json",text:t}]),zn);toast("Downloaded "+zn,"check");return}'
  'var ok=function(){toast("Copied the analyser variables","check")};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,ok);else ok()},true);\n'
