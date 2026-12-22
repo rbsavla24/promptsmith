@@ -1,0 +1,476 @@
+[
+ {
+  "name": "reason",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "ptp_date",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "lb_switch",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "f1_engaged",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "f6b_method",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "objections",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "ptp_amount",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "ptp_window",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "amount_type",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "answered_by",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "disposition",
+  "type": "string",
+  "required": true,
+  "default": "NC"
+ },
+ {
+  "name": "income_date",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "levers_used",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "n_user_turn",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "ignored_turn",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "ignored_what",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "status_error",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "emi_frequency",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "f7_bot_closed",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "hardship_type",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "ptp_condition",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "sentiment_end",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "pp_paid_amount",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "asked_for_human",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "drop_off_reason",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "ptp_amount_type",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "reported_status",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "sentiment_start",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "<key>_other_text",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "disposition_date",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "disposition_time",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "disposition_turn",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "emi_day_of_month",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "f6_response_type",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "repetition_count",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "callback_datetime",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "f4a_amount_stated",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "f4b_waiver_stated",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "new_contact_owner",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "next_call_context",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "payment_ask_count",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "disposition_reason",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "missed_signal_turn",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "new_contact_number",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "commitment_strength",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "drop_off_after_step",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "f4c_deadline_stated",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "final_agreed_amount",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "final_intent_amount",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "missed_signal_quote",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "conflicting_offer_by",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "disposition_relative",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "emi_amount_requested",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "f3_loan_acknowledged",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "income_date_relative",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "loan_awareness_level",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "pp_balance_remaining",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "unanswered_questions",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "waiver_reveal_timing",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "bot_hardship_response",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "customer_final_intent",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "f2_identity_confirmed",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "lb_language_requested",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "new_contact_preferred",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "final_intent_condition",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "full_closure_requested",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "customer_offered_amount",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "ptp_read_back_confirmed",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "conflicting_offer_amount",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "final_blocking_objection",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "customer_understood_offer",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "positive_channel_affinity",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "concession_before_ask_type",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "concessions_offered_by_bot",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "customer_offered_instalments",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "disposition_reason_other_text",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "customer_asked_to_repeat_count",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "different_settlement_requested",
+  "type": "string",
+  "required": true,
+  "default": ""
+ },
+ {
+  "name": "different_settlement_offered_previously",
+  "type": "string",
+  "required": true,
+  "default": ""
+ }
+]

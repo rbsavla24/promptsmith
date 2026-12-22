@@ -1,0 +1,83 @@
+{
+ "pre_call": [],
+ "on_call": [
+  {
+   "phase": "on_call",
+   "name": "send_payment_link",
+   "method": "POST",
+   "url": "https://api.gorezolv.com/api/v1/loans/send-payment-link",
+   "enabled": true,
+   "raw": {
+    "tool_name": "send_payment_link",
+    "tool_type": "API_TOOL",
+    "tool_phase": "on_call",
+    "is_enabled": true,
+    "execution_order": 0,
+    "timeout_ms": 60000,
+    "config": {
+     "url": "https://api.gorezolv.com/api/v1/loans/send-payment-link",
+     "method": "POST",
+     "headers": [
+      {
+       "id": null,
+       "key": "Content-Type",
+       "value": "application/json",
+       "type": "static",
+       "description": null,
+       "required": true,
+       "data_type": "string",
+       "testValue": "application/json"
+      },
+      {
+       "id": null,
+       "key": "Authorization",
+       "value": "Basic <base_64>",
+       "type": "static",
+       "description": null,
+       "required": true,
+       "data_type": "string",
+       "testValue": "Basic <base_64>"
+      }
+     ],
+     "query": [],
+     "path": [],
+     "body": [
+      {
+       "id": null,
+       "key": "client_loan_id",
+       "value": "custom_args.client_loan_id",
+       "type": "variable",
+       "description": null,
+       "required": true,
+       "data_type": "string",
+       "testValue": ""
+      },
+      {
+       "id": null,
+       "key": "mobile_number",
+       "value": ".custom_args.mobile_number | ltrimstr(\"+91\")",
+       "type": "jq",
+       "description": null,
+       "required": true,
+       "data_type": "string",
+       "testValue": ""
+      },
+      {
+       "id": null,
+       "key": "custom_payment_amount",
+       "value": "(.custom_args.total_due | tonumber)",
+       "type": "jq",
+       "description": null,
+       "required": true,
+       "data_type": "string",
+       "testValue": ""
+      }
+     ],
+     "responseSelectedKeys": [],
+     "response_jq_transform": null
+    }
+   }
+  }
+ ],
+ "post_call": []
+}

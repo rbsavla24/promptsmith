@@ -31,7 +31,7 @@ Pick the kind of call, fill in the client's details, choose how the bot should b
 | **Pre Due** — the EMI isn't due yet | Auto-debit set up — Low risk · keep balance ready<br>Auto-debit set up — High risk · keep balance ready<br>Auto-debit set up — High risk · pay now on the call<br>No auto-debit — Any risk · pay now on the call | UP/BPTP Bot Assembly Bench v9.68 |
 | **Post Due** — overdue, no earlier promise | Bucket X — 1–30 days overdue<br>Bucket 2 — 31–60 days overdue<br>Bucket 3 — 61–90 days overdue | Bench v9.68 |
 | **Post Due – Broken Promise to Pay** — missed a promised date | Bucket X — 1–30 days overdue<br>Bucket 2 — 31–60 days overdue<br>Bucket 3 — 61–90 days overdue | Bench v9.68 |
-| **NPA / Settlements** — long-overdue or written-off | No offer — Recover overdue EMIs<br>Notices sent — Follow up on legal notices<br>Fixed offer — Settle in one or two payments<br>Negotiable offer — Settle, with one extra discount | NPA team's Voice Bot Prompt Builder |
+| **NPA / Settlements** — long-overdue or written-off | No offer — Recover overdue EMIs<br>Notices sent — Follow up on legal notices<br>Fixed offer — Settle in one or two payments<br>Negotiable offer — Settle, with one extra discount | NPA team's Voice Bot Prompt Builder; Recover overdue EMIs: the live "NPA - Hindi" bot export |
 
 Every bot's prompt wording is proven identical to the builder it came from, apart from the deliberate changes below. The exported files are also Markdown-cleaned (formatting only — see **Markdown rule**).
 
@@ -41,6 +41,14 @@ Every bot's prompt wording is proven identical to the builder it came from, apar
 3. **Placeholder variables** `@{{token}}`, `@{{tokens}}` and the empty `@{{}}` are removed from the Post Due and Broken Promise bots.
 4. **NPA analyser headings** drop the internal "(v1.0)" label.
 5. **Date token** in the Pre Due, Post Due and Broken Promise prompts is `@((greetings.date))`, the pre-call `greetings` tool's value, as in the NPA bots.
+6. **Recover overdue EMIs (NPA, no offer)** is the live "NPA - Hindi" bot's prompt and Post Call Analyser, word for word (`sources/stabilize_live/`, applied by `tools/stabilize_live.py`), with these settings:
+   - company and bot name, each with an English version (used after a switch to English, and in the analyser);
+   - bot voice Female or Male: the bot's own Hindi verb forms and the analyser's pronouns follow it; the customer is always gender-neutral (customer quotes in both forms, "they" in the analyser);
+   - variable names `callee_name`, `product_label`, `current_dpd`, `next_emi_due_date` or `customer_name`, `product_name`, `days_overdue`, `next_emi_date`;
+   - loan product sent by your system on each call, or the same typed text for every call;
+   - customer-care number and hours; the bot reads the number in the language of the call (Hindi digit by digit, English with double / triple).
+
+   Its Magic Port ZIP carries the live bot's on-call `send_payment_link` tool (Authorization is the placeholder `Basic <base_64>`, never a real key) and its webhook; no pre-call tools. English is the secondary language.
 
 ## Repository layout
 

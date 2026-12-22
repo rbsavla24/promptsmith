@@ -111,11 +111,12 @@ function nsec(id,title,intro,body){if(!body)return"";return sec(id,title,intro,b
 function npaForm(){var a=narch(),h="",b;REV={};NSECOF={};
  function own(sid,ks){ks.forEach(function(k){NSECOF[k]=sid})}
  /* 1. About your company */
- b=nfs(["bank_name","agent_name","toll_free","care_hours"]);
+ b=nfs(["bank_name","bank_name_en","agent_name","agent_name_en","toll_free","care_hours"]);
  b+=ngroup("",nf("agent_gender")+nf("operating_model"));
+ if(nvis("var_names"))b+=ngroup("Customer data from your system",nchoice("var_names")+nseg("product_mode")+(nvis("product_text")?nfs(["product_text"]):""));
  if(nvis("branch_open"))b+=reveal("branchhrs",'<div class="sub-panel"><h3>Branch hours</h3>'+nfs(["branch_open","branch_close"])+'</div>');
  h+=nsec("co","About your company","Who is calling, and how customers reach you. Take these from the client’s intake sheet.",b);
- own("co",["bank_name","agent_name","agent_gender","toll_free","care_hours","operating_model","branch_open","branch_close"]);
+ own("co",["bank_name","bank_name_en","agent_name","agent_name_en","agent_gender","toll_free","care_hours","var_names","product_mode","product_text","operating_model","branch_open","branch_close"]);
  /* 2. Calling hours */
  h+=nsec("hrs","Calling hours","The bot only promises call-backs inside these hours. Allowed: 8 AM to 7 PM.",nfs(["call_window_start","call_window_end"]));own("hrs",["call_window_start","call_window_end"]);
  /* 3. The offer */
@@ -134,7 +135,7 @@ function npaForm(){var a=narch(),h="",b;REV={};NSECOF={};
  if(S.pay_cash_partner&&nvis("cash_partner"))b+=reveal("partner",'<div class="sub-panel"><h3>Partner store</h3>'+nfs(["cash_partner"])+'</div>');
  if(S.pay_bbps&&nvis("bbps_biller_name"))b+=reveal("bbps",'<div class="sub-panel"><h3>Bill Payments (BBPS)</h3>'+nfs(["bbps_biller_name","bbps_biller_alt","bbps_number_label","bbps_apps"],{bbps_biller_alt:"opt"})+'</div>');
  if(S.pay_app&&nvis("app_name"))b+=reveal("app",'<div class="sub-panel"><h3>Your own app</h3>'+nfs(["app_name"])+nf("app_journey")+'</div>');
- h+=nsec("npay","How customers pay","Turn on every way your customers can pay. The bot only offers what’s on.",b);
+ if(tiles.length)h+=nsec("npay","How customers pay","Turn on every way your customers can pay. The bot only offers what’s on.",b);
  own("npay",tiles.concat(["link_channels","loan_id_label","payment_page","link_journey","cash_partner","bbps_biller_name","bbps_biller_alt","bbps_number_label","bbps_apps","app_name","app_journey"]));
  /* 5. What the bot may say */
  b=ngroup("Consequences it may mention",nf("mention_credit")+nf("mention_field_visit")+nf("mention_legal"));

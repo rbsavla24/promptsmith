@@ -1,0 +1,11 @@
+[
+ {
+  "url": "https://external-gateway.gorezolv.com/api/v1/rezolv/greenbot/callback/voicebot",
+  "method": "POST",
+  "events": [
+   "recording_completed",
+   "client_analysis_completed",
+   "platform_analysis_completed"
+  ]
+ }
+]
