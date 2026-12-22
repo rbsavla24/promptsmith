@@ -13,6 +13,7 @@ Pick the kind of call, fill in the client's details, choose how the bot should b
 4. Fill in **Basics → Payment options → Call behaviour → Escalation**. The live preview shows exactly what changes in the bot and the analyzer as you go.
 5. **Review & build** → **Files**:
    - **Magic Port ZIP** — the full bot for the PromptPort plugin's Magic Port import, in the plugin's own export format: the 5 prompt files, `magicport.json` (variables — every one the prompt uses plus `client_loan_id` — languages, post-call analysis prompt and keys) and `README-magicport.txt`. Tools and webhooks are not included yet.
+   - **Analyser Variables** — the post-call analysis keys on their own, as a ZIP with `post-call-analysis-keys.json` (PromptPort keys-export format) or copied as JSON.
    - **Post Call Analyser word count** — shown next to the file, counted the way the voice panel counts words; red, with a warning in Checks, when it is over the 5,000-word analysis limit.
    - **5 Buckets ZIP** — the five prompt files (`1_First_Message.md` … `5_FAQs.md`). **Copy** gives all five under `# First Message`, `# Objective`, `# Response Guidelines`, `# Conversation Flow`, `# FAQs`.
    - **Post Call Analyser** — the analyzer prompt.

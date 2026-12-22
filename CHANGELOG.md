@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Live preview header, every bot: Bot / Analyser toggle and the action button on one row, lined up with the section cards; caption below reads "N Variables · N Tools" (tools the bot calls) on Bot and the word count on Analyser. Removed: the "Live preview" title, the hide button, the change note, the line count, "5 sections" and "Show removed parts". Narrow screens drop "(.zip)" from the button.
+- Analyser tab matches the Bot tab: one "Post Call Analyser" card with copy and download icons, and a Copy button in the header; both copy the analyser for the current settings as Markdown.
+- Review page: Files and Checks start beside Your settings and stay in view while scrolling (no clipping).
+- Review page: new "Analyser Variables" row under the Magic Port group (N keys, Copy, Download). Download gives a ZIP with post-call-analysis-keys.json in the PromptPort keys-export format, the same keys as the Magic Port ZIP.
 - Review page: the Files and Checks column ends level with Your settings and is never cut off (no inner scroll).
 - NPA bots: the company-name spelling check no longer flags ALL-CAPS step names (THE TEST, THE LOCK…) when the company name is the same word, e.g. "test". Real case slips are still caught. Prompt text unchanged.
 - Recover overdue EMIs is fully configurable in 8 groups: Company and bot, Customer care, Customer data, Calling hours, Settlement, Ways to pay, Call behaviour, Collection rules. Defaults are still the live "NPA - Hindi" text word for word; every setting changes the prompt and the analyser together. Tested on 20 page builds and about 250 offline combinations, with an independent review; the analyser stays under 5,000 words in all 3,024 measured combinations. The name variable is now just `callee_name` or `customer_name`. Other 13 bots unchanged.
