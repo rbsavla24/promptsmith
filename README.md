@@ -43,14 +43,14 @@ Every bot's prompt wording is proven identical to the builder it came from, apar
 4. **NPA analyser headings** drop the internal "(v1.0)" label.
 5. **Date token** in the Pre Due, Post Due and Broken Promise prompts is `@((greetings.date))`, the pre-call `greetings` tool's value, as in the NPA bots.
 6. **Recover overdue EMIs (NPA, no offer)** is the live "NPA - Hindi" bot's prompt and Post Call Analyser, word for word (`sources/stabilize_live/`, applied by `tools/stabilize_live.py`), with these settings:
-   - company and bot name, each with an English version (used after a switch to English, and in the analyser);
+   - company name with an English version (used after a switch to English, and in the analyser), and the bot's name;
    - bot voice Female or Male: the bot's own Hindi verb forms and the analyser's pronouns follow it; the customer is always gender-neutral (customer quotes in both forms, "they" in the analyser);
    - customer's name variable `callee_name` or `customer_name` (the other variables are always `product_label`, `current_dpd`, `next_emi_due_date`);
    - loan product sent by your system on each call, or the same typed text for every call;
    - customer-care number and hours; the bot reads the number in the language of the call (Hindi digit by digit, English with double / triple).
 
    The defaults give the live text word for word. Every setting below changes the prompt and the analyser together (area modules in `tools/stabilize/`, applied in order values → rules → pay → settle → say), in 8 groups:
-   - **Company and bot** — names, voice, recording line.
+   - **Company and bot** — company names, bot's name, voice, recording line.
    - **Customer care** — number and hours, where unanswerable questions go (branch or care, care only, branch only), branch timings (never, or opening / closing time and days).
    - **Customer data** — name variable, loan product, credit-bureau word and its script.
    - **Calling hours** — call-back window, next-EMI mention window.

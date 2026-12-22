@@ -134,3 +134,10 @@ _a='tmp.forEach(function (x) { if (x.match !== ctx.bankName) out.push(x); });'
 assert _s.count(_a)==1
 _s=_s.replace(_a,'tmp.forEach(function (x) { if (x.match !== ctx.bankName && !(x.match === x.match.toUpperCase() && ctx.bankName !== ctx.bankName.toUpperCase())) out.push(x); });')
 _p.write_text(_s,encoding='utf-8');print('bank_casing ignores ALL-CAPS labels')
+
+# NPA bots: the bot's name starts empty (no prefilled "Asha"); it is required, so the page asks for it
+_p=E/'npa.js';_s=_p.read_text(encoding='utf-8')
+_a='"agent_name": {"label": "Bot\'s name", "type": "text", "default": "Asha"'
+assert _s.count(_a)>=1,_s.count(_a)
+_s=_s.replace(_a,'"agent_name": {"label": "Bot\'s name", "type": "text", "default": ""')
+_p.write_text(_s,encoding='utf-8');print('agent_name default emptied')

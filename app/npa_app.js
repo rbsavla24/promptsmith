@@ -119,8 +119,8 @@ var NSECS_STAB=[["co","Company and bot"],["care","Customer care"],["data","Custo
 function stabForm(){var h="",b;REV={};NSECOF={};
  function own(sid,ks){ks.forEach(function(k){NSECOF[k]=sid})}
  function f(ks){return ks.map(function(k){return nvis(k)?(ndef(k).type==="text"||ndef(k).type==="time"?nfs([k]):nf(k)):""}).join("")}
- /* 1 */ b=nfs(["bank_name","bank_name_en","agent_name","agent_name_en"])+ngroup("",nf("agent_gender"))+nfs(["recording_line"]);
- h+=nsec("co","Company and bot","Who is calling. Take these from the client’s intake sheet.",b);own("co",["bank_name","bank_name_en","agent_name","agent_name_en","agent_gender","recording_line"]);
+ /* 1 */ b=nfs(["bank_name","bank_name_en","agent_name"])+ngroup("",nf("agent_gender"))+nfs(["recording_line"]);
+ h+=nsec("co","Company and bot","Who is calling. Take these from the client’s intake sheet.",b);own("co",["bank_name","bank_name_en","agent_name","agent_gender","recording_line"]);
  /* 2 */ b=nfs(["toll_free","care_hours"])+f(["help_target","branch_timings_mode"])+(nvis("stab_branch_open")?reveal("brt",'<div class="sub-panel">'+'<div class="fields" style="margin-top:0">'+ntp("stab_branch_open","Opens at")+ntp("stab_branch_close","Closes at")+'</div>'+f(["stab_branch_days"])+'</div>'):"");
  h+=nsec("care","Customer care","Where customers get help with what the bot can’t answer.",b);own("care",["toll_free","care_hours","help_target","branch_timings_mode","stab_branch_open","stab_branch_close","stab_branch_days"]);
  /* 3 */ b=f(["var_names","product_mode"])+(nvis("product_text")?nfs(["product_text"]):"")+nfs(["stab_bureau_word"])+f(["stab_bureau_script"]);
@@ -143,12 +143,12 @@ function npaForm(){var a=narch(),h="",b;REV={};NSECOF={};
  if(a==="stabilize")return stabForm();
  function own(sid,ks){ks.forEach(function(k){NSECOF[k]=sid})}
  /* 1. About your company */
- b=nfs(["bank_name","bank_name_en","agent_name","agent_name_en","toll_free","care_hours"]);
+ b=nfs(["bank_name","bank_name_en","agent_name","toll_free","care_hours"]);
  b+=ngroup("",nf("agent_gender")+nf("operating_model"));
  if(nvis("var_names"))b+=ngroup("Customer data from your system",nseg("var_names")+nseg("product_mode")+(nvis("product_text")?nfs(["product_text"]):""));
  if(nvis("branch_open"))b+=reveal("branchhrs",'<div class="sub-panel"><h3>Branch hours</h3>'+nfs(["branch_open","branch_close"])+'</div>');
  h+=nsec("co","About your company","Who is calling, and how customers reach you. Take these from the client’s intake sheet.",b);
- own("co",["bank_name","bank_name_en","agent_name","agent_name_en","agent_gender","toll_free","care_hours","var_names","product_mode","product_text","operating_model","branch_open","branch_close"]);
+ own("co",["bank_name","bank_name_en","agent_name","agent_gender","toll_free","care_hours","var_names","product_mode","product_text","operating_model","branch_open","branch_close"]);
  /* 2. Calling hours */
  h+=nsec("hrs","Calling hours","The bot only promises call-backs inside these hours. Allowed: 8 AM to 7 PM.",nfs(["call_window_start","call_window_end"]));own("hrs",["call_window_start","call_window_end"]);
  /* 3. The offer */

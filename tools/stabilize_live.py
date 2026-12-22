@@ -75,7 +75,7 @@ def prompt_file(name, t):
         t = rep(t, 'with the word number, Monday to Saturday in office hours,', 'with the word number, {{care_hours}},', 1, w)
     if name == '3_Response_Guidelines.md':
         t = rep(t, 'LANGUAGE. Default Hindi. English only on an explicit request, and back to Hindi only on an explicit request.',
-                'LANGUAGE. Default Hindi. English only on an explicit request, and back to Hindi only on an explicit request. In English, your name is {{agent_name_en}} and you are calling from {{bank_name_en}}.', 1, w)
+                'LANGUAGE. Default Hindi. English only on an explicit request, and back to Hindi only on an explicit request. In English, your name is {{agent_name}} and you are calling from {{bank_name_en}}.', 1, w)
     t = t.replace('@{{product_label}}', PROD).replace('@{{product__keep}}', '@{{product_label}}')
     return t
 
@@ -85,9 +85,9 @@ def analyzer(t):
     t = re.sub(r'[ \t]+$', '', t, flags=re.M)
     t = rep(t, 'Chola Finance (चोला फाइनेंस)', '{{bank_name_en}} ({{bank_name}})', 1, w)
     t = rep(t, '# Chola Finance NPA Collection Call', '# {{bank_name_en}} NPA Collection Call', 1, w)
-    t = rep(t, 'agent "Neha" / नेहा', 'agent "{{agent_name_en}}" / {{agent_name}}', 1, w)
-    t = rep(t, 'Bot / Neha / नेहा', 'Bot / {{agent_name_en}} / {{agent_name}}', 1, w)
-    t = rep(t, 'Neha asks', '{{agent_name_en}} asks', 1, w)
+    t = rep(t, 'agent "Neha" / नेहा', 'agent "{{agent_name}}"', 1, w)
+    t = rep(t, 'Bot / Neha / नेहा', 'Bot / {{agent_name}}', 1, w)
+    t = rep(t, 'Neha asks', '{{agent_name}} asks', 1, w)
     t = rep(t, '## 8. Chola workflow', '## 8. {{bank_name_en}} workflow', 1, w)
     t = rep(t, '**Chola keys', '**{{bank_name_en}} keys', 1, w)
     assert not re.search(r'(?i)chola|neha|नेहा|चोला', t), 'analyser: a client/agent name is left'
@@ -133,15 +133,12 @@ def build_files():
     return files
 
 
-KEEP = ['bank_name', 'bank_name_en', 'agent_name', 'agent_name_en', 'agent_gender', 'toll_free', 'care_hours', 'var_names', 'product_mode', 'product_text']
+KEEP = ['bank_name', 'bank_name_en', 'agent_name', 'agent_gender', 'toll_free', 'care_hours', 'var_names', 'product_mode', 'product_text']
 REUSED = ['call_window_start', 'call_window_end', 'pay_link', 'pay_branch', 'pay_field_pickup', 'mention_field_visit', 'mention_legal']
 NEW_FIELDS = {
     'bank_name_en': {'label': 'Company name in English', 'type': 'text', 'default': '', 'required': True, 'help': '', 'group': 'Client',
                      'plain': 'Used once the call switches to English, and in the analyser.', 'step': 'details', 'section': 'Company',
                      'placeholder': 'e.g. Sample Finance', 'summary_label': 'Company name (English)', 'applies_to': ['stabilize']},
-    'agent_name_en': {'label': "Bot's name in English", 'type': 'text', 'default': '', 'required': True, 'help': '', 'group': 'Agent',
-                      'plain': 'Used once the call switches to English, and in the analyser.', 'step': 'details', 'section': 'The bot',
-                      'placeholder': 'e.g. Asha', 'summary_label': "Bot's name (English)", 'applies_to': ['stabilize']},
     'var_names': {'label': "Customer's name variable", 'type': 'select', 'default': 'callee', 'required': True, 'help': '', 'group': 'Advanced',
                   'options': [{'value': 'callee', 'label': 'callee_name'},
                               {'value': 'customer', 'label': 'customer_name'}],
@@ -259,11 +256,11 @@ def patch_app():
     if 'bank_name_en' in s:
         return
     s = rep(s, ' b=nfs(["bank_name","agent_name","toll_free","care_hours"]);\n b+=ngroup("",nf("agent_gender")+nf("operating_model"));',
-            ' b=nfs(["bank_name","bank_name_en","agent_name","agent_name_en","toll_free","care_hours"]);\n'
+            ' b=nfs(["bank_name","bank_name_en","agent_name","toll_free","care_hours"]);\n'
             ' b+=ngroup("",nf("agent_gender")+nf("operating_model"));\n'
             ' if(nvis("var_names"))b+=ngroup("Customer data from your system",nseg("var_names")+nseg("product_mode")+(nvis("product_text")?nfs(["product_text"]):""));', 1, 'app')
     s = rep(s, ' own("co",["bank_name","agent_name","agent_gender","toll_free","care_hours","operating_model","branch_open","branch_close"]);',
-            ' own("co",["bank_name","bank_name_en","agent_name","agent_name_en","agent_gender","toll_free","care_hours","var_names","product_mode","product_text","operating_model","branch_open","branch_close"]);', 1, 'app')
+            ' own("co",["bank_name","bank_name_en","agent_name","agent_gender","toll_free","care_hours","var_names","product_mode","product_text","operating_model","branch_open","branch_close"]);', 1, 'app')
     APP.write_text(s, encoding='utf-8')
 
 
