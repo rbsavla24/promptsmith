@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Review page: the Post Call Analyser row shows its word count, counted the way the voice panel counts it (split on whitespace). Over 5,000 words it turns red and Checks warns to shorten it before pasting; the build is not blocked.
 - Magic Port ZIP matches the PromptPort plugin's own export: languages `hi-IN`/`en-IN`, analysis keys with lowercase types and a `default`, source names PromptSmith with its build date and template id, and a `README-magicport.txt`. Variables stay: every variable the prompt uses, plus `client_loan_id` always.
 - Pre Due, Post Due and Broken Promise bots: the date token is `@((greetings.date))` (the pre-call `greetings` tool's value, as the NPA bots and live Ringg bots use), not the `@{{greetings.date}}` variable, which doesn't exist on Ringg. Analysers unchanged.
 - Home: search box and the Load a saved setup / Start a new bot buttons sit on one row, the same height; the bot count ("14 bots", or "N matches" while searching) is inside the search box.

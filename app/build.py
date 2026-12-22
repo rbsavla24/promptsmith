@@ -363,5 +363,20 @@ out=out.replace('.live{display:inline-flex;align-items:center;gap:6px;color:var(
 _li='<code>magicport.json</code><span style="flex:1">Variables, post-call analysis prompt and keys, language</span></li>'
 assert out.count(_li)>=1
 out=out.replace(_li,_li+'<li style="align-items:center"><code>README-magicport.txt</code><span style="flex:1">What the file is and how to import it</span></li>')
+# Review page: analyser word count, counted exactly as the voice panel counts it
+# (text.trim().split(/\s+/).filter(Boolean).length; the panel limit is 5000 words).
+_WC='window.psWC=function(t){return String(t==null?"":t).trim().split(/\\s+/).filter(Boolean).length};\nwindow.psWCspan=function(t){var n=psWC(t);return \'<span class="wc\'+(n>5000?" over":"")+\'">\'+n.toLocaleString("en-IN")+" words</span>"};\nwindow.psWCchk=function(t){return psWC(t)>5000?\'<li class="wcwarn">\'+ic("alert","att")+\'<span>Post Call Analyser is over the 5,000-word analysis limit on the voice panel. Shorten it before pasting.</span></li>\':""};\n'
+_a='window.psFmt=function'
+assert out.count(_a)==1
+out=out.replace(_a,_WC+_a,1)
+for _f in ['frow("file","Post Call Analyser",anN,two("analyzer",anN))','frow("file","Post Call Analyser","Post Call Analyser.md",two("analyzer","Post Call Analyser.md"))']:
+    assert out.count(_f)==1,_f
+    out=out.replace(_f,_f+'.replace("<code>Post Call Analyser</code>",\'<span class="anhead"><code>Post Call Analyser</code>\'+psWCspan(R.analyzer)+"</span>")',1)
+assert out.count('<ul class="checks">')==2
+out=out.replace('<ul class="checks">','<ul class="checks">\'+psWCchk(R.analyzer)+\'')
+_c='#v-home .home-head .t{display:contents}'
+assert out.count(_c)==1
+out=out.replace(_c,_c+'\n.anhead{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.anhead .wc{font-size:13px;color:var(--ink-3);white-space:nowrap}.anhead .wc.over{color:var(--danger);font-weight:600}.checks li.wcwarn,.checks li.wcwarn svg{color:var(--danger)}',1)
+assert out.count('psWCspan(R.analyzer)')==2 and out.count('psWCchk(R.analyzer)')==2
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))
