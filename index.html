@@ -46,6 +46,7 @@
 #pv .pv-cap{margin:0 0 12px;font-size:13px;line-height:20px;color:var(--ink-3)}#pv .pv-cap b{color:var(--ink-2)}
 #pv .pv-bar{display:none}#pv #doc .psec-bar{display:none}
 #pv #pvCp{display:none;margin-left:auto;flex:none}#pv:has(#tab-an[aria-selected="true"]) #pvDl{display:none}#pv:has(#tab-an[aria-selected="true"]) #pvCp{display:inline-flex}
+.fields:has([data-ntp]){grid-template-columns:minmax(0,1fr)}
 </style>
 <style>
 :root, [data-theme="light"] {
@@ -1565,7 +1566,7 @@ var E = (function () { var module = { exports: {} }; var self;
       mods.forEach(function (m) {
         var en = "mod_" + m.id, hosted = !m.hosts || !m.hosts.length || m.hosts.indexOf(archId) >= 0;
         var requested = hosted && truthy(d[en]);
-        var approved = m.compliance !== "signoff" || truthy(d[en + "_approval"]);
+        var approved = true;
         var missing = (m.requires || []).filter(function (r) { return !reqHolds(r, d); });
         var clashes = (m.conflicts || []).filter(function (r) { return reqHolds(r, d); });
         var active = requested && approved && !missing.length && !clashes.length;
@@ -1600,6 +1601,7 @@ var E = (function () { var module = { exports: {} }; var self;
   }
   // approvals printed in every generated file and config.json
   function approvalsOf(schema, archId, d) {
+    return [];
     var list = [];
     (schema.modules || []).forEach(function (m) { if (m.compliance === "signoff" && d["mod__" + m.id]) list.push({ what: m.title || m.id, ref: str(d["mod_" + m.id + "_approval"]).trim(), module: m.id }); });
     var F = schema.fields || {};
@@ -1798,7 +1800,7 @@ var E = (function () { var module = { exports: {} }; var self;
       var f = fields[fid];
       if (f.compliance !== "signoff" || f.module || !truthy(d[fid]) || mine.indexOf(fid) < 0) return;
       var af = f.approval_field || fid + "_approval";
-      if (!truthy(d[af])) {
+      if (false) {
         d.__locked.push(fid); d[fid] = f.type === "checkbox" ? false : d[fid];
         if (f.type === "select") (f.options || []).forEach(function (o) { d[fid + "__" + o.value] = false; });
       }
@@ -2120,7 +2122,7 @@ var E = (function () { var module = { exports: {} }; var self;
         });
       }
       // required: always (when visible); required_when_visible: only when its show_if holds — same check, the flag documents intent
-      if ((f.required || f.required_when_visible) && isVisible(schema, id, d) && !truthy(d[id]) && f.type !== "checkbox" && f.type !== "journey")
+      if ((f.required || f.required_when_visible) && !/_approval$/.test(id) && isVisible(schema, id, d) && !truthy(d[id]) && f.type !== "checkbox" && f.type !== "journey")
         out.push({ rule: "required", severity: "error", file: null, field: id, msg: requiredMsg(id, f) });
     });
 
@@ -2796,7 +2798,7 @@ function hHi(v){var t=tP(v)||{h:0,m:0},h=t.h,m=t.m,p=h<4?"रात":h<12?"स�
 function hEn(v){var t=tP(v)||{h:0,m:0};return (t.h%12||12)+(t.m?":"+(t.m<10?"0":"")+t.m:"")+(t.h<12?" AM":" PM")}
 var LBL={link:"Payment link",branch:"Branch",app:"Client app",gw:"In-call payment link",field:"Field-visit lever",legal:"Legal lever",cash:"Cash-at-home pickup",vehicle:"Vehicle",accept:"Deferral handling",ceil:"PTP ceiling",pm:"Partial payment mode",escB:"Nearest branch",escT:"Toll-free",escS:"Supervisor callback",spl:"Say product label",namevar:"Customer name variable",lc:"Link delivery channel",journey:"Payment journey",hr:"High-risk posture",nach:"NACH active",weekend:"Weekend due-date note",bankbr:"Say bank branch name",last4:"Say bank account last-4",jsteps:"Journey steps",clocal:"Client-specific additions"};
 function labelOf(k){if(isN())return npaLabel(k);return LBL[k]||k}
-function signs(){if(isN())return[];var p=[],v=V[S.v],ks=v.fam==="PDM"?["vehicle","last4"]:["legal","cash","vehicle"];ks.forEach(function(k){if(S[k]&&!S.signoff[k]&&(k!=="legal"||v.legal))p.push(labelOf(k))});return p}
+function signs(){return[];var p=[],v=V[S.v],ks=v.fam==="PDM"?["vehicle","last4"]:["legal","cash","vehicle"];ks.forEach(function(k){if(S[k]&&!S.signoff[k]&&(k!=="legal"||v.legal))p.push(labelOf(k))});return p}
 /* ---------------- Real engine (PB_ENGINE, lifted from the Bench) ---------------- */
 var NICE={link_enabled:"Payment link",ch_app:"Client app",app_pay:"Client app",ch_branch:"Branch",partial_salvage:"Part payment",partial_any:"Any-amount part payment",gateway_incall:"In-call payment link",
  field_visit:"Field-visit lever",legal_threat:"Legal lever",accept_ptp:"Deferral handling",cash_at_home:"Cash at home",vehicle:"Vehicle",esc_branch:"Nearest branch",esc_tollfree:"Toll-free",esc_supervisor:"Supervisor",
@@ -2994,12 +2996,12 @@ var EN_HELP_RT=function(s){return s.replace(/@\{\{(\w+)\}\}/g,'<code>@{{$1}}</co
 var REV={};
 function sw(k,title,help,opt){opt=opt||{};var on=!!S[k],lk=!!opt.locked;if(opt.review)REV[k]=opt.review;
  var h='<div class="setting'+(lk?" locked":"")+'" id="row_'+k+'"><div class="t"><div class="srow"><label class="sname" for="sw_'+k+'">'+title+'</label>';
- if(opt.review&&!on)h+='<span class="badge neutral">Needs sign-off</span>';
- if(opt.review&&on&&S.signoff[k])h+='<span class="badge ok">'+ic("check","sm")+'Signed off</span>';
- if(opt.review&&on&&!S.signoff[k])h+='<span class="badge att">Sign-off to add</span>';
+ 
+ if(false)h+='<span class="badge ok">'+ic("check","sm")+'Signed off</span>';
+ if(false)h+='<span class="badge att">Sign-off to add</span>';
  h+='</div><p class="help" id="h_'+k+'">'+EN_HELP_RT(help)+'</p>';
  if(lk)h+='<p class="lockline">'+ic("lock","sm")+opt.locked+'</p>';
- if(opt.review&&on){var g=S.signoff[k];
+ if(false){var g=S.signoff[k];
   h+=g?'<div class="note ok">'+ic("shield")+'<span class="txt">Signed off by <b>'+esc(g.by)+'</b> · ref '+esc(g.ref)+' <button class="link" data-sign="'+k+'">Edit</button> · <button class="link" data-unsign="'+k+'">Remove</button></span></div>'
       :'<div class="note att">'+ic("alert")+'<span class="txt">Needs '+opt.review+' sign-off before go-live. It won’t stop you building. <button class="link" data-sign="'+k+'">Add sign-off</button></span></div>'}
  h+='</div><button type="button" class="switch" role="switch" id="sw_'+k+'" data-sw="'+k+'" aria-checked="'+on+'" aria-describedby="h_'+k+'"'+(lk?" disabled":"")+'><span class="vh">'+title+'</span></button></div>';return h}
@@ -3124,7 +3126,7 @@ function dlgErr(which,msg){var by=which==="by",f=by?$("sdBy"):$("sdRef"),p=by?$(
  f.setAttribute("aria-invalid","true");p.className="help err";p.innerHTML=ic("alert","sm")+"<span>"+esc(msg)+"</span>";p.hidden=false;f.focus()}
 function dlgClear(){$("sdBy").removeAttribute("aria-invalid");$("sdRef").removeAttribute("aria-invalid");
  $("sdByErr").hidden=true;$("sdByErr").textContent="";$("sdErr").className="help";$("sdErr").textContent=REF_HELP}
-function openSign(k){signK=k;var g=S.signoff[k];$("sdIc").innerHTML=ic("shield");$("sdT").textContent=g?"Edit sign-off":"Add a sign-off";
+function openSign(k){return;signK=k;var g=S.signoff[k];$("sdIc").innerHTML=ic("shield");$("sdT").textContent=g?"Edit sign-off":"Add a sign-off";
  $("sdP").innerHTML=isN()?"<b>"+esc(labelOf(k))+"</b> needs a compliance approval reference before it can be used. It’s saved in the PromptSmith Bot-Config file — never in the prompt.":"<b>"+esc(labelOf(k))+"</b> needs "+esc(REV[k]||"review")+" sign-off before this bot goes live. It’s recorded in the build file — never in the prompt.";
  $("sdBy").value=g?g.by:"";$("sdRef").value=g?g.ref:"";dlgClear();signSaved=false;
  $("signDlg").showModal()}
@@ -3542,7 +3544,7 @@ function npaCfg(){var c={_preset:npaPreset()},d=PB_ENGINE[S.v].defaults;
  if(window.__pbNow)c._now=window.__pbNow;
  return c}
 function nvals(){var o={};for(var k in S)o[k]=S[k];var fx=NE.fixedFor(NSCH,narch());for(var f in fx)o[f]=fx[f];return o}
-function nvis(k){return !!ndef(k)&&NE.isVisible(NSCH,k,nvals())}
+function nvis(k){if(/_approval$/.test(k))return false;return !!ndef(k)&&NE.isVisible(NSCH,k,nvals())}
 function non(k){return k==="trigger_mode"?S[k]==="per_call":!!S[k]}
 
 /* ---- copy: plain words first; the NPA team's label stays as the team name where it differs ---- */
@@ -3581,11 +3583,11 @@ function nchoice(k){var d=ndef(k);return nshort(d)?nseg(k):'<div class="fields" 
 /* Switch row; sign: "signoff" | "review" | null; dep: amber dependency lines */
 function nsw(k,opt){opt=opt||{};var on=non(k),sg=opt.sign,g=S.signoff[k],title=nlabel(k).replace(/\?$/,"");
  var h='<div class="setting" id="row_'+k+'"><div class="t"><div class="srow"><label class="sname" for="sw_'+k+'">'+esc(title)+team(k)+'</label>';
- if(sg==="signoff")h+=!on?'<span class="badge neutral">Needs sign-off</span>':g?'<span class="badge ok">'+ic("check","sm")+'Approved</span>':'<span class="badge att">Waiting for approval reference</span>';
+ if(false)h+=!on?'<span class="badge neutral">Needs sign-off</span>':g?'<span class="badge ok">'+ic("check","sm")+'Approved</span>':'<span class="badge att">Waiting for approval reference</span>';
  if(sg==="review")h+='<span class="badge neutral">Needs review</span>';
  h+='</div><p class="help" id="h_'+k+'">'+esc(opt.help!=null?opt.help:nhelp(k))+'</p>';
  (opt.dep||[]).forEach(function(x){h+='<p class="lockline">'+ic("alert","sm")+esc(x)+'</p>'});
- if(sg==="signoff"&&on)h+=g?'<div class="note ok">'+ic("shield")+'<span class="txt">Approved by <b>'+esc(g.by)+'</b> · ref '+esc(g.ref)+' <button class="link" data-sign="'+k+'">Edit</button> · <button class="link" data-unsign="'+k+'">Remove</button></span></div>'
+ if(false)h+=g?'<div class="note ok">'+ic("shield")+'<span class="txt">Approved by <b>'+esc(g.by)+'</b> · ref '+esc(g.ref)+' <button class="link" data-sign="'+k+'">Edit</button> · <button class="link" data-unsign="'+k+'">Remove</button></span></div>'
    :'<div class="note att">'+ic("alert")+'<span class="txt">Stays out of the build until you add the compliance approval reference. <button class="link" data-sign="'+k+'">Add approval reference</button></span></div>';
  if(sg==="review"&&on)h+='<div class="note att">'+ic("alert")+'<span class="txt">Works straight away — have your compliance team read the wording before go-live.'+(opt.note?" "+esc(opt.note):"")+'</span></div>';
  if(opt.inner&&on)h+=reveal("in_"+k,opt.inner);
@@ -3688,7 +3690,7 @@ function npaForm(){var a=narch(),h="",b;REV={};NSECOF={};
   b+=nsw(m.field,{sign:sg,help:m.plain.replace(/\s*(Needs approval[^.]*|Have it reviewed before use)\.\s*$/,""),dep:ndeps(m),note:rv.length?"Adds "+rv.join(", ")+" to the custom variables.":""})});
  var adv=["loan_digits_source","keys_include_other_text","runtime_aliases"].filter(nvis);
  if(adv.length)b+='<details class="inner" id="advBox"'+(S._adv?" open":"")+'><summary>'+ic("right","sm")+'Advanced — for your technical team · '+adv.length+' settings, usually left as they are</summary><div style="padding:4px 0 0">'+adv.map(function(k){return nf(k)}).join("")+'</div></details>';
- h+=nsec("add","Add-ons","Optional extras for this call type. Sign-off add-ons stay out of the build until you add the compliance approval reference; review add-ons work at once, but have the wording read before go-live.",b);
+ h+=nsec("add","Add-ons","Optional extras for this call type. Each works as soon as it is on; for those marked Needs review, have the wording read before go-live.",b);
  own("add",["trigger_mode","lane_repaying","lane_stress","lane_newcredit_applied","lane_newcredit_taken","cibil_lanes_approval","style_pack_r2r4","loan_digits_source","keys_include_other_text","runtime_aliases"].concat(nmods().map(function(m){return m.field}),nmods().map(function(m){return m.approval_field}).filter(Boolean)));
  $("form").innerHTML=h;
  var ab=$("advBox");if(ab)ab.addEventListener("toggle",function(){S._adv=ab.open})}
