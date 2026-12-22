@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Review page: the Analyser Variables row's Copy and Download buttons use the same small icons as the rows above, so all three rows line up.
 - Live preview header, every bot: Bot / Analyser toggle and the action button on one row, lined up with the section cards; caption below reads "N Variables · N Tools" (tools the bot calls) on Bot and the word count on Analyser. Removed: the "Live preview" title, the hide button, the change note, the line count, "5 sections" and "Show removed parts". Narrow screens drop "(.zip)" from the button.
 - Analyser tab matches the Bot tab: one "Post Call Analyser" card with copy and download icons, and a Copy button in the header; both copy the analyser for the current settings as Markdown.
 - Review page: Files and Checks start beside Your settings and stay in view while scrolling (no clipping).
