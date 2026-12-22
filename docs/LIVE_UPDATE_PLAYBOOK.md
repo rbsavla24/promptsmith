@@ -7,6 +7,8 @@ Lessons from the first two live updates (Dec 2026):
 
 Follow these steps for the next bot. Each step names the mistake it prevents.
 
+The problems that recurred across the whole project (layout, consistency between bots, unneeded additions, number speech, publishing) are in [LESSONS_LEARNED.md](LESSONS_LEARNED.md). Read both.
+
 ---
 
 ## 1. Before touching anything

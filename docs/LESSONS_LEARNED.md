@@ -1,0 +1,180 @@
+# PromptSmith: lessons learned (Dec 2026)
+
+Drawn from every PromptSmith working session so far: the first publish, the 5-bucket preview, the copy/download format, Magic Port, renames, Markdown cleaning, and the two live bot updates. Each item names the problem, how often it came up, and the rule that prevents it.
+
+For the step-by-step process of updating a bot from a live export, see [LIVE_UPDATE_PLAYBOOK.md](LIVE_UPDATE_PLAYBOOK.md).
+
+---
+
+## Part 1: problems that kept coming back
+
+### 1. Layout and alignment broke after changes (about 11 times)
+
+The logo and name were misaligned, as were the dropdown arrows, the space around AM/PM, two side-by-side boxes, the copy and download buttons and the variable/tool counts. The right panel dropped below the form once. "The UI is broken" and "this alignment is again broken" were both reported.
+
+**Rule:**
+- After **any** change that touches the page, look at it before reporting:
+  - a screenshot at 1280 × 800 in the in-app browser;
+  - mobile;
+  - dark mode.
+- Check alignment as a person would see it: baselines, button heights, padding either side of a control.
+- A change elsewhere can move things too, so look at the neighbouring sections as well.
+
+### 2. Bots drifted apart (about 7 times)
+
+- A new or updated bot drew a control differently from the others: the time picker, the care-number preview, the font, the file list, the preview chips, the copy format, the bot-name fields.
+- The NPA bots had their own file layout until it was brought in line.
+
+**Rule:**
+- Anything common is identical across **all** bots, including bots added later: pickers, number preview, chips, copy, downloads, file names, labels.
+- Before adding or changing a field, look at how the other bots draw the same kind of value and reuse that control.
+- When building a new bot, check every field type against the existing forms.
+
+### 3. Things added that weren't needed (about 9 times)
+
+Examples:
+- sign-off and approval gates;
+- locked switches you couldn't use;
+- "Your bots" and "LIVE" labels;
+- the line count and "5 sections" text;
+- an explanatory hint about dialler variables;
+- a duplicate "Bot's name in English" field;
+- a bot name filled in by default.
+
+Each was later removed with "why did we introduce this?" or "we never needed this".
+
+**Rule:**
+- Add nothing the user didn't ask for.
+- A control that can't be changed is hidden, not shown locked.
+- A text field starts empty: never pre-fill a client's name.
+- When in doubt, ask, or leave it out.
+
+### 4. The dialler name appeared in the page (3 times)
+
+It showed up in a form hint and in file names, even though the platform was only looked at to learn from.
+
+**Rule:**
+- `grep -ci ringg dist/index.html` must be 0 after every build.
+- Exports say `"dashboard": "promptsmith"`.
+- The README and CHANGELOG may mention it; the page may not.
+
+### 5. Hindi and English number speech (about 6 rounds)
+
+- The care number was read only in English inside Hindi lines.
+- Hindi used "ज़ीरो" instead of "शून्य".
+- Hindi had commas between groups and English didn't.
+- "double / triple" grouping was right for English but sounded wrong in colloquial Hindi.
+
+**Rule:**
+- Numbers are spoken in the language of the line.
+  - **Hindi:** digit words with शून्य, grouped with commas.
+  - **English:** "One Eight double Zero"; double and triple are used in English only.
+- Punctuation is consistent between the two languages.
+- Check the actual output text, not the code that makes it.
+
+### 6. Hard-coding what the dialler sends (about 4 times)
+
+The product label, the name variable, `emi_amount` and `client_loan_id` all came up.
+
+**Rule:**
+- A value the system sends on each call stays a variable (`@{{product_label}}`). It is never replaced by typed text.
+- If fixed text is also useful, offer it as a setting alongside the variable.
+- Variable names follow the user's system:
+  - `callee_name` or `customer_name` (a setting for every bot);
+  - `product_label`, `current_dpd`, `next_emi_due_date`, `total_due`;
+  - `client_loan_id`, which is always declared in Magic Port;
+  - `mobile_number`, which is never declared because the backend sends it.
+
+### 7. Building before the user had seen it (repeated)
+
+The user asked for "help me with sample UI" or "share a screenshot" before most visual changes, and a few were built first and redone.
+
+**Rule:**
+- For any visual change, show a sample first, using the real design system and components.
+- A screenshot is better than a description.
+- Build only after the user picks.
+
+### 8. "Check only" meant check only (3 times)
+
+The user wrote "Do not make any changes for now", "Do not do any changes in the HTML yet" and "DO NOT MAKE ANY CHANGES FOR NOW".
+
+**Rule:**
+- When asked to check, explain or compare, report and stop.
+- Large rewrites, such as the first live bot update, are tried in a separate dummy copy first and merged only when the user says so.
+
+### 9. Not testing independently enough (repeated)
+
+The user asked several times for "thoroughly test", "multiple agents, multiple tabs" and "NEVER ASSUME ANYTHING". Some problems were only found by those wider runs: orphan `@{{token}}` variables, settings carrying over between bots, a filter that never ran.
+
+**Rule:**
+- Test what the user will see and download, not what the code should produce:
+  - real buttons;
+  - real downloads, unzipped;
+  - every bot.
+- Use unique test values, so hard-coded live values stand out.
+- Check reviewer findings yourself before acting on them, and expect some false alarms.
+- After building one bot and starting another, nothing may carry over (no cache, no leftover values).
+
+### 10. Working on an old build (once, made a standing rule)
+
+**Rule:** always change the latest build. Rebuild with `./build.sh` before testing, and never edit `dist/` or `engine/raw/` by hand.
+
+### 11. Publishing steps forgotten (twice)
+
+The GitHub description, the README and `main` were missed.
+
+**Rule:** publish only on "Yes, publish". Every publish then:
+1. updates the CHANGELOG and README, and the GitHub description where needed;
+2. pushes the branch and `main`;
+3. copies `dist/index.html` to `gh-pages`;
+4. downloads the live page and compares it byte for byte.
+
+### 12. Exports had to match the plugin exactly (several rounds)
+
+- Copy had to give all 5 sections under `#` headings, the way the plugin's 5→2 copy works.
+- The Markdown had to be clean, so the plugin pastes it correctly on both panels.
+- Magic Port had to follow the plugin's own export format.
+- The analyser word count had to match the dashboard's own count.
+
+**Rule:**
+- The plugin's format is the contract. When the plugin changes, run our exports through its own import code (as was done for v5.9.5).
+- The Authorization value is always the placeholder `Basic <base_64>`.
+- Never copy credentials out of an export.
+
+---
+
+## Part 2: updating existing bots: what happened
+
+| | Recover overdue EMIs | Settle in one or two payments |
+|---|---|---|
+| Source | live "NPA - Hindi" export | live "NPA 1 shot" and "NPA 2shots" exports |
+| Approach | rebuilt from the export, with settings added as modules | our template patched towards live |
+| Result | word for word at default settings | live core wording, all settings kept; one bot with a Payment plan setting |
+
+### Recurring problems during the bot updates
+
+1. **Edits that silently did nothing.** A text replace matched nothing because the template splits sentences by gender, payment structure or method. → Every replace asserts its count; find the exact template text first.
+2. **Shared text changed other bots.** Core blocks and add-ons are shared by NPA bots, and Waiver nearly got Settlement's card names. → Copy shared pieces for the bot being changed; compare every bot against the published build.
+3. **Template comments leaked into the prompt** (`<!-- core/… -->`). → Strip block headers when copying.
+4. **1-shot showed 2-shot wording** ("two installments", "AFTER THE SPLIT"). → Wrap structure-specific text in its condition; test both structures.
+5. **The analyser was left out of a rename**, and labels doubled ("CARD 3 (CARD 3)"). → Renames cover all 6 files; search for doubles afterwards.
+6. **Setting values mistaken for core wording** (Airtel, the number, 8 AM). → Build our version with the live values before comparing.
+7. **A setting didn't reach every line** (link channels in Hindi). → When a live line differs only by a value, make the setting reach it.
+8. **A key overrode its switch.** Adding `disposition_reason_other_text` made the free-text switch useless. → Never add what a switch already controls; change the switch's default.
+9. **A tool filter never ran**, because it read page state that the export script can't see. → Filter on the prompt itself.
+10. **Decisions assumed instead of asked**: pronoun, variable names, end-call token, live naming, extra keys. → Ask every time (the table in the playbook).
+11. **Tests were slowed or blocked by the environment**: a hook that couldn't start blocked every tool, and a hidden browser pane slowed test loops. → Wait and retry; show the pane during long runs.
+
+---
+
+## Part 3: rules already saved for future sessions
+
+- No dialler name anywhere in the page.
+- Always change the latest build.
+- Never assume; test independently.
+- Publish only on "Yes, publish", and update docs and `main` each time.
+- Localhost runs only in the in-app browser, at 1280 × 800.
+- Common controls are identical across all bots, including future ones: time picker, number preview, preview chips.
+- 5 Buckets Copy gives all 5 sections under `#` headings, for every bot.
+- Magic Port follows the plugin's format; Authorization is `Basic <base_64>`.
+- Before updating a bot from a live export, read the playbook.

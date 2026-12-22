@@ -65,7 +65,7 @@ Every bot's prompt wording is proven identical to the builder it came from, apar
 
 7. **Settle in one or two payments (NPA, fixed offer)** takes its core wording from the live "NPA 1 shot" and "NPA 2shots - New(Hindi) - PL" exports (applied by `tools/settle_live.py`). One bot covers both: **The offer → Payment plan** is *One payment* (1 shot) or *Full amount, or two parts* (2 shots). Deliberately kept from PromptSmith: the customer is gender-neutral ("they"), the variable names (`customer_name`, `mobile_last4`, `offer_date`, `installment_1_amount`, `installment_2_amount`, `installment_2_date`) and `@||end_call||`. The objection cards are numbered CARD 1–4 as in live. Every setting stays configurable (company, bot, voice, numbers, hours, partner store, loan-id label, link channels, payment methods, consequences, trigger lanes, add-ons). Its Magic Port ZIP has the live payment-link tool and webhook, and the live analysis keys (80; 79 with the free-text reason switch off).
 
-Updating a bot from a live export: follow [docs/LIVE_UPDATE_PLAYBOOK.md](docs/LIVE_UPDATE_PLAYBOOK.md).
+Updating a bot from a live export: follow [docs/LIVE_UPDATE_PLAYBOOK.md](docs/LIVE_UPDATE_PLAYBOOK.md). Recurring problems and the rules that prevent them: [docs/LESSONS_LEARNED.md](docs/LESSONS_LEARNED.md).
 
 ## Repository layout
 
