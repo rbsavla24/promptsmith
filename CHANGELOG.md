@@ -26,7 +26,7 @@
 - NPA bots: the preview shows "+ Add …" chips for empty settings (company, bot's name, care number, partner store, app…), like the other bots; a chip jumps to its field. Prompts and exports unchanged.
 - Playbook: preview chips are a required check for updated and new bots.
 - Pre Due: switches the chosen bot already decides are no longer shown (High-risk posture on the Low/High risk bots, Auto-debit (NACH) on all four); the Any risk bot keeps High-risk posture.
-- Magic Port export: stamped for PromptPort 5.9.5 (format 1 unchanged; checked with the 5.9.5 import code).
+- Magic Port export: stamped for PromptPort 5.9.6 (format 1 unchanged; all 14 bots checked with the 5.9.6 import code).
 - Docs: docs/LIVE_UPDATE_PLAYBOOK.md, how to update a bot from a live export, with tools/live_update/ comparison scripts.
 - Settle in one or two payments: core wording follows the live "NPA 1 shot / 2shots - New(Hindi) - PL" exports — CARD 1–4, live Hindi lines (आप-wording, "क्या मैं … जी से बात कर रहा/रही हूँ?"), the hospital comfort question, PATH HUMAN / STEP 1 references, [individually] digit cues, "refreshed every morning", times spoken in words. Kept: gender-neutral customer, PromptSmith variable names, @||end_call||. Fixed: 2-shot figures list named the first installment twice.
 - Settle in one or two payments, review fixes: no installment/split wording in 1-shot (R2–R4 pack, ask set); store lines only with cash at a partner store; link-channel setting reaches every Hindi/English line; trigger-lane sentence only with the trigger on; female voice forms in the new-credit lanes; old card names gone from the analyser and add-ons (Waiver keeps its own); missing space with cash off.

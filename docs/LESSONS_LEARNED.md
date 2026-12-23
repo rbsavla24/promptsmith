@@ -139,7 +139,7 @@ The GitHub description, the README and `main` were missed.
 - The analyser word count had to match the dashboard's own count.
 
 **Rule:**
-- The plugin's format is the contract. When the plugin changes, run our exports through its own import code (as was done for v5.9.5).
+- The plugin's format is the contract. When the plugin changes, run our exports through its own import code (as was done for v5.9.5 and v5.9.6).
 - The Authorization value is always the placeholder `Basic <base_64>`.
 - Never copy credentials out of an export.
 
