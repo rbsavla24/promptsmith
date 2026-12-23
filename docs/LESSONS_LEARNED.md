@@ -2,6 +2,8 @@
 
 Drawn from every PromptSmith working session so far: the first publish, the 5-bucket preview, the copy/download format, Magic Port, renames, Markdown cleaning, and the two live bot updates. Each item names the problem, how often it came up, and the rule that prevents it.
 
+**This document keeps growing.** Whenever the user corrects something, rejects something or repeats an earlier complaint, add it here in the same turn: a new entry, or a higher count on an existing one.
+
 For the step-by-step process of updating a bot from a live export, see [LIVE_UPDATE_PLAYBOOK.md](LIVE_UPDATE_PLAYBOOK.md).
 
 ---
@@ -140,6 +142,21 @@ The GitHub description, the README and `main` were missed.
 - The plugin's format is the contract. When the plugin changes, run our exports through its own import code (as was done for v5.9.5).
 - The Authorization value is always the placeholder `Basic <base_64>`.
 - Never copy credentials out of an export.
+
+### 13. Variables written two ways (once, 23 Dec 2026)
+
+The same prompt had both @{{emi_amount}} and the variable wrapped in backticks: 193 places across the 10 Pre Due, Post Due and Broken Promise bots, plus Settlement's analyser. They came from the original templates.
+
+**Rule:**
+- Variables, tool values and `[Use …]` actions are written plainly, never inside backticks.
+- `tools/untick_vars.py` runs last over the engine files in every build, so updated and new bots are covered too.
+
+### 14. Lines that claim something the bot didn't do, and settings that reach only the prompt (2026-12-23)
+- Closing lines said "link भेज रही हूँ" with no send action; one said "link भेज दिया है" always. The analyser judged a fixed 4-day window whatever the setting.
+- A line that claims an action carries that action, and has exact words for each case (not sent, already sent, after the call). Never ask the bot to swap phrases itself: it produced broken Hindi.
+- Every setting must reach the prompt **and** the analyser.
+- Nothing about the loan is said before identity is verified, in any path or FAQ.
+- Search every form of a verb (भेज रही / भेजती / भेज देती / भेजूँ) before calling a wording fix complete, and test every link setting, not just the default. The first round missed "भेजती हूँ"; independent call walk-throughs found it.
 
 ---
 

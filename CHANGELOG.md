@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Independent prompt check, fixes (`tools/prompt_fixes.py`, last step of every build; it stops the build if a passage is missing):
+  - Post Due and Broken Promise, payment link: the bot tracks `link_sent` and says the link went only when it did; lines that say it is being sent now send it; one resend, no third send; clients whose link goes after the call get their own wording everywhere.
+  - Post Due and Broken Promise, identity: "बोलिए" / "बताओ" no longer confirm identity; the bounce answer, off-topic lines and "who are you" name nothing before identity.
+  - Post Due analyser: the promise window and push/accept rules follow the settings (no fixed +4). Broken Promise analyser: today's date as `@((greetings.date))`; `pay_now` fits the link setting.
+  - Post Due Bucket 3: the closing line keeps its goodbye with field visits on. Read-back with the link off no longer repeats "से कर दीजिएगा".
+  - Pre Due: customer name written `@{{callee_name}}` everywhere and follows the chosen name variable; link error goes to the resend step; `bank_acc_last4` listed; "voice assistant" is never said.
+  - Settle with one extra discount: the opener says the settlement amount; the hospital case asks its question. Settlement, Waiver, Legal: care number in Hindi digits in Hindi lines; analysers use `{{transcript}}` and `{{call_datetime_ist}}` as in the live exports.
+  - Recover overdue EMIs: unchanged, word for word.
+- All bots: variables, today's date and the payment-link action are written without backticks (Pre Due, Post Due, Broken Promise; the analyser in Broken Promise and Settlement). Wording unchanged. `tools/untick_vars.py` enforces it in every build.
 - NPA bots: the preview shows "+ Add …" chips for empty settings (company, bot's name, care number, partner store, app…), like the other bots; a chip jumps to its field. Prompts and exports unchanged.
 - Playbook: preview chips are a required check for updated and new bots.
 - Pre Due: switches the chosen bot already decides are no longer shown (High-risk posture on the Low/High risk bots, Auto-debit (NACH) on all four); the Any risk bot keeps High-risk posture.
