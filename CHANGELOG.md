@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Two lender names in the original builders' internal notes no longer appear in the page source; the build stops if they come back. No prompt changes.
 - Fixes from a full regression test of all 14 bots (`tools/regress_fixes.py`, last prompt step of the build; page fixes at the end of `app/build.py`). Recover overdue EMIs is unchanged at its standard settings:
   - Pre Due: branch, customer care and supervisor lines follow the Escalation settings everywhere; two unfinished lines are finished; auto-debit is no longer promised; the client's own payment steps are numbered 1 to 5; the loan product is not demanded when it is switched off.
   - Post Due and Broken Promise: lines no longer send people to a branch that is switched off; "Any amount" no longer promises that calls and penalty stop; analyser bucket labels are right; a hidden payment journey no longer blocks the build.

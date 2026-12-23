@@ -454,5 +454,8 @@ R1('.replace(/^#{1,6} (.*)$\\n?/gm,"<h3>$1</h3>")','.replace(/^(#{1,6}) (.*)$\\n
 R1('||!j.settings||typeof j.variant','||!j.settings||typeof j.settings!=="object"||Array.isArray(j.settings)||typeof j.variant')
 R1('lc:["SMS","WhatsApp","BOTH"]};','lc:["SMS","WhatsApp","BOTH"],accept:["on","off"],journey:["default","custom"],namevar:["callee_name","customer_name"]};')
 out=out.replace('seg("pm","Part payments","Any amount is review-gated.",','seg("pm","Part payments","",')
+# lender names in the source builders' internal notes stay out of the public page
+for _a,_b in (("First Wave Bank","another lender"),("Muthoot MREF","sample setup")): out=out.replace(_a,_b)
+assert not re.search(r"Muthoot|First Wave",out),"a lender name is still in the page"
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))
