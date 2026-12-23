@@ -26,7 +26,7 @@ The problems that recurred across the whole project (layout, consistency between
 1. **Normalise known noise before diffing**, or the real differences drown:
    - pronouns (he/him/his vs they/them/their, plus verb agreement);
    - variable renames;
-   - `[END]` vs `@||end_call||`;
+   - how the end-call and send tools are written (ours: inside the quoted line, no brackets, `tools/tool_calls.py`; LESSONS_LEARNED 16);
    - "two" vs "2".
 
    `tools/live_update/cmp.py LIVE.md OURS.md OUT.txt [2]` does this paragraph by paragraph (the trailing `2` uses the 2-shot variable map; edit `VM`/`DROP` at the top for a new bot).
@@ -44,7 +44,7 @@ The problems that recurred across the whole project (layout, consistency between
    | Core wording | live, word for word at defaults | live core, settings kept |
    | Customer pronoun | gender-neutral | gender-neutral ("they") |
    | Variable names | live names offered as a setting | keep PromptSmith names |
-   | End-call token | `@||end_call||` | `@||end_call||` |
+   | End-call and send tools | as live (after the line) | inside the quoted line, no brackets |
    | Live card / step naming | — | CARD 1–4 (live) |
    | Live-only analysis keys | from the export | add all |
 
@@ -57,7 +57,7 @@ The problems that recurred across the whole project (layout, consistency between
 
 Rules for either approach:
 
-- **Never edit `engine/raw/` or `dist/`.** Add a script to `build.sh` after the step it depends on: `apply_fixes` → `fixes2` → `stabilize_live` → `settle_live` → `untick_vars` → `prompt_fixes` → app build.
+- **Never edit `engine/raw/` or `dist/`.** Add a script to `build.sh` after the step it depends on: `apply_fixes` → `fixes2` → `stabilize_live` → `settle_live` → `untick_vars` → `prompt_fixes` → `tool_calls` → `review_fixes` → app build.
 - **Every replace asserts its count** (`R(old, new, min_n)` / `rep(...)`). A replace that silently matches nothing is the most common way an update fails. Rebuild after each batch of edits.
 - **Change only the bot being updated.** Shared text reaches other bots in three ways:
   - **Shared core blocks** (`[[INCLUDE core/x]]`): copy the block into this bot only (`inline()` in `settle_live.py`) and edit the copy. **Strip the block's header** (everything before `<!-- BODY-START -->`), or `<!-- core/… -->` comments leak into the prompt.

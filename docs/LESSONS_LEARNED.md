@@ -164,6 +164,17 @@ The same prompt had both @{{emi_amount}} and the variable wrapped in backticks: 
 - What happened: the "9 AM–7 PM only" time check was pasted onto the customer's pay-time as well as our call times, so the bot refused a night payment that the next line allowed. "A date does not end the ladder" also covered dates already agreed.
 - Fix: say what each rule applies to (our call or their payment; date agreed or date too far), in every bot that shares the text. Look for the same sentence in the other bot families before fixing one.
 
+### 16. End-call and send tools written three ways (2026-12-23)
+- What happened: `[END CALL]`, `[END]` and `[@||end_call||]` across bots, and 10 bots never named the tool. The user wants the tool inside the quoted sentence.
+- Rule: a close is `"…आपका दिन शुभ हो। @||end_call||"`; a sending line is `"…link भेज रही हूँ @||send_payment_link|| …"`. Never in an offer or a "link भेज दिया है" line (it would send twice).
+- While building it, a loose text match put end-call into two lines that were not closes, and the totals still looked right. Compare line by line with the old prompt (same line, same marker), and read the changed lines; totals are not proof.
+
+### 17. A rule fixed in some bots only (2026-12-23)
+- What happened: "बोलिए is not a yes", pay at any hour, Hindi toll-free digits and "stop after two failed sends" had reached the Post Due and Broken Promise bots, or only the spoken lines, but not every bot. My own checks passed because they tested only what I had changed.
+- Rule: when the user gives a rule, search ALL bots for the old behaviour, including the instruction text, the analyser and every setting (two payments, credit-report openers, dates off, link off, after the call). List the bots it does not reach.
+- Fixes create new clashes: the recheck of the first 16 fixes found about 25 more points, some caused by my own wording. After a round of fixes, recheck the fixes the same way before calling it done.
+- Before publishing a change across bots, have reviewers who don't know my conclusions act out the calls. Include Settlement in two payments and its credit-report openers in every test run.
+
 ## Part 2: updating existing bots: what happened
 
 | | Recover overdue EMIs | Settle in one or two payments |

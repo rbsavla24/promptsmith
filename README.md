@@ -77,6 +77,8 @@ engine/raw/           generated engines, untouched
 tools/apply_fixes.py  Rezolv's deliberate changes → engine/
 tools/untick_vars.py   variables written without backticks, every bot
 tools/prompt_fixes.py  fixes from the independent prompt check (identity, payment-link truth, analyser window); stops the build if a passage is missing
+tools/tool_calls.py    end-call and send tools inside the spoken line, every bot except Recover overdue EMIs
+tools/review_fixes.py  fixes from the independent review of all 14 bots
 app/                  UI code; build.py assembles dist/index.html
 design/               approved design system (tokens, components, rules)
 spec/                 forms and flows extracted from the source builders

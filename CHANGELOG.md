@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+- Fixes from an independent review of all 14 bots (`tools/review_fixes.py`; Recover overdue EMIs unchanged):
+  - Tools: the Post Due and Broken Promise standard close ends the call; the "one extra discount" line that sends the link carries the tool; the credit-report openers offer the link instead of claiming to send it.
+  - Link: sent once wherever it was sent; a retry is the one resend (Settlement, one extra discount, Pre Due pay now); after a second failure the link is not mentioned again; Legal has a step that sends it.
+  - Identity: "बोलिए" / "बताओ" is not a yes in Pre Due, Settlement, one extra discount and Legal. A relative asking Legal for a call later hears nothing about a payment.
+  - Settlement and one extra discount: payment is accepted at any hour; after seven the bot calls the next morning. The toll-free number is spoken in the language of the call.
+  - Post Due and Broken Promise: no push once a date is agreed; a goodbye for calls without a date; a date that is too far goes back to the steps even when dates are not accepted; cash today does not send a link.
+  - Pre Due: a date after the due date gets the consequence once, then the remaining steps and the normal close. Silence before identity ends politely.
+  - After a recheck: a link that arrives but does not open goes to the app; silence or a question after an agreed date brings no push; cash today never sends a link in Broken Promise; a link that never arrived is not mentioned again, in the FAQ too; the analysers can record the next-morning call. "BOTH" is never spoken.
+- Tools inside the spoken line (`tools/tool_calls.py`, last prompt step of the build), every bot except Recover overdue EMIs, which follows the live prompt:
+  - every written close ends with `@||end_call||` inside its quotes, no brackets; it replaces `[END CALL]`, `[END]` and `[@||end_call||]`. Notes stay outside the quotes. "END" as a word reads "end the call".
+  - a line that sends the link carries `@||send_payment_link||` right after "भेज रही हूँ"; lines that only offer it, or say it has already gone, carry no tool. The Pre Due resend and auto-debit registration tools sit in their lines the same way.
+  - each bot is told to say only the words and never the tool name, and that only the tool ends the call. Settlement bots: Link Step 1 no longer sends again when the line before it already sent.
 - Independent prompt check, fixes (`tools/prompt_fixes.py`, last step of every build; it stops the build if a passage is missing):
   - Post Due and Broken Promise, payment link: the bot tracks `link_sent` and says the link went only when it did; lines that say it is being sent now send it; one resend, no third send; clients whose link goes after the call get their own wording everywhere.
   - Post Due and Broken Promise, identity: "बोलिए" / "बताओ" no longer confirm identity; the bounce answer, off-topic lines and "who are you" name nothing before identity.
