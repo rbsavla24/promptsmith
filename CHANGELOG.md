@@ -8,6 +8,7 @@
   - Post Due Bucket 3: the closing line keeps its goodbye with field visits on. Read-back with the link off no longer repeats "से कर दीजिएगा".
   - Pre Due: customer name written `@{{callee_name}}` everywhere and follows the chosen name variable; link error goes to the resend step; `bank_acc_last4` listed; "voice assistant" is never said.
   - Settle with one extra discount: the opener says the settlement amount; the hospital case asks its question. Settlement, Waiver, Legal: care number in Hindi digits in Hindi lines; analysers use `{{transcript}}` and `{{call_datetime_ist}}` as in the live exports.
+  - Post Due and Broken Promise, after a date is agreed: a pay-time after 7 PM is accepted and the bot says it will call the next day ("अगले दिन"); the 9 AM–7 PM window limits only the bot's own calls. A locked date ends the pushing and goes to the close; only a date that is too far returns to the ladder.
   - Recover overdue EMIs: unchanged, word for word.
 - All bots: variables, today's date and the payment-link action are written without backticks (Pre Due, Post Due, Broken Promise; the analyser in Broken Promise and Settlement). Wording unchanged. `tools/untick_vars.py` enforces it in every build.
 - NPA bots: the preview shows "+ Add …" chips for empty settings (company, bot's name, care number, partner store, app…), like the other bots; a chip jumps to its field. Prompts and exports unchanged.

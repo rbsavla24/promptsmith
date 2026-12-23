@@ -170,6 +170,22 @@ for n in ('up', 'bptp'):
         s = rep(s, 'accepted after only ONE earlier-date push', 'accepted by the agent after one earlier-date push', n)
         s = rep(s, ' (it should push twice on a willing-but-later customer)', '', n)
         assert '+4 ' not in ''.join(re.findall(r'.{0,20}\+4 (?:push|window).{0,20}', s))
+    # reminder day: a customer may pay at any hour; only OUR calls are bound to 9 AM-7 PM
+    CHECK2 = " (2) is the resolved time inside 9 AM–7 PM? Outside → name the window and offer the nearest time inside.**"
+    ask = '- Ask pay-time once: "उस दिन किस time तक कर देंगे जी?" [Wait] **TIME CHECK before you accept or repeat back ANY time: (1) is a day-part word present (सुबह/दोपहर/शाम/रात or AM/PM)? If not, ask ONCE which part of the day — never infer it.'
+    s = rep(s, ask + CHECK2, ask.replace('ANY time: (1) is', 'it: is') + ' Any hour is fine for a payment, even at night: never refuse a pay-time; the 9 AM–7 PM window is only for YOUR call.**', n)
+    s = rep(s, '**(2) Is the resolved time inside the calling window, 9 AM – 7 PM?** ', '**(2) Is the resolved time inside the calling window, 9 AM – 7 PM? (call times only — a customer may PAY at any hour, so skip this check for a pay-time)** ', n)
+    NEXT = 'मैं अगले दिन सुबह दस बजे confirm करने के लिए call कर लूँगी।'
+    if n == 'up':
+        s = rep(s, 'callback = PTP+1 at दस बजे सुबह; say so.', 'callback = PTP+1 at दस बजे सुबह; say so: "आप रात को कर देंगे, तो ' + NEXT + '"', n)
+        s = rep(s, 'State real clock + day: "ठीक है जी, तो मैं [उसी दिन / अगले दिन] सुबह दस बजे', 'State real clock + day (pay-time after 7 PM: the line above replaces this one): "ठीक है जी, तो मैं उसी दिन [your reminder time, e.g. सुबह दस बजे]', n)
+        s = rep(s, 'read back date + your specific reminder time, offer help: ', 'read back date + your specific reminder time, offer help (pay-time after 7 PM: say "' + NEXT + '" in place of the reminder sentence): ', n)
+    else:
+        s = rep(s, 'State a real clock time + day: "ठीक है जी, तो मैं [उसी दिन / अगले दिन] सुबह दस बजे', 'State a real clock time + day (pay-time after 7 PM: the line above replaces this one): "ठीक है जी, तो मैं उसी दिन [your reminder time, e.g. सुबह दस बजे]', n)
+        s = rep(s, 'read back date + your specific reminder time, offer help:', 'read back date + your specific reminder time, offer help (pay-time after 7 PM: say "' + NEXT + '" in place of the reminder sentence):', n)
+    # a date the procedure settles goes to the close; only a date that is too far returns to the ladder
+    s = rep(s, '**A date does not end the ladder.** When a date is named, run the PTP DATE DECISION conversion, then come straight back to the next unrun rung.',
+            '**When a date is named, run the PTP DATE DECISION and follow its result.** [[IF accept_ptp]]Date locked (`date_locked` = YES) → the ladder is over: no more rungs, no more pushing; set the callback, then STEP 5.[[ELSE accept_ptp]]Date within the limit and noted → the ladder is over: no more rungs; go to the close.[[ENDIF accept_ptp]] Date too far → it does not end the ladder: after the push or the decline, continue with the rungs that are still unrun.', n)
     save(n, s); print(f'{n}.js: prompt fixes applied')
 
 # ---------------------------------------------------------------- Pre Due

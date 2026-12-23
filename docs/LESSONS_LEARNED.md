@@ -160,6 +160,10 @@ The same prompt had both @{{emi_amount}} and the variable wrapped in backticks: 
 
 ---
 
+### 15. One rule reused where it doesn't fit (2026-12-23)
+- What happened: the "9 AM–7 PM only" time check was pasted onto the customer's pay-time as well as our call times, so the bot refused a night payment that the next line allowed. "A date does not end the ladder" also covered dates already agreed.
+- Fix: say what each rule applies to (our call or their payment; date agreed or date too far), in every bot that shares the text. Look for the same sentence in the other bot families before fixing one.
+
 ## Part 2: updating existing bots: what happened
 
 | | Recover overdue EMIs | Settle in one or two payments |
