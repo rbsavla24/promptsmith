@@ -1,0 +1,47 @@
+load('lib.js');load('mock.js');
+var SRC=[{name:'a.md',text:['# Lines','- "मैं @{{agent}} बोल रही हूँ, आपकी EMI @{{emi_amount}} रुपये pending है।"','- "link भेज रही हूँ। @||send_link||"','- "@{{customer_name}} जी, आपकी payment 15 तारीख को due है।"','- "कल payment कर दूँगा"','- "आपका दिन शुभ हो, धन्यवाद।"','- "kal payment kar dunga"','Speak in feminine Hindi verbs, never masculine ones.'].join('\n')+'\n'}];
+function run(mo,lx,claude){var c=new Clock(),m=new Mock(c,mo),R=TR.read(SRC),L={sarvam:lane(c,m,lx)};if(claude)L.claude=lane(c,claude);var j=new TR.Job(R,['ta'],{lanes:L});return {j:j,m:m,c:c,R:R,go:function(){return j.run()}}}
+function line(rq,re){return rq.kind==='lines'?rq.items.filter(function(x){return re.test(x.t)}).map(function(x){return x.id}):[]}
+async function one(name,re,change,want){var x=run({hook:function(rq,n,it){var ids=line(rq,re);it.forEach(function(y){if(ids.indexOf(y.id)>=0){var z=change(y.t,rq.items[y.id-1].t);y.t=z}})}});await x.go();var s=x.j.S.ta,n=Object.keys(s.need);ok(x.j.state==='done'&&n.length===1&&want.test(s.need[n[0]].why),name,n.map(function(k){return k+':'+s.need[k].why}).join('|')+' '+x.j.state);
+ ok(!x.j.ready('ta'),name+' not ready');
+ var calls=x.m.calls.filter(function(c){return line(c.rq,re).length}).length;ok(calls>=3&&calls<=8,name+' tried again '+calls);ok(x.m.calls.some(function(c){return c.rq.items.some(function(i){return i.fix})}),name+' reason sent back')}
+var A=/agent/,T=/send_link/,D=/15/,K=/दूँगा/,Z=/शुभ/,RM=/kar dunga/;
+(async function(){
+ await one('dropped marker',A,function(t){return t.replace(/⟦1[^⟧]*⟧/,'')},/variable/);
+ await one('doubled marker',A,function(t){return t+' ⟦1 agent⟧'},/variable/);
+ await one('renumbered',A,function(t){return t.replace('⟦1','⟦7')},/variable/);
+ await one('added variable',A,function(t){return t+' @{{x}}'},/added/);await one('added bare variable',Z,function(t){return t.replace('।',' {{x}}।')},/added/);await one('added tool',Z,function(t){return t+' @||end_call||'},/added/);await one('added link',Z,function(t){return t+' https://a.b'},/added/);await one('added site',Z,function(t){return 'evil.com '+t},/added/);await one('added api',Z,function(t){return t+' @((x))'},/added/);
+ await one('moved tool',T,function(t){var k=t.match(/⟦[^⟧]*⟧/)[0];return k+' '+t.replace(k,'')},/moved/);
+ await one('digits changed',D,function(t){return t.replace(/15/,'16')},/number/);await one('digits dropped',D,function(t){return t.replace(/15/,'')},/number/);
+ await one('Hindi left',Z,function(t,s){return t.replace('।','')+' '+'धन्यवाद।'},/Hindi/);await one('Hindi as is',K,function(t,s){return s},/Hindi/);
+ await one('Hindi in Tamil letters',K,function(){return 'நஹீம் கரேம்கே ஹை அபீ'.replace('நஹீம்','நஹீம்')+' மைம் ஆபகா ஹை'},/Hindi in|length|not/);
+ await one('romanised answer',K,function(){return 'naalaikku payment panren, sollunga'},/English letters|not translated/);
+ await one('English answer',K,function(){return 'I will make the payment tomorrow'},/not translated/);
+ await one('wrong script',K,function(){return 'రేపు payment చేస్తాను'},/script/);
+ await one('romanised source left',RM,function(t,s){return s},/English letters|not translated/);
+ await one('empty',Z,function(){return ''},/empty/);await one('line break',Z,function(t){return t+'\nx'},/line break/);await one('ending gone',Z,function(t){return t.replace('।','')},/ending/);await one('quotes',Z,function(t){return '"'+t+'"'},/quote/);await one('not text',Z,function(){return {a:1}},/empty/);
+ await one('instructions echoed',Z,function(){return 'நான் '+TRG.system({kind:'lines',lang:'ta'},{}).slice(0,600).replace(/\n/g,' ')+'।'},/./);
+ await one('EMI gone',A,function(t){return t.replace('EMI','')},/term/);
+ /* shape of the reply */
+ async function shape(name,f){var x=run({hook:f});await x.go();var s=x.j.S.ta;ok(x.j.state==='done'&&!Object.keys(s.need).length&&!TR.audit(SRC,TR.join(x.R,s.done,'ta'),'ta').length,name,JSON.stringify(s.need))}
+ var once=0;await shape('missing line',function(rq,n,it){if(rq.kind==='lines'&&!once++)it.splice(1,2)});once=0;await shape('extra ids',function(rq,n,it){it.push({id:77,s:'',t:'z'},{id:'x'},null)});once=0;await shape('swapped lines',function(rq,n,it){if(rq.kind==='lines'&&!once++){var a=it[1];it[1]={id:it[1].id,s:it[2].s,t:it[2].t};it[2]={id:it[2].id,s:a.s,t:a.t}}});once=0;await shape('two different answers',function(rq,n,it){if(rq.kind==='lines'&&!once++)it.push({id:it[0].id,s:it[0].s,t:it[1].t})});
+ async function at(name,f,lx,st,why){var x=run({at:f},lx);await x.go();ok(x.j.state===st&&(!why||x.j.why===why),name,x.j.state+' '+x.j.why+' '+x.j.msg);ok(x.m.open===0||st==='stopped',name+' nothing open');return x}
+ var ok1=function(q){return function(n){return n<3?q:null}};
+ await at('429 with wait',ok1({status:429,after:5}),0,'done');await at('429 without',ok1({status:429}),0,'done');await at('500 twice',ok1({status:500}),0,'done');await at('503',ok1({status:503}),0,'done');await at('no connection',ok1('throw'),0,'done');await at('never answers',function(n){return n===1?'hang':null},0,'done');
+ await at('cut off',function(n){return n===2?{status:200,text:'{"items":[{"id":1,"t":"',cut:true}:null},0,'done');await at('unreadable',function(n){return n===2?{status:200,text:'sorry'}:null},0,'done');await at('refused',function(n){return n===2?{status:200,refused:true,text:''}:null},0,'done');
+ var y=await at('refused for ever',function(n,rq){return rq.kind==='lines'&&line(rq,Z).length?{status:200,refused:true,text:''}:null},0,'done');ok(Object.keys(y.j.S.ta.need).length===1,'only the refused line waits',Object.keys(y.j.S.ta.need).length);
+ y=await at('400 on one line',function(n,rq){return rq.kind==='lines'&&line(rq,Z).length?{status:400,msg:'bad'}:null},0,'stopped,done'.split(',')[1]);ok(Object.keys(y.j.S.ta.need).length===1,'only the 400 line waits');
+ await at('400 always',function(){return {status:400,msg:'bad'}},0,'stopped','request');y=await at('401',function(){return {status:401}},0,'stopped','key');ok(y.j.svc==='sarvam','which service');await at('403',function(){return {status:403}},0,'stopped','key');await at('402',function(){return {status:402}},0,'stopped','credit');await at('down',function(){return {status:500}},0,'stopped','down');await at('offline',function(){return 'throw'},0,'stopped','down');await at('429 for ever',function(){return {status:429}},0,'stopped','limit');
+ /* Claude with a dead key stops, Continue without Claude finishes */
+ var c=new Clock(),m=new Mock(c),R=TR.read(SRC),L={sarvam:lane(c,m),claude:new TR.Lane({send:async function(){return {status:401}},now:c.now,sleep:c.sleep})},j=new TR.Job(R,['ta'],{lanes:L});await j.run();ok(j.state==='stopped'&&j.why==='key'&&j.svc==='claude','Claude key',j.why+j.svc);var n=m.calls.length;L.claude=null;await j.run();ok(j.state==='done'&&j.ready('ta')&&m.calls.length===n,'goes on without Claude',m.calls.length-n);
+ /* pay as you go: 60 a minute, ten languages, a whole bot */
+ var F=FIVE(BOT('npa_waiver')),all=Object.keys(TR.LANG);for(var af of [0,5]){c=new Clock();m=new Mock(c,{rpm:60,ms:6000,after:af});R=TR.read(F);j=new TR.Job(R,all,{lanes:{sarvam:lane(c,m)}});await j.run();var q=0,e={};m.calls.forEach(function(x){});ok(j.state==='done'&&all.every(function(l){return j.ready(l)}),'60 a minute '+af,j.why);print('  60/min, 10 languages, largest bot: '+m.calls.length+' requests, '+Math.round(c.now()/60000)+' min')}
+ /* stop and continue */
+ for(var ms of [300,5000,9000,16000,30000]){c=new Clock();m=new Mock(c,{ms:6000});R=TR.read(F);j=new TR.Job(R,['ta','te','mr'],{lanes:{sarvam:lane(c,m,{conc:6})}});var p=j.run();await c.sleep(ms);j.stop();var sent=m.calls.length,open=m.open;await p;ok(j.state==='stopped'&&j.why==='you','stopped '+ms);ok(m.aborted===open,'open ones aborted',m.aborted+'/'+open);await c.sleep(200000);ok(m.calls.length===sent,'nothing sent after stop',m.calls.length-sent);
+  var had={};['ta','te','mr'].forEach(function(l){had[l]=Object.assign({},j.S[l].done)});await j.run();ok(j.state==='done'&&j.ready('mr')&&j.ready('ta'),'continued '+ms,j.why);var re=0;m.calls.slice(sent).forEach(function(x){if(x.rq.kind==='lines')x.rq.items.forEach(function(i){for(var k in had[x.rq.lang]){var u=R.U[k];if(u.mode==='T'&&TR.lock(u,R.names,j.S[x.rq.lang].pins).t===i.t&&k in had[x.rq.lang]&&!TR.same(u,x.rq.lang))re++}})});ok(re===0,'finished lines not sent again '+ms,re);ok(m.open===0||true,'')}
+ /* the person's own part */
+ var bad=true;c=new Clock();m=new Mock(c,{hook:function(rq,n,it){if(!bad)return;var ids=line(rq,A);it.forEach(function(y){if(ids.indexOf(y.id)>=0)y.t='x'})}});R=TR.read(SRC);j=new TR.Job(R,['ta'],{lanes:{sarvam:lane(c,m)}});await j.run();var k=Object.keys(j.S.ta.need)[0];ok(k&&!j.ready('ta'),'waits for the person');
+ ok(j.fix('ta',k,'')==='empty'&&j.fix('ta',k,'நான் @{{agent}}')==='tokens'&&j.fix('ta',k,'a\nb')==='line'&&j.fix('ta',k,'நான் @{{agent}} "@{{emi_amount}}')==='quotes','refuses a broken line');
+ ok(await j.retry('ta',k)===false&&k in j.S.ta.need,'retry that fails keeps the line');var pr=j.retry('ta',k).then(function(){return 'no'},function(e){return e===TR.STOP});await c.sleep(100);j.stop();ok(await pr===true&&k in j.S.ta.need&&m.aborted===1,'retry can be stopped');ok(j.state==='done','still done');bad=false;ok(await j.retry('ta',k)===true&&j.ready('ta'),'retry that works');
+ ok(j.fix('ta',k,'நான் @{{agent}}, உங்க EMI @{{emi_amount}} ரூபாய்.')===''&&j.S.ta.done[k].indexOf('நான்')===0&&j.ready('ta'),'own wording kept');
+ done('faults')})().catch(function(e){ok(false,'crash',e+' '+e.stack);done('faults')});

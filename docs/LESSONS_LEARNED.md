@@ -221,3 +221,24 @@ The same prompt had both @{{emi_amount}} and the variable wrapped in backticks: 
 - A design rejected twice: show 2 or 3 options as real pictures and let the user pick.
 - Asked to match another screen: open and use the real screen first, not only its code.
 - Fix only what was confirmed; confirm each smaller report before changing it.
+- Translate: detection covers every Indian language typed in English letters, and English words typed in every Indian script, in the source and in what comes back.
+- Keys last 7 days, in that person's browser only. Never in the page, an export or a message.
+- Split large work across several agents, each on its own files; people who did not write the code test it.
+- A test must not sit out a real time limit: use a pretend clock and run suites side by side.
+- Sarvam works on two languages at a time; the next starts when one is through its translation and Sarvam review.
+- A value used by two screens (the pasted text, the job's files) needs its own name in each; a draft belongs to its line and language.
+- Every fault a tester finds becomes a permanent test (`tests/translate/t7_attack.js`).
+- A check that refuses bad translations is also tested with many correct ones: sister languages (Punjabi, Marathi, Gujarati) share words with Hindi.
+- A key box needs its own Save: Save shows while the box differs from what is stored, then Test key takes its place. Key boxes keep plain text only, whatever is pasted.
+- First run with the real service (23 Dec 2026, Pre Due low risk, Tamil, 34 requests): the pretend service hid faults. Sarvam mixes the nearby text ("w") into the answer and copies the ▢ sign; its review adds instructions to spoken lines and passes wrong meanings. Always try the real service before calling a translation change finished.
+- Second real run (23 Dec 2026, Broken Promise, Tamil, firm, 72 requests): Sarvam pasted a ready tone phrase over a question to a third party ("do you know them?" became "payment is still pending, when will you pay?"), turned परसों into the day BEFORE yesterday, misspelled the company name everywhere, and said "link sent" for "sending the link". Phrases must never reach lines for another person; day words, names and sent/sending need their own checks.
+- Third real run (23 Dec 2026, same Broken Promise bot, Tamil, warm, 60 requests): the same line can be right in one run and wrong in the next, so one good run proves nothing. परसों was wrong in both tones. New faults: "I will call later" became "you call later", a closing became a question right before the call ends, "sent" and "sending" swapped, "sir" added without knowing who the customer is, stray letters.
+- Number words stay words when translating (owner's rule, 23 Dec 2026): toll-free, customer care and any other number spoken in words becomes number words of the new language, never digits. The page fills phone numbers in itself and turns stray digits back into words; the instructions say the same (guide.js rule 8).
+- After every real translation run, read every line, not only the counts. The run with "0 digits, 4 lines need you" still had: "the matter may move ahead" as a court case, "नहीं रहे" (has died) as "is not here", a lost [time] placeholder, lost second halves, a badly spelled company name. Each is now fixed text or a check, with a test in tests/translate/t8_meaning.js.
+- "मामला आगे बढ़ सकता है" may be translated as "may go to the next stage"; only a certain "will go" or a legal word is wrong.
+- A new instruction can break something else: "leave out जी at the start" made a lone "जी" come back empty. After changing an instruction, run a real bot again.
+- The reviewer must be told what the tone changes on purpose, or it disputes good lines and they land in "Needs you".
+- Every exported file ends with its last line of text: no `---`, no blank lines (owner's rule, 23 Dec 2026). The comparison missed it because my "original" files had the same fault: check the export on its own, not only against the original.
+- A phrase that points at another sentence (say "A" in place of "B") must be copied from the translated sentence, not translated separately, or the two stop matching.
+- Rules about Hindi itself turn wrong when only their quoted words are translated: "ALWAYS रही हूँ, NEVER रहा हूँ" became the same Tamil words on both sides, and "जी after the name" became "yes after the name". The export rewrites these; read the rule lines of an export, not only the spoken ones.
+- Result sections on the Translate page fold like the live view: first one open, the rest closed, and they stay as the user left them.

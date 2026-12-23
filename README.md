@@ -8,7 +8,7 @@ Pick the kind of call, fill in the client's details, choose how the bot should b
 ## Use it
 
 1. Download `Promptsmith.html` from the [latest release](../../releases/latest) (or open `dist/index.html`).
-2. Double-click it. It runs in any browser, fully offline — no install, no server, no internet.
+2. Double-click it. It runs in any browser — no install, no server. Building bots works fully offline; only **Translate** needs the internet.
 3. Open a bot from the home page (grouped by loan life cycle: Pre Due → Post Due → Post Due – Broken Promise to Pay → NPA / Settlements), or press **Start a new bot** and answer a few questions.
 4. Fill in **Basics → Payment options → Call behaviour → Escalation**. The live preview shows exactly what changes in the bot and the analyzer as you go.
 5. **Review & build** → **Files**:
@@ -24,6 +24,17 @@ Pick the kind of call, fill in the client's details, choose how the bot should b
 | Start a new bot | Set up (NPA settlement) |
 |---|---|
 | ![New bot](docs/screenshots/new-bot.png) | ![Set up](docs/screenshots/npa-setup.png) |
+
+## Translate
+
+**Translate** (top right) turns a finished prompt into Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu or Assamese.
+
+1. In **Settings**, paste your own Sarvam key (needed) and Claude key (optional second reviewer), press **Save**, then **Test key**. Keys stay in your browser only, for 7 days, and go only to the service they belong to.
+2. In **Translate**, add `.md` files or a 5-bucket, 2-bucket or Magic Port ZIP, or paste any text. Pick the languages and, if you like, a tone (Warm, Firm, Serious).
+3. Only the Indian-language lines are sent, including those typed in English letters. English text, variables, tools and layout are put back exactly as they were.
+4. Every line is checked. One that can't be trusted is listed under **Needs you**, to retry, type or keep. Then download one ZIP per language, with the same file names.
+
+Have a native speaker read each language before it goes live. Tests: `tests/translate/run.sh`.
 
 ## Bots included (14)
 
@@ -73,7 +84,7 @@ Updating a bot from a live export: follow [docs/LIVE_UPDATE_PLAYBOOK.md](docs/LI
 ## Repository layout
 
 ```
-dist/index.html       the builder (single offline file) — this is what people use
+dist/index.html       the builder (single file; only Translate goes online) — this is what people use
 sources/              original builders: source of truth for all prompt text
 tools/gen_*/          lift each builder's templates + assembly code verbatim → engine/raw/
 engine/raw/           generated engines, untouched

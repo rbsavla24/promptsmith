@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Translate and Settings** (`app/translate`), two new pages. Translate turns a prompt into 10 Indian languages with Sarvam, two languages at a time, with an optional Claude review and a choice of tone; Settings holds the keys (kept 7 days in that browser only) and Day/Night. The phrases for each language and tone are built in. The theme button moved into Settings. No prompt changes in any bot.
 - Two lender names in the original builders' internal notes no longer appear in the page source; the build stops if they come back. No prompt changes.
 - Fixes from a full regression test of all 14 bots (`tools/regress_fixes.py`, last prompt step of the build; page fixes at the end of `app/build.py`). Recover overdue EMIs is unchanged at its standard settings:
   - Pre Due: branch, customer care and supervisor lines follow the Escalation settings everywhere; two unfinished lines are finished; auto-debit is no longer promised; the client's own payment steps are numbered 1 to 5; the loan product is not demanded when it is switched off.

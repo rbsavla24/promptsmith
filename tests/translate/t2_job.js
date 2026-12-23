@@ -1,0 +1,9 @@
+load('lib.js');load('mock.js');var ALL=Object.keys(TR.LANG);
+async function full(id,langs,mo,claude,label){var F=FIVE(BOT(id)),R=TR.read(F),c=Clock_(),m=new Mock(c,mo),L={sarvam:lane(c,m)};if(claude)L.claude=lane(c,m);var last={},mono=true;
+ var j=new TR.Job(R,langs,{lanes:L,onChange:function(){langs.forEach(function(l){var p=j.pct(l);if(!(p>=(last[l]||0)))mono=false;last[l]=p})}});await j.run();ok(j.state==='done',label+' done',j.why+' '+j.msg);ok(mono,label+' progress only grows');ok(m.open===0,label+' nothing open');
+ langs.forEach(function(l){var s=j.S[l],need=Object.keys(s.need);ok(j.pct(l)===100,label+' '+l+' 100');if(!mo.f)ok(need.length===0,label+' '+l+' nothing left',need.slice(0,4).map(function(k){return s.need[k].why+' :: '+k.slice(2,80)+' => '+s.need[k].cur}).join(' ## '));
+  ok(R.order.every(function(k){return k in s.done||k in s.need}),label+' '+l+' every piece has an end');need.forEach(function(k){j.keep(l,k)});ok(j.ready(l),label+' ready');
+  var out=TR.join(R,s.done,l),bad=TR.audit(F,out,l,need.map(function(k){return s.done[k]}));ok(!bad.length,label+' '+l+' audit',bad.slice(0,4).map(function(b){var q=b.match(/^(.*?):(\d+)/);return b+(q?" >> "+out.filter(function(f){return f.name===q[1]})[0].text.split("\n")[q[2]-1]+" << "+F.filter(function(f){return f.name===q[1]})[0].text.split("\n")[q[2]-1]:"")}).join(" ; "))});return {j:j,m:m,c:c}}
+var Clock_=function(){return new Clock()};
+(async function(){for(var i=0;i<IDS.length;i++)await full(IDS[i],ALL,{seed:i+1,edits:.05,ms:4000},i%2===0,IDS[i]);
+ var tot=0;for(i=0;i<14;i++){var x=await full(IDS[i],[ALL[i%10],ALL[(i+3)%10]],{seed:50+i,f:1.5,edits:.05},i%2,'faults '+IDS[i]);tot+=Object.keys(x.m.faults).length}ok(tot>150,'faults happened',tot);done('whole jobs')})().catch(function(e){ok(false,'crash',e+' '+e.stack);done('whole jobs')});

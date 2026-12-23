@@ -454,8 +454,25 @@ R1('.replace(/^#{1,6} (.*)$\\n?/gm,"<h3>$1</h3>")','.replace(/^(#{1,6}) (.*)$\\n
 R1('||!j.settings||typeof j.variant','||!j.settings||typeof j.settings!=="object"||Array.isArray(j.settings)||typeof j.variant')
 R1('lc:["SMS","WhatsApp","BOTH"]};','lc:["SMS","WhatsApp","BOTH"],accept:["on","off"],journey:["default","custom"],namevar:["callee_name","customer_name"]};')
 out=out.replace('seg("pm","Part payments","Any amount is review-gated.",','seg("pm","Part payments","",')
+# ===== Translate and Settings (app/translate): two more pages inside the same app function =====
+TRD=REPO/'app/translate'; trf=lambda n:(TRD/n).read_text(encoding='utf-8')
+assert '</script' not in ''.join(trf('vendor/'+n) for n in ('turndown.js','turndown-plugin-gfm.js','extract.js','unzip.js','marked.min.js')).lower()
+i=out.rindex('</style>\n</head>'); out=out[:i]+trf('tr.css')+out[i:]
+R1('</main>\n\n<div class="scrim"',trf('tr.html')+'</main>\n\n<div class="scrim"')
+R1('    <button class="icon-btn" id="themeBtn" aria-label="Switch theme"></button>\n','')
+R1('var b=$("themeBtn");b.innerHTML=ic(theme==="dark"?"sun":"moon");b.setAttribute("aria-label","Switch to "+(theme==="dark"?"light":"dark")+" theme");b.title=b.getAttribute("aria-label");','')
+R1('$("themeBtn").onclick=function(){theme=theme==="dark"?"light":"dark";try{localStorage.setItem(THEME_KEY,theme)}catch(e){}applyTheme()};','function setTheme(t){theme=t==="dark"?"dark":"light";try{localStorage.setItem(THEME_KEY,theme)}catch(e){}applyTheme()}\nvar trShow=null;')
+R1('["home","nb","cfg"].forEach(function(x){$("v-"+x)','["home","nb","cfg","tr","set"].forEach(function(x){$("v-"+x)')
+R1('closeDrawer(true);crumbs();window.scrollTo({top:0,behavior:"instant"})}','closeDrawer(true);crumbs();if(trShow)trShow(v);window.scrollTo({top:0,behavior:"instant"})}')
+R1('var it=[];\n if(view==="nb")','var it=[];\n if(view==="tr")it.push(["Translate"]);if(view==="set")it.push(["Settings"]);\n if(view==="nb")')
+R1('var h=view==="home"?$("homeH"):','var h=view==="tr"?$("trH"):view==="set"?$("setT"):view==="home"?$("homeH"):')
+_vend='\n'.join('<script>\n'+trf('vendor/'+n)+'\n</script>' for n in ('turndown.js','turndown-plugin-gfm.js','extract.js','unzip.js','marked.min.js'))
+_app='\n'.join(trf(n) for n in ('lexicon.js','lang-data.js','facts.js','engine.js','guide.js','api.js','rich.js','md.js'))+'\n'+trf('page.js').replace('/*RT*/',trf('rt.js'))
+i=out.rindex('\ndrawReg();\n})();'); j=out.rindex('<script>',0,i)
+out=out[:j]+_vend+'\n'+out[j:i]+'\n'+_app+out[i:]
 # lender names in the source builders' internal notes stay out of the public page
 for _a,_b in (("First Wave Bank","another lender"),("Muthoot MREF","sample setup")): out=out.replace(_a,_b)
 assert not re.search(r"Muthoot|First Wave",out),"a lender name is still in the page"
+assert not re.search("ri"+"ngg",out,re.I),"a dialler name is in the page"
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))

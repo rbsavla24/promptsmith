@@ -1,0 +1,343 @@
+/* Translate: finds every Indian-language piece in a prompt, has it translated, checks each reply and puts it back in place.
+   Only those pieces (and rules that name Hindi) are ever sent for change; everything else is copied from the original.
+   No network here: a lane gets send(request, signal), so the same code runs in the tests. LEX = word lists (lexicon.js). */
+var TR=(function(){
+ var IND="\\u0900-\\u0963\\u0966-\\u0D7F",IN=new RegExp("["+IND+"]"),INW=new RegExp("["+IND+"\\u200c\\u200d]+","g");
+ var TOKS="@(?:\\{\\{[^{}\\n]+\\}\\}|\\(\\([^()\\n]+\\)\\)|\\|\\|[^|\\n]+\\|\\|)";
+ var NAMESH="[Hh]indi|HINDI|[Hh]inglish|HINGLISH|[Dd]evanagari|DEVANAGARI";
+ /* everything that must come back untouched */
+ var LOCK=[TOKS,"[\\u27E6\\u27E7]","https?:\\/\\/[^\\s)\""+IND+"]+","\\bwww\\.[^\\s)\""+IND+"]+","`[^`\\n"+IND+"]+`","\\[(?![^\\]\\n]*(?:"+NAMESH+"))[^\\]\\n"+IND+"\"]*\\]","\\{\\{[^{}\\n]+\\}\\}","<\\/?[a-zA-Z][^>\\n]*>","\\b[a-z]+(?:_[a-z0-9]+)+\\b","\\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\\b"].join("|");
+ var LK=function(){return new RegExp(LOCK,"g")},TK=function(){return new RegExp(TOKS,"g")};
+ /* name, label, first code point of the script, script name */
+ var LANG={bn:["Bengali","BN",0x980,"Bengali script"],gu:["Gujarati","GU",0xA80,"Gujarati script"],kn:["Kannada","KN",0xC80,"Kannada script"],ml:["Malayalam","ML",0xD00,"Malayalam script"],mr:["Marathi","MR",0x900,"Devanagari script"],or:["Odia","OR",0xB00,"Odia script"],pa:["Punjabi","PA",0xA00,"Gurmukhi script"],ta:["Tamil","TA",0xB80,"Tamil script"],te:["Telugu","TE",0xC00,"Telugu script"],as:["Assamese","AS",0x980,"Assamese script"]};
+ var FN={};"a an the and or but if then else when while is are was were be been am do does did not no never only to of for in on at by with from as it its this that these those they them their he she his her you your we our i my me will would can could should must may might has have had so than too very just any all each every one once per into about after before until unless without because which who whom what where why how here there also other same such more most less least up down out over again say says said ask asks tell use uses give go get let make keep".split(" ").forEach(function(w){FN[w]=1});
+ function count(s,re){return (s.match(re)||[]).length}
+ function bag(a){return a.slice().sort().join("\u0001")}
+ function digits(s){return s.replace(/[\u0966-\u096F\u09E6-\u09EF\u0A66-\u0A6F\u0AE6-\u0AEF\u0B66-\u0B6F\u0BE6-\u0BEF\u0C66-\u0C6F\u0CE6-\u0CEF\u0D66-\u0D6F]/g,function(c){return String((c.charCodeAt(0)-0x966)%0x80%10)})}
+ function lines(t){var o=[],re=/([^\r\n]*)(\r\n|\n|\r|$)/g,m;while((m=re.exec(t))){o.push({s:m[1],e:m[2]});if(!m[2])break}return o}
+
+ /* ---------- words typed in the "wrong" letters ---------- */
+ function norm(w){return w.toLowerCase().replace(/aa+/g,"a").replace(/ee+/g,"i").replace(/oo+/g,"u").replace(/w/g,"v").replace(/ph/g,"f").replace(/q/g,"k").replace(/(.)\1+/g,"$1").replace(/([aeiou])h$/,"$1")}
+ var ST=new Map(),WK=new Map(),CODES=Object.keys(LEX.strong);
+ CODES.forEach(function(c,i){var b=1<<i;LEX.strong[c].split(" ").forEach(function(w){if(w)ST.set(w,(ST.get(w)||0)|b)});LEX.weak[c].split(" ").forEach(function(w){if(w)WK.set(w,(WK.get(w)||0)|b)})});
+ var ENG={},VOC={};LEX.english.split(" ").forEach(function(w){ENG[w]=VOC[w]=1});LEX.vocab.split(" ").forEach(function(w){VOC[w]=1});
+ /* an English word, also with its usual endings, or one that only English could spell */
+ function english(l){if(VOC[l]||ENG[l]||FN[l]||l.length<3)return true;if(/(tion|sion|ment|ness|ght|ck|ing|ed|ly|ous|ful|able|ible|ity|ize|ise|est|less|ship|ward|sh|ct|pt|ft|rk|nk|lt|x|ary|ory|ism|ist|ance|ence|ure|age|ive|ial|ual|ical|ify)s?$|^[^aeiouy]+$/.test(l))return true;
+  return [["s",""],["es",""],["ed",""],["ed","e"],["d",""],["er",""],["er","e"],["ies","y"],["ers",""]].some(function(p){return l.length-p[0].length>1&&l.slice(-p[0].length)===p[0]&&VOC[l.slice(0,-p[0].length)+p[1]]})}
+ /* S = certainly an Indian-language word, K = could also be English, F = an English joining word, U = small letters and no English word, X = any other */
+ function kind(w){var l=w.toLowerCase(),n=norm(w);if(ST.has(n)&&!ENG[l])return /^[A-Z]{2,3}$/.test(w)&&!/^(HAI|KAR|HUN|KAL|KAB|JAB|DUN|DEN|LUN|AUR|KYA|PAR|NHI|HAA)$/.test(w)?"K":"S";if(WK.has(n)||ST.has(n))return FN[l]?"KF":"K";return FN[l]?"F":w===l&&!/['\u2019]/.test(w)&&!english(l)?"U":"X"}
+ /* English words these languages borrow (payment, link, number): part of a line when they open it */
+ var BOR={current:1,light:1,cut:1};Object.keys(LEX.loan).forEach(function(c){LEX.loan[c].split("|").forEach(function(p){BOR[p.split("=")[1].toLowerCase()]=1})});
+ var WORD=new RegExp(LOCK+"|["+IND+"\\u200c\\u200d]+(?:['\\u2019-]["+IND+"]+)*|[A-Za-z]+(?:['\\u2019][A-Za-z]+)*|\\d+(?:[.,:]\\d+)*","g");
+ function tokens(s){var o=[],m;WORD.lastIndex=0;while((m=WORD.exec(s))){var w=m[0],c=w.charCodeAt(0),k=c>=0x900&&c<=0xD7F?"N":/^[A-Za-z]+(?:['\u2019][A-Za-z]+)*$/.test(w)?kind(w):/^\d/.test(w)?"D":"L";o.push({a:m.index,z:m.index+w.length,w:w,k:k})}return o}
+ function langOf(s){var v={},f=function(m,n){var w=0;CODES.forEach(function(c,i){if(m&1<<i)w++});w=Math.sqrt(w||1);CODES.forEach(function(c,i){if(m&1<<i)v[c]=(v[c]||0)+n/w})};(s.match(/[A-Za-z]+/g)||[]).forEach(function(w){var n=norm(w);if(kind(w)==="S")f(ST.get(n),3);else f(WK.get(n)||0,1)});
+  return Object.keys(v).sort(function(a,b){return v[b]-v[a]||(a==="hi"?-1:b==="hi"?1:0)})[0]||""}
+ /* stretches of an Indian language inside other text. Cut where English grammar starts or the sentence is laid out as a list. */
+ function spans(s,quoted){var T=tokens(s),o=[],i=0,soft=/^[\s,\u0964?!.\u2026'\u2019-]*$/,n=T.length;
+  function start(t,j){if(t.k==="N")return true;if(t.k==="U"||t.k==="K"){/* no sure word, but several in a row that no English line has */var u=0,m=j;for(;m<n&&/^[UK]$/.test(T[m].k)&&(m===j||/^\s*$/.test(s.slice(T[m-1].z,T[m].a)));m++)if(T[m].k==="U")u++;return u>=2&&m-j>=3||quoted&&u>=1&&m-j>=2}if(t.k!=="S")return false;if(quoted||!/^[A-Z]/.test(t.w)||t.w==="I")return true;/* a capital in an English sentence is usually a name */var a=T[j-1],b=T[j+1];return !!(a&&/[SN]/.test(a.k)||b&&/^(S|N|K)$/.test(b.k)||!a||/[.?!:]\s*$/.test(s.slice(a.z,t.a)))}
+  while(i<n){if(!start(T[i],i)){i++;continue}var a=i,z=i,j=i+1,gap=0,ends=0;
+   for(;j<n;j++){var t=T[j],sep=s.slice(T[j-1].z,t.a);if(!soft.test(sep))break;if(/[\u0964?!.]/.test(sep)&&!/[NS]/.test(t.k))break;
+    if(t.k==="N"||t.k==="S"||t.k==="U"&&!gap&&T[a].k!=="N"){z=j;gap=0}else if(t.k==="K"||t.k==="KF"){if(!gap&&T[z].k!=="N"&&T[a].k!=="N"&&!(t.k==="KF"&&T[j+1]&&/^[FX]/.test(T[j+1].k)&&!/[,.?!]/.test(s.slice(t.z,T[j+1].a))))z=j;else if(++gap>(T[a].k==="N"?4:2))break}else if(t.k==="F"||!(T[a].k!=="N"&&t.k==="X"&&(BOR[t.w.toLowerCase()]||t.w.length===1))&&++gap>(T[a].k==="N"?4:2))break}
+   while(a>0&&(/^[KU]$/.test(T[a-1].k)||T[a-1].k==="KF"&&T[a].k==="S"&&!(T[a-2]&&/^[FX]/.test(T[a-2].k)))&&T[a].k!=="N"&&/^[\s,]*$/.test(s.slice(T[a-1].z,T[a].a))&&!(o.length&&o[o.length-1][1]>T[a-1].a))a--;
+   /* "Aap Neha se baat kar rahe hain": the word before a name */
+   if(a>1&&T[a].k!=="N"&&T[a-1].k==="X"&&/^[A-Z]/.test(T[a-1].w)&&/^[SK]$/.test(T[a-2].k)&&/^\s+$/.test(s.slice(T[a-1].z,T[a].a))&&/^\s+$/.test(s.slice(T[a-2].z,T[a-1].a))&&!(o.length&&o[o.length-1][1]>T[a-2].a)&&!FN[T[a-2].w.toLowerCase()]&&!VOC[T[a-2].w.toLowerCase()])a-=2;
+   /* "link dobara bhejo", "number 5 nahi": the borrowed word that opens the line belongs to it */
+   if(T[a].k!=="N"){var b=a,lo=o.length?o[o.length-1][1]:0;while(b>0&&T[b-1].a>=lo&&/^\s*$/.test(s.slice(T[b-1].z,T[b].a))&&(/^[KUD]$/.test(T[b-1].k)||T[b-1].k==="KF"&&b>1&&/^[KU]$/.test(T[b-2].k)||T[b-1].k==="X"&&BOR[T[b-1].w.toLowerCase()]))b--;
+    if(b<a&&(b===0||!/^\s*$/.test(s.slice(T[b-1].z,T[b].a))||/^(says?|said|saying|like|heard?)$/i.test(T[b-1].w)))a=b}
+   var e=T[z].z,p=/^[\u0964?!.]+/.exec(s.slice(e));if(p&&T[z].k==="N")e+=p[0].length;o.push([T[a].a,e]);i=Math.max(z+1,i+1)}
+  return o}
+ /* is a whole quoted line in an Indian language? */
+ function speech(q){var T=tokens(q),c={N:0,S:0,K:0,U:0,F:0,X:0,KF:0,D:0,L:0};T.forEach(function(t){c[t.k]++});var f=c.F+c.KF*.5,k=c.K+c.KF*.4;
+  if(c.N)return !(f>=3&&f>c.N);if(T.length===1&&/^(ji|haa?n?|pais[ae]|rupa?ye)$/i.test(T[0].w))return true;if(T.length===1&&c.K)return !english(T[0].w.toLowerCase());if(!c.S&&!c.F&&!c.X&&c.K&&T.length<=3&&T.some(function(t){return t.k==="K"&&!english(t.w.toLowerCase())}))return true;if(!c.S)return !c.F&&!c.KF&&(c.U>=1&&c.U+k>=2&&c.X<=c.U||c.K>=3&&!c.X);return c.S+c.U+k*.5>=f&&c.S*3+c.U*2+k>=f+c.X*.5}
+
+ /* English words typed in an Indian script */
+ var LOAN={};Object.keys(LEX.loan).forEach(function(c){var m=LOAN[c]={};LEX.loan[c].split("|").forEach(function(p){p=p.split("=");m[nk(p[0])]=p[1]})});
+ function nk(w){return w.normalize("NFC").replace(/[\u200c\u200d\u093c]/g,"").replace(/[\u0958-\u095F]/g,function(c){return c.normalize("NFD").replace(/\u093c/g,"")}).replace(/\u0901/g,"\u0902")}
+ function scriptOf(w){var c=w.charCodeAt(0);return c<0x980?["hi","mr"]:c<0xA00?["bn","as"]:c<0xA80?["pa"]:c<0xB00?["gu"]:c<0xB80?["or"]:c<0xC00?["ta"]:c<0xC80?["te"]:c<0xD00?["kn"]:["ml"]}
+ function loan(w){var r="";scriptOf(w).some(function(c){r=LOAN[c]&&LOAN[c][nk(w)]||"";return r});return r}
+ function loans(s){var o={};(s.match(INW)||[]).forEach(function(w){var e=loan(w);if(e)o[w]=e});return o}
+
+ /* ---------- reading ---------- */
+ var HNAME=/\b(hindi|hinglish|devanagari)\b/i,HNAMEN=/\u0939\u093f(?:\u0902|\u0928\u094d)\u0926\u0940/;
+ /* rules about grammar or wording need rethinking for the new language; "speak Hindi" only needs the new name */
+ var GRAM=/\b(feminine|masculine|gender\w*|verbs?|grammar|pronouns?|honorific|devanagari|script|words?|spell\w*|sanskriti\w*|colloquial|shuddh|pure|literal\w*|gujarati|marathi|punjabi|bengali|tamil|telugu|kannada|malayalam|odia|assamese|urdu)\b/i,GEND=/\b(feminine|masculine)\b/i;
+ function sentences(s){var P=s.match(/[^.?!\u0964]*(?:[.?!\u0964]+["')*]*(?=\s|$)|$|[.?!\u0964]+)\s*/g).filter(Boolean),o=[],c="";P.forEach(function(p){c+=p;if(count(c,/\*\*/g)%2===0&&count(c,/`/g)%2===0&&count(c,/"/g)%2===0&&count(c,/\(/g)===count(c,/\)/g)&&/\s$/.test(c)){o.push(c);c=""}});if(c)o.push(c);return o.join("")===s?o:[s]}
+ var MARKS=["\uE000","\uE001"];
+ /* files -> pieces with an address; the originals are kept whole */
+ function read(files){var U={},order=[],seen={},doc=files.map(function(f){if(seen[f.name])throw Error("two files are named "+f.name);seen[f.name]=1;return {name:f.name,L:lines(f.text)}});
+  function add(k,mode,raw,fi,li,p){if(!U[k]){U[k]={k:k,mode:mode,raw:raw,at:[],p:p};order.push(k)}U[k].at.push([fi,li]);return k}
+  doc.forEach(function(d,fi){var sec="";d.L.forEach(function(l,li){var s=l.s;var hm=/^\s*#{1,6}\s+(.*)/.exec(s);if(hm)sec=hm[1];l.sec=sec;
+   var bom=s.charCodeAt(0)===0xFEFF?s[0]:"",m=/^(\s*(?:>\s*)*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+)?)([^]*?)(\s*)$/.exec(s.slice(bom.length));l.pre=bom+m[1];l.body=m[2];l.post=m[3];
+   var lab=/^(\**)(HI|HINDI|Hindi)(\**\s*:)/.exec(l.body);if(lab){l.lab=lab;l.body=l.body.slice(lab[0].length)}
+   var b=l.body;if(/[\uE000\uE001]/.test(b))return;if(/^\**(EN|English|ENGLISH)\**\s*:/.test(b)&&!IN.test(b))return;
+   var parts=[],qs=[],re=/"([^"\n]*)"|\u201C([^\u201C\u201D\n]*)\u201D/g,x,hide=b;if(count(b,/"/g)%2)re=/\u201C([^\u201C\u201D\n]*)\u201D/g;
+   while((x=re.exec(b))){var t=x[0].slice(1,-1),a=x.index+1;qs.push([a-1,a+t.length+1]);var lead=/^\s*/.exec(t)[0].length,core=t.trim();if(!core)continue;
+    if(speech(core))parts.push([a+lead,a+lead+core.length,1]);else spans(t,true).forEach(function(q){parts.push([a+q[0],a+q[1],1])})}
+   qs.forEach(function(q){hide=hide.slice(0,q[0])+hide.slice(q[0],q[1]).replace(/[^]/g,"\u0002")+hide.slice(q[1])});
+   spans(hide.replace(/\u0002+/g,function(z){return "("+" ".repeat(z.length-2)+")"}),false).forEach(function(q){parts.push([q[0],q[1],0])});
+   parts.sort(function(p,q){return p[0]-q[0]});
+   parts=parts.filter(function(p){var c=b.slice(p[0],p[1]),r=c.replace(LK()," ");return IN.test(r)||/[A-Za-z]/.test(r)});
+   var o="",at=0;l.t=[];parts.forEach(function(p){if(p[0]<at)return;var raw=b.slice(p[0],p[1]);l.t.push(add("T\u0001"+raw,"T",raw,fi,li,p[0]+l.pre.length+(l.lab?l.lab[0].length:0)));o+=b.slice(at,p[0])+MARKS[0]+(l.t.length-1)+MARKS[1];at=p[1]});o+=b.slice(at);
+   /* o: the line with its pieces taken out. Rules in it that name Hindi become pieces of their own. */
+   var S=sentences(o);l.o=S.map(function(x){var y=x.replace(LK()," ");if(!HNAME.test(y)&&!(GEND.test(y)&&(l.t.length||/\bform|verb|speak/i.test(y))))return [0,x];
+    if(!GRAM.test(y))return [1,x];
+    var c=x.trim(),w=x.match(/^\s*/)[0],e=x.slice(w.length+c.length),own=[],k="G\u0001"+c.replace(/\uE000(\d+)\uE001/g,function(_,i){return MARKS[0]+U[l.t[+i]].raw+MARKS[1]});c=c.replace(/\uE000(\d+)\uE001/g,function(_,i){own.push(l.t[+i]);return MARKS[0]+(own.length-1)+MARKS[1]});if(U[k]){U[k].at.push([fi,li])}else{U[k]={k:k,mode:"G",raw:c,at:[[fi,li]],sub:own.slice()};order.push(k)}return [2,k,w,e,own]});
+   if(!l.t.length&&!l.lab&&l.o.every(function(x){return !x[0]}))l.o=null})});
+  var R={doc:doc,U:U,order:order,files:files,names:[]};R.names=findNames(R);return R}
+ /* the agent's and client's names, written in an Indian script: spelled once per language, then locked everywhere */
+ function findNames(R){var N={},W="["+IND+"]+(?:[ .]["+IND+"]+){0,3}",add=function(x){x=x&&x.trim();if(x&&x.length>1&&!/^(आप|मैं|हम|ये|यह|वो|कौन|क्या|आपके|आपसे|मुझसे|उन|बाद|अभी)$/.test(x))N[x]=(N[x]||0)+1};
+  R.order.forEach(function(k){if(R.U[k].mode!=="T")return;var s=R.U[k].raw,m;if((m=new RegExp("मैं ("+"["+IND+"]+"+"(?: ["+IND+"]+)?) बोल रह[ीा] हूँ(?:[,।]? ("+W+") (?:से|की तरफ))?").exec(s))){add(m[1]);add(m[2])}
+   if((m=new RegExp("मैं (["+IND+"]+), ("+W+") से(?= *[\u0964.,?]|$)").exec(s))){add(m[1]);add(m[2])}if((m=new RegExp("मैं ("+W+") से (["+IND+"]+) बोल").exec(s))){add(m[1]);add(m[2])}if((m=new RegExp("मेरा नाम (["+IND+"]+)(?: ["+IND+"]+)? है").exec(s)))add(m[1])});
+  /* "से" inside a longer catch means two parts were taken together */
+  return Object.keys(N).filter(function(x){return !/(^| )(से|हूँ|है|में|और|जी|का|की|के|मेरा|मेरी|मेरे|उनका|उनकी|उनके|उसका|उसकी|उसके|इनका|इनकी|इसका|भाई|बहन|पति|पत्नी|बेटा|बेटी|पापा|मम्मी|दोस्त|यहाँ|वहाँ|घर|फिर|भी|तो|ही)( |$)/.test(x)}).sort(function(a,b){return b.length-a.length}).slice(0,6)}
+ function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+ function hint(x){var m=/^@\{\{\s*([^{}]+?)\s*\}\}$/.exec(x)||/^\{\{\s*([^{}]+?)\s*\}\}$/.exec(x);if(m)return m[1];if((m=/^@\|\|([^|]+)\|\|$/.exec(x)))return "tool "+m[1];if((m=/^@\(\(([^()]+)\)\)$/.exec(x)))return m[1];return /^https?:|^www/.test(x)?"link":"fixed"}
+ /* text -> text with numbered markers, and what each marker stands for */
+ function lock(u,names,pins,lang){var n=0,map=[],nm=(names||[]).filter(function(x){return pins&&pins[x]}),re=new RegExp(LOCK+"|\\uE000\\d+\\uE001"+(lang?"|"+FACTS.RUN:"")+(nm.length?"|(?<!["+IND+"])(?:"+nm.map(esc).join("|")+")(?!["+IND+"])":""),"g");
+  return {t:u.raw.replace(re,function(x){if(lang&&/^[\u0900-\u0963]/.test(x)&&nm.indexOf(x)<0){map.push({n:++n,x:x,to:FACTS.run(x,lang),h:"phone number in words"});return "\u27E6"+n+" phone number in words\u27E7"}var h=x[0]===MARKS[0]?"quote":nm.indexOf(x)>=0?"name":hint(x).replace(/[^\w .-]/g,"").slice(0,30);map.push({n:++n,x:x,to:h==="name"&&nm.indexOf(x)>=0?pins[x]:x,h:h});return "\u27E6"+n+" "+h+"\u27E7"}),map:map}}
+ var MK=/\u27E6\s*([\d\u0966-\u0D6F]+)[^\u27E6\u27E7]*\u27E7/g;
+ function unlock(t,map){var m={};map.forEach(function(x){m[x.n]=x.to});return t.trim().replace(MK,function(_,n){return m[+digits(n)]})}
+
+ /* ---------- checking one reply; "" = good ---------- */
+ var HF="है हैं हूँ नहीं दीजिए कीजिए लीजिए रही रहे मैं आपका आपकी आपके अभी क्या लेकिन और हाँ".split(" "),HSKIP={gu:"नहीं लेकिन हाँ",pa:"है हैं नहीं रही रहे मैं लेकिन और हाँ अभी",mr:"",bn:"",as:"",or:"",ta:"",te:"",kn:"",ml:""};
+ var MRHI=new RegExp("(^|[\\s\"'(,])(है|हैं|हूँ|हूं|और|नहीं|नही|मैं|हम|आप|आपका|आपकी|आपके|आपको|आपसे|मुझे|मुझको|मेरा|मेरी|मेरे|मेरेको|हमें|हमारा|हमारी|हमारे|उनका|उनकी|उनके|उनको|इनका|उसका|उसकी|उसके|इसका|इसकी|इसके|इसको|इसे|उसे|कीजिए|दीजिए|लीजिए|दो|दे दें|कर दें|लो|करो|बताओ|भेजो|रही|रहा|रहे|था|थी|थे|यह|वह|वो|भी|से|को|के|में|लिए|हाँ|हां|अभी|क्या|कब|कहाँ|कैसे|क्यों|कितना|कितने|कितनी|कौन|गया|गयी|गई|गए|हुआ|हुई|हुए|सकता|सकती|सकते|चाहिए|बाद|सिर्फ|बहुत|कुछ|कोई|फिर|अगर|लेकिन|मगर|अच्छी|थोड़ा|ज़रूर|कल|परसों|पहले|तक|वाला|वाली|पाँच|पांच|छह|छः|नौ|दस|ग्यारह|बारह|तेरह|चौदह|पंद्रह|पन्द्रह|सोलह|सत्रह|अठारह|उन्नीस|बीस|इक्कीस|बाईस|तेईस|चौबीस|पच्चीस|छब्बीस|सत्ताईस|अट्ठाईस|उनतीस|पचास|पौने|बजे|दोपहर|शाम|सुबह|तुम|उससे|इससे|पूरा|पूरे|पूरी|यहाँ|वहाँ|जैसा|वजह|मुश्किल|हफ्ता|हफ्ते|अगले|पिछली|पिछले|पहली|पहला|इतना|बोलो|चलो|करना|आपने|मैंने|चुकी|लेकर|जल्दी|शायद|आया|आयी|आए|[\\u0900-\\u097F]*(?:[ूऊ][ँं]ग[ाी]|[ूऊ][ँं]|[ेए]ग[ाी]|[ेएो][ँं]ग[ेी]|[ोओ]गे|[िइ]ए|[िइ]ये|ता हूँ)|होगी|करोगी|दोगी)(?=$|[\\s\\u0964,.?!\")'])");
+ /* Hindi forms that Punjabi (first test) and the others (second test) do not have */
+ function HONLY(w,l){return /([ूऊ][ँं](ग[ाी])?|[ेएो][ँं]गे|[िइ]ए|[िइ]ये)$/.test(w)&&w.length>2||/^(मुझे|मुझको|हमें|आपको|उनको)$/.test(w)||l!=="pa"&&(/[ेए]ग[ाी]$/.test(w)||/^(है|हैं|मैं|मेरा|मेरी|मेरे|आपका|आपकी|आपके|रहा|रही|रहे|और|लेकिन|यह|वह|क्या|क्यों)$/.test(w))}
+ function moved(w,base){return w.replace(/[\u0901-\u0963]/g,function(c){var x=c.charCodeAt(0)-0x900;if(base===0xB80)x={0x16:0x15,0x17:0x15,0x18:0x15,0x1B:0x1A,0x1D:0x1C,0x20:0x1F,0x21:0x1F,0x22:0x1F,0x25:0x24,0x26:0x24,0x27:0x24,0x2B:0x2A,0x2C:0x2A,0x2D:0x2A,0x36:0x38,0x01:0x28,0x02:0x28}[x]||x;return String.fromCharCode(base+x)})}
+ var POLITE=/^(ok|okay|thank you|thanks|sorry|hello|hi|sure|please|sir|madam|bye|no problem|yes|no|cash|online|link|payment|branch|app|sms|whatsapp|upi|due date|amount|balance|account|emi|charges|interest|salary|customer care)([ ,!.?]+(so much|sir|madam))?[.!?]?$/i;
+ function check(src,out,map,lang,mode,raw){
+  if(typeof out!=="string"||!out.trim())return "empty";out=out.trim();if(/[\r\n]/.test(out))return "line break added";if(/[\uE000\uE001\uFFFD]/.test(out))return "damaged text";
+  var ids=[],m;MK.lastIndex=0;while((m=MK.exec(out)))ids.push(+digits(m[1]));
+  if(bag(ids.map(String))!==bag(map.map(function(x){return String(x.n)}))||count(out,/[\u27E6\u27E7]/g)!==map.length*2)return "variable or tool changed";
+  var lb={},sw3=false;map.forEach(function(x){lb[x.n]=x.h});digits(out).replace(/\u27E6\s*(\d+)\s*([^\u27E6\u27E7]*?)\s*\u27E7/g,function(_,n,h){if(h&&h!==lb[n]&&map.some(function(x){return x.h===h}))sw3=true});if(sw3)return "variables swapped";
+  /* a tool fires where it stands in the line, so it stays there */
+  var tools=map.filter(function(x){return /^tool /.test(x.h)}),pos=function(s,n){var r=new RegExp("\\u27E6\\s*"+n+"\\b[^\\u27E6\\u27E7]*\\u27E7").exec(s),z=s.replace(MK,"").replace(/[^\p{L}\p{M}\d]/gu,"").length;return r?[s.slice(0,r.index).replace(MK,"").replace(/[^\p{L}\p{M}\d]/gu,"").length,z]:null};
+  if(mode==="T"){var od=digits(out);for(var i=0;i<tools.length;i++){var p=pos(src,tools[i].n),q=pos(od,tools[i].n);if(!p||!q)return "variable or tool changed";if((p[0]===p[1])!==(q[0]===q[1])||(p[0]===0)!==(q[0]===0)||p[1]&&q[1]&&Math.abs(p[0]/p[1]-q[0]/q[1])>.35)return "tool moved"}}
+  var b=out.replace(MK," "),s=src.replace(MK," ");
+  if(LK().test(b))return "variable, tool or link added";if(/\b[\w-]+\.(com|in|co|org|net)\b/i.test(b)&&!/\b[\w-]+\.(com|in|co|org|net)\b/i.test(s))return "variable, tool or link added";
+  if(bag(digits(b).match(/\d+/g)||[])!==bag(digits(s).match(/\d+/g)||[]))return "number changed";
+  var base=LANG[lang][2],N=b.match(new RegExp("["+IND+"]","g"))||[],bad=N.filter(function(c){var x=c.charCodeAt(0);return !(x>=base&&x<base+0x80)});
+  if(bad.length)return bad.some(function(c){return c.charCodeAt(0)<0x980})?"Hindi left in":"wrong script";
+  if(/[\u0400-\u08FF\u0D80-\u1FFF\u3040-\uD7FF]/.test(b))return "wrong script";
+  if(lang==="as"&&/\u09B0/.test(b)||lang==="bn"&&/[\u09F0\u09F1]/.test(b))return "Bengali and Assamese mixed";
+  if(count(b,/["\u201C\u201D]/g)!==count(s,/["\u201C\u201D]/g))return "quote marks changed";
+  if(count(b,/\*\*/g)!==count(s,/\*\*/g)||count(b,/`/g)!==count(s,/`/g)||count(b,/\|/g)!==count(s,/\|/g)||count(b,/\n/g)||["*","\\","{","}","#"].some(function(c){return b.split(c).length!==s.split(c).length}))return "formatting changed";if(mode==="T"&&["[","]","<",">"].some(function(c){return b.split(c).length!==s.split(c).length}))return "placeholder lost";
+  var HID=/[\u2028\u2029\u200B\u200E\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u0000-\u0008\u000B-\u001F]/g;if(count(b,HID)>count(s,HID))return "damaged text";if(/^\s*(?:[-+>]\s|\d+[.)]\s)/.test(out)&&!/^\s*(?:[-+>]\s|\d+[.)]\s)/.test(src))return "formatting changed";
+  var L=b.trim().length,Z=s.trim().length;
+  if(mode==="G"){if(HNAME.test(b)&&lang!=="mr"||/\b(hindi|hinglish)\b/i.test(b))return "still names Hindi";
+   var w=function(x){return (x.match(/[A-Za-z]{3,}/g)||[]).map(function(y){return y.toLowerCase()}).filter(function(y){return !/^(hindi|hinglish|devanagari)$/.test(y)})},a=w(s),z=w(b).slice(),hit=0;a.forEach(function(y){var j=z.indexOf(y);if(j>=0){hit++;z.splice(j,1)}});
+   if(a.length>=4&&hit/a.length<(GEND.test(s)?a.length<14?.1:.4:.55)||Z>30&&(L<Z*.45||L>Z*2.2))return "English rule changed";
+   if(["before","after","unless","until","without"].some(function(w){var r=new RegExp("\\b"+w+"\\b","gi");return count(s,r)!==count(b,r)}))return "English rule changed";
+   if(!GEND.test(s)){var KEY=/\b(never|not|no|don't|always|only|before|after|must|without|unless|until|first|except)\b/gi,low=function(x){return bag((x.match(KEY)||[]).map(function(y){return y.toLowerCase()}))};if(low(s)!==low(b))return "English rule changed";if(["(",")","[","]"].some(function(c){return b.split(c).length!==s.split(c).length}))return "formatting changed"}
+   if(/\b(never|not|no|don't)\b/i.test(s)&&!GEND.test(s)&&!/\b(never|not|no|don't)\b/i.test(b))return "English rule changed";return ""}
+  var sw=s.replace(/[^\p{L}\p{M}\s]/gu," ").trim().split(/\s+/),src1=IN.test(s)||tokens(s).some(function(t){return t.k==="S"});
+  if(src1&&!N.length&&!((s.match(INW)||[]).length&&(s.match(INW)||[]).every(loan)&&!tokens(s).some(function(t){return t.k==="S"}))&&!(sw.length<=4&&POLITE.test(b.replace(/[\u0964]/g,".").trim())))return tokens(b).some(function(t){return t.k==="S"})?"left in English letters":"not translated";
+  if(lang==="mr"){if(MRHI.test(b)||/[\u093C\u0958-\u095F]/.test(b.normalize("NFC")))return "Hindi left in";if(src1&&b.trim()===s.trim()&&sw.length>2&&!sw.every(function(w){return /^(एक|तीन|चार|सात|आठ|शून्य|लाख|हजार|रुपये)$/.test(w)}))return "not translated"}
+  else{var X={};HF.forEach(function(h){if((" "+HSKIP[lang]+" ").indexOf(" "+h+" ")<0)X[moved(h,base)]=1});var bw=b.split(/[^\p{L}\p{M}]+/u).filter(Boolean),hh=bw.filter(function(y){return X[y]}).length;if(hh>=2&&hh/bw.length>.2)return "Hindi in "+LANG[lang][0]+" letters"}
+  if(lang!=="mr"){var f5=function(x){return x.normalize("NFD").replace(/[\u093C\u0A3C\u09BC\u0B3C\u0CBC]/g,"").replace(/[\u094D\u0ACD\u0A4D\u09CD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D]/g,"").replace(/[\u0901\u0902\u0A01\u0A02\u0A70\u0A71\u0A81\u0A82\u0981\u0982\u0B01\u0B02\u0C01\u0C02\u0C82\u0D02]/g,"").replace(/[\u0B99\u0BA8\u0BA9\u0BAE]/g,lang==="ta"?"":"$&")},Y={};(s.match(/[\u0900-\u0963\u0970-\u097F]+/g)||[]).forEach(function(w){var q=f5(moved(w.normalize("NFD").replace(/\u093C/g,"").replace(/[\u0901\u0902]/g,""),base));if(q)Y[q]=HONLY(w,lang)?2:1});
+   var nw=b.match(INW)||[],nh=nw.filter(function(w){return Y[f5(w)]}).length;if(nw.length>=3&&nh/nw.length>=.75&&nw.some(function(w){return Y[f5(w)]===2}))return "Hindi in "+LANG[lang][0]+" letters"}
+  if(src1){var EF=/\b(I|do|have|the|is|are|will|my|you|your|and|of|for|can|with|not|to|me|it|be)\b/g;if(count(b,EF)-count(s,EF)>=3&&count(b,EF)>N.length/4)return "not translated"}
+  var had={};tokens(s).forEach(function(t){had[t.w.toLowerCase()]=1});if(N.length&&tokens(b).filter(function(t){return t.k==="S"&&!/^[A-Z]/.test(t.w)&&(!had[t.w.toLowerCase()]||!IN.test(s))}).length>=(IN.test(s)?2:1))return "left in English letters";
+  if(HNAMEN.test(s)||/\bHindi\b/i.test(s)){if(/\bhindi\b/i.test(b))return "still names Hindi"}
+  if(Z>20&&(L<Z*.4||L>Z*3.2)||Z>6&&L<Z*.25||Z<=20&&L>Z*4+20)return "length far off";
+  if(/[\u0964?!.]["*)\s]*$/.test(src.trim())&&!/[\u0964?!.]["*)\s]*$/.test(out)&&Z>12)return "ending missing";
+  var kw=["EMI","UPI","SMS","OTP","NACH","CIBIL","RBI","KYC","PAN","ATM","BBPS","NPA","PIN"].concat((s.match(/[^.?!\u0964"\s]\s+[A-Z][a-z]{2,}\b/g)||[]).map(function(x){return x.replace(/^[^]*\s/,"")}).filter(function(x){return kind(x)==="X"&&!/^(Hindi|Hinglish|Devanagari|English)$/.test(x)}));
+  for(i=0;i<kw.length;i++){var re=new RegExp("\\b"+kw[i]+"(?![a-z])",/^[A-Z]+$/.test(kw[i])?"g":"gi");if(count(b,re)<count(s,re)&&count(s,re)&&!count(b,re))return "name or term changed"}
+  return ""}
+ /* English words the service wrote in the local script go back to English letters, when the original line has that word */
+ function tidy(t,src,lang){
+  /* what a service leaves behind: box signs, a stray letter at the end, Hindi "ji", "sir", digits for number words */
+  if(!/[\u25A0-\u25FF]/.test(src))t=t.replace(/ *[\u25A0-\u25FF] */g," ").trim();if(!/\s[a-z]$/.test(src))t=t.replace(/([^\sA-Za-z]) +[a-z]$/,"$1");
+  if(IN.test(src)&&!/[.\u0964?!\u2026]["*)\s]*$/.test(src))t=t.replace(/([^.])[.\u0964]$/,"$1");if(IN.test(src)){if("mr or".indexOf(lang)<0)t=FACTS.full(lang,t);t=t.replace(/\?{2,}/g,"?");
+   /* polite "जी" at the start is not "yes" */
+   if(!/(हाँ|हां|\byes\b|\bhaan?\b|बिल्कुल|बिलकुल)/i.test(src)&&src.trim().split(/\s+/).length>3)t=t.replace(new RegExp("^(?:"+FACTS.YES[lang]+")(?![\\p{L}\\p{M}])[,.\u0964 ]*(?=\\S)","u"),"")}
+  if(lang==="ta")t=t.replace(/(callee_name\s*\u27E7) ?(?:அவங்களே|அவர்கள்)(?=\s*[,\u2014])/g,"$1 அவர்களே").replace(/([\u0B80-\u0BFF]) அவர்களே(?=\s*[.!\u2014]|$)/g,"$1").replace(/(\u27E6\d+ name\u27E7|ஃ?[பஃ]ைனான்ஸ்)(?:-|\s)?(?:\s?அவர்)?கிட்ட இருந்து/g,"$1-ல இருந்து").replace(/பொன்னான நேர/g,"நேர").replace(/,\s*\?/g,"?").replace(/(ங்க){2,}(?![\u0B80-\u0BFF])/g,"ங்க");
+  if(IN.test(src)){var drop=(FACTS.JI[lang]||"")+(/(\bsir\b|madam|सर|मैडम|साहब|यार|भाई|बहन)/i.test(src)||lang==="gu"&&/ભાઈ|બેન/.test(t)?"":"|"+FACTS.SIR[lang])+"";drop=drop.replace(/^\|/,"");if(drop){var t2=t.replace(new RegExp("(?<![\\p{L}\\p{M}-])(?:"+drop+")(?![\\p{L}\\p{M}-])(,)?","gu"),"").replace(/ +([,.?!\u0964])/g,"$1").replace(/^[ ,]+/,"").replace(/,\s*,/g,",").replace(/ {2,}/g," ").trim();if(/[\u0900-\u0D7F]/.test(t2.replace(/\u27E6[^\u27E7]*\u27E7/g,"")))t=t2}
+   t=t.split(/(\u27E6[^\u27E6\u27E7]*\u27E7)/).map(function(p,i){return i%2?p:FACTS.words(p,src.replace(/\u27E6[^\u27E7]*\u27E7/g," "),lang)}).join("")}
+  var S=" "+src.toLowerCase()+" ",E=loans(src),has=function(e){return new RegExp("[^a-z]"+esc(e)+"(?:s|es)?[^a-z]").test(S)||Object.keys(E).some(function(k){return E[k].toLowerCase()===e})},inM=t.split(/(\u27E6[^\u27E6\u27E7]*\u27E7)/);
+  return inM.map(function(p,i){return i%2?p:p.replace(INW,function(w){if(scriptOf(w).indexOf(lang)<0)return w;var e=LOAN[lang]&&LOAN[lang][nk(w)];return e&&has(e.toLowerCase())?e:w})}).join("")}
+
+ /* ---------- who says a line ---------- */
+ /* say = the bot to the customer (the tone applies) | plain = the bot, where no tone applies | short = a word, a phrase, or something a customer says */
+ var FEM=/(रही हूँ|रही हूं|ूँगी|ऊँगी|सकती हूँ|भेजती हूँ|देती हूँ|लेती हूँ|समझ गयी|समझ गई)/,POL=/(दीजिए|दीजिये|कीजिए|कीजिये|लीजिए|लीजिये|जाइए|जाइये|बताइए|बताइये|जिएगा|इएगा|शुभ हो|धन्यवाद|आपक|आपसे|आपने)/,CUS=/(ूँगा|ूंगा|ऊँगा|ऊंगा|रहा हूँ|सकता हूँ|मैंने|मेर[ाेी]|मुझे|मत कर|बताओ|भेजो|नहीं करना)/,
+  STILL=/(उन्हें|उनसे|उन्हीं|जानते|बात कर रही हूँ\?|record हो|रिकॉर्ड|मृत्यु|loss|दुख|ख्याल|helpline|death|तबीयत|ICU|promotional|complaint|comfortable|अपना time|record में यह number|अकेले नहीं|उपलब्ध नहीं)/;
+ function role(u){if(u.role)return u.role;var r=u.raw,x=r.replace(LK()," "),n=(x.match(/[\p{L}\p{M}\d]+/gu)||[]).length,tool=/@\|\|/.test(r),end=/@\|\|[^|]*end[^|]*\|\|/i.test(r),bot=FEM.test(x)||POL.test(x)||tool||/@\{\{/.test(r);
+  return u.role=n<=2&&!tool||CUS.test(x)&&!FEM.test(x)&&!tool&&(n<10||!POL.test(x)&&n<20)||n<7&&!bot?"short":end||STILL.test(x)?"plain":n<4?"short":"say"}
+ /* a request to pay, where Warm asks and Firm tells */
+ var ASKS=/(कर दें|कर देंगे|कर दीजिए|कर दीजिएगा|कर दीजिये|करें|करेंगे|कर लें|कर लेते हैं|कर देते हैं|कर लीजिए|कर लीजिएगा|कर पाएंगे|कर पाएँगे|हो पाएगा|clear कर)/,ABOUT=/(payment|EMI|overdue|clear|link|outstanding|total_due|emi_amount|आज|अभी)/;
+ function asks(s){return ASKS.test(s)&&ABOUT.test(s)&&!/(toll-free|nearest branch (जाइए|जाइये|visit|से contact)|tap|PIN|check कर|download|select|app से कर लेते)/.test(s)}
+ var PAYS=/(payment|\bpay\b|EMI|कर द|कर ल|कर प|करें|करूँ|करना|किया|भर|जमा|due|clear|settle|amount|loan|पैसे|पैसा|balance|link|पेमेंट|भुगतान|हो पाए|हो गया|चुक)/i;
+ function ends(t){return Math.max(1,count(t,/[.?!\u0964\u2026]+(?=["'\s)]|$)/g))}
+ /* has the meaning moved? raw = the source line, v = the answer. "~" in front: worth another try, but not a reason to refuse */
+ function sense(raw,v,l,r,tone){var F=FACTS,s=raw.replace(LK()," "),b=v.replace(MK," ").replace(LK()," "),toned=r==="say"&&tone&&tone!=="same",ask=toned&&asks(raw),q=/\?/.test(s),o=/\?/.test(b),dash=count(s,/[\u2014\u2013]/g),Z=s.trim().length,L=b.trim().length;
+  if(!IN.test(s))return "";
+  if(o&&!q&&!(ask&&tone==="warm")&&!/(^|\s)(क्या|कब|कौन|कहाँ|कैसे|कितन[ाीे]|क्यों|किस|ना)(?=[\s,.\u0964]|$)/.test(s))return "statement became a question";
+  if(q&&!o&&!(ask&&tone!=="warm"))return "question became a statement";
+  if(r==="short"&&(L>Z*2.8+14||ends(b)>ends(s)+dash+count(s,/,/g)))return "more than the source says";
+  if(r!=="short"&&ends(b)>ends(s)+1+dash+(toned?count(s,/,/g):0))return "more than the source says";
+  if(/शुभ (हो|रहे)/.test(s)&&!F.DAY[l].test(b))return "closing words lost";
+  if(/\bpay(ment)?\b/i.test(b)&&!PAYS.test(s))return "payment added";
+  if(r!=="short"&&F.TODAY[l].test(b)&&!/(आज|today|इस दिन)/i.test(s))return "today added";
+  if(/[\u0900-\u0D7F][a-z]{2,}/.test(b)&&!/[\u0900-\u0D7F][a-z]{2,}/.test(s))return "two scripts in one word";if(l==="ta"&&/கவனமா இருங்க/.test(b)&&/ध्यान/.test(s))return "keep in mind became be careful";
+  if(F.LEGAL[l].test(b)&&!/(legal|court|\bcase\b|police|notice|कानून|क़ानून|केस|कोर्ट|वकील|मुकदम)/i.test(s))return "a court case was added";
+  if(F.GOT[l].test(b)&&!/(समझ|understand|पता|मालूम|जान)/i.test(s))return "I understand was added";if(l==="ta"&&/மா(ஃப்?|ப்)\s*(பண்ண|செய்)/.test(b))return "Hindi left in";
+  if(F.SEND[l]){var ing=/भेज(ती|ूँ|ूं| रही| रहे| देती| देते| दूँ)/.test(s),ed=/भेज(ा| दिया| दी| चुक)/.test(s);if(ing&&!ed&&F.SEND[l][1].test(b)&&!F.SEND[l][0].test(b)||ed&&!ing&&F.SEND[l][0].test(b)&&!F.SEND[l][1].test(b))return "sent and sending mixed up"}
+  if(/call\s*(कर (लूँगी|लूंगी|लूँ|लूं|दूँगी)|करूँगी|करूंगी|करेंगे|करते हैं|कर लेंगे)/.test(s)&&!/call\s*(करें|कीजिए|कर लीजिए|कर दीजिए|करो)/.test(s)&&new RegExp("(call|\u0B95\u0BBE\u0BB2\u0BCD)[^.,?!]{0,6}?("+F.CALL[l]+")").test(b))return "who calls changed";
+  var past=F.PAST.test(s),d=F.D[l];if(/परसों/.test(s)&&!past&&(d[4]&&d[4].test(b)||!d[3].test(b)))return "day changed";if(d[5]&&d[5].test(b)&&(!/कल/.test(s)||!past&&/(ूँगा|ूँगी|एगा|ेंगे|तक)/.test(s)))return "day changed";
+  if(!/(\bsir\b|madam|सर(?![\u0900-\u0963])|मैडम|साहब|भाई|बहन|यार)/i.test(s)&&(/\b(sir|madam|ma'am)\b/i.test(b)||new RegExp("(?<![\\p{L}\\p{M}])(?:"+F.SIR[l]+")","u").test(b)&&!(l==="gu"&&!/(^|\s)(ભાઈ|બેન|સર|સાહેબ|મેડમ)/.test(b))))return "sir or madam added";
+  var av=(GUIDE.phrases[l]||{}).avoid||[],bare=function(t){return t.replace(/[^\p{L}\p{M}]/gu,"")};if(toned&&av.some(function(x){return x&&bare(b).indexOf(bare(x))>=0}))return "wording that is not allowed";
+  if(ask&&tone==="warm"&&!o)return "~an order in a warm line";if(ask&&tone==="firm"&&!/(पाएगा|पाएंगे|पाएँगे|कब|किस)/.test(s)&&/\?["'\s]*$/.test(b.trim()))return "~a question in a firm line";
+  if(r!=="short"&&parts(s,4)>parts(b,1))return "~part of the line is missing";
+  return ""}
+ function parts(x,n){return x.split(/[.?!\u0964\u2014\u2026;]+/).filter(function(y){return (y.match(/[\p{L}\p{M}\d]+/gu)||[]).length>=n}).length}
+ function whole(why,raw,v,l,r,tone,soft){if(why)return why;var w=sense(raw,v,l,r,tone);return w[0]==="~"?(soft?w.slice(1):""):w}
+
+ /* ---------- pieces that need no service ---------- */
+ /* rules about language: the name changes, and what does not exist in the new language is said the other way round */
+ function rule(raw,l){var n=LANG[l][0],flat="mr gu pa".indexOf(l)<0,x=raw,same1="First-person "+n+" verbs are the same for every speaker";
+  if(/Never a word from Gujarati, Marathi, Punjabi or any other language/.test(x))return 'Never a word from Hindi or any other Indian language - "kaise" is not '+n+'.';
+  if(flat)x=x.replace(/^(\**)Feminine Hindi verbs always/,"$1"+same1).replace(/, female, feminine Hindi verbs always/,", female. "+same1).replace(/are female and use feminine verbs for YOURSELF/,"are female. "+same1).replace(/NEVER use gendered guesses like (.*?) or any feminine-\/masculine-marked assumption about the customer/,"NEVER assume whether the customer is a man or a woman; use forms that fit anyone, like $1").replace(/\(feminine, name not folded\)/,"(name not folded)").replace(/ \u00B7 masculine verbs/,"")
+   .replace(/(ALL|EVERY) Hindi verb[^.]*?(?:is|are)? ?FEMININE, always/,same1).replace(/(Catch and correct|Correct) any masculine (?:self-)?form immediately( - the ear[^.]*)?/,"$1 any wrong verb form immediately").replace(/AND NOT EVERY FEMININE ENDING IS AN ERROR/,"THINGS HAVE NO GENDER EITHER").replace(/^Hindi agrees with the noun, so (.*?) are feminine because /,n+" has no gender for things: $1 are said the same way, whatever the thing is: ")
+   .replace(/( and team) are\.$/,"$1.").replace(/THE NOUNS YOU USE MOST KEEP ONE GENDER ALL CALL/,"THE NOUNS YOU USE MOST HAVE NO GENDER").replace(/ are (masculine|feminine) - /g," are used as in ").replace(/For yourself, always feminine: /,"For yourself: ").replace(/For the customer, never assumed: /,"For the customer, whoever it is: ").replace(/Noun agreement is not about you: /,"About things: ").replace(/You always use feminine verbs for yourself/,same1);
+  else x=x.replace(/^Hindi agrees with the noun, so (.*?) are feminine because /,n+" agrees with the noun, so $1 take the gender of the thing, not of the speaker: ").replace(/( and team) are\.$/,"$1.").replace(/ are (masculine|feminine) - /g," take their own "+n+" gender - ");
+  if(flat&&GEND.test(x))return null;return rename(x,l)}
+ /* the answer for a piece that has only one, or null */
+ function auto(R,k,l,pins){var u=R.U[k];if(u.mode==="G")return rule(u.raw,l);var c=u.raw.trim(),e=/[.\u0964]$/.exec(c),b=e?c.slice(0,-1):c;if(pins[b])return pins[b]+(e?FACTS.full(l,e[0]):"");return FACTS.fixed(u.raw,l)}
+ function spell(n,l){var x=n.normalize("NFD").replace(/\u093C/g,"").replace(/\u0901/g,"\u0902");x=x.replace(/\u093E\u0907/g,"\u0948");if(l==="ta")x=x.replace(/\u0902/g,"\u0928\u094D");if("ta te kn ml".indexOf(l)>=0)x=x.replace(/([\u0915-\u0939])(?=\s|$)/g,"$1\u094D");x=moved(x,LANG[l][2]);if(l==="ta")x=x.replace(/([\u0B80-\u0BFF])\u0BA8/g,"$1\u0BA9");if(l==="ta")x=x.replace(/(^|\s)\u0BB8(?!\u0BCD)/g,"$1\u0B9A");if(l==="as")x=x.replace(/\u09B0/g,"\u09F0").replace(/\u09B5/g,"\u09F1");if(l==="bn")x=x.replace(/\u09B5/g,"\u09AC");return x.normalize("NFC")}
+ /* does a name in the new script still have the sounds of the old one? */
+ function sounds(x,base){var o="";x.normalize("NFD").replace(/[\u0900-\u0D7F]/g,function(c){var i=(c.charCodeAt(0)-base)&0x7F,m=base===0xD00&&i>=0x7C&&i<=0x7E?(i===0x7C?"r":"l"):i>=0x15&&i<=0x18?"k":i>=0x1A&&i<=0x1D?"c":i>=0x1F&&i<=0x22?"T":i>=0x24&&i<=0x27?"t":i>=0x2A&&i<=0x2D||i===0x35?"p":i===0x30||i===0x31||base===0x980&&i===0x70?"r":i>=0x32&&i<=0x34?"l":i>=0x36&&i<=0x38?"c":"";if(base===0x980&&i===0x71)m="p";if(m&&o.slice(-1)!==m)o+=m;return c});return o.replace(/T/g,"t").replace(/(.)\1+/g,"$1")}
+
+ /* ---------- grouping ---------- */
+ /* lines and rules go separately (o.mix: together); neighbours stay together, as few requests as the sizes allow */
+ function groups(R,keys,o){var out=[],open={};keys.forEach(function(k){var u=R.U[k],m=u.mode==="G"?"G":role(u),g=open[m],n=u.raw.length*(o.x||1);
+   if(!g||g.n+n>o.size||g.keys.length>=o.max){g=open[m]={n:0,keys:[]};out.push(g)}g.keys.push(k);g.n+=n});return out.map(function(g){return g.keys})}
+
+ /* ---------- one service: as fast as the plan allows. The limit is learned from its own "too many" answers. ---------- */
+ function Lane(o){this.o=o;this.wait={};this.live=0;this.conc=o.conc||20;this.hold=0;this.rpm=o.rpm||0;this.times=[];this.good=0;this.fails=0;this.sent=0;this.ord=[]}
+ Lane.prototype.slot=function(l,run){var t=this;return new Promise(function(ok,no){(t.wait[l]=t.wait[l]||[]).push({ok:ok,no:no,run:run});if(t.ord.indexOf(l)<0)t.ord.push(l);t.pump()})};
+ Lane.prototype.clear=function(run){var t=this;Object.keys(t.wait).forEach(function(l){var a=t.wait[l];t.wait[l]=a.filter(function(w){return w.run!==run});a.forEach(function(w){if(w.run===run)w.no(STOP)})})};
+ Lane.prototype.pump=function(){var t=this,o=t.o;if(t.tick)return;for(;;){if(t.live>=t.conc)return;var l=t.ord.filter(function(x){return t.wait[x]&&t.wait[x].length})[0];if(l===undefined)return;
+   var n=o.now();t.times=t.times.filter(function(x){return n-x<60000});if(t.rpm&&t.last429&&n-t.last429>90000){t.rpm=Math.ceil(t.rpm*1.15);t.last429=n}
+   var w=Math.max(t.hold-n,t.rpm&&t.times.length>=t.rpm?60000-(n-t.times[t.times.length-t.rpm])+20:0);
+   if(w>0){t.tick=true;o.sleep(w).then(function(){t.tick=false;t.pump()});return}
+   t.ord.push(t.ord.splice(t.ord.indexOf(l),1)[0]);t.live++;t.times.push(n);t.sent++;t.wait[l].shift().ok()}};
+ var STOP={stop:true};
+ /* one request until it is answered. Returns {items,cut} or {bad:why}; a stop or a dead key throws. */
+ Lane.prototype.ask=async function(l,rq,run){var t=this,o=t.o,tries=0,slow=0;for(;;){if(run.off)throw STOP;await t.slot(l,run);if(run.off){t.live--;t.pump();throw STOP}var r,ab=new AbortController(),un=run.on(function(){ab.abort()}),over=false;
+   try{r=await Promise.race([o.send(rq,ab.signal),o.sleep(o.timeout||150000).then(function(){over=true;return {status:0}}),run.gone])}catch(e){r={status:0}}if(over)ab.abort();un();t.live--;
+   if(run.off||r===STOP){t.pump();throw STOP}
+   if(r.status===429){var n=o.now(),k=t.times.filter(function(x){return n-x<60000}).length;t.last429=n;t.hold=Math.max(t.hold,n+(r.after?r.after*1000:Math.min(20000,1500*Math.pow(2,slow))));slow++;t.busyFrom=t.busyFrom||n;if(k>=8)t.rpm=Math.max(8,Math.min(t.rpm||1e9,k-t.live));if(slow>4&&n-(t.low||-1e9)>30000){t.low=n;t.rpm=Math.max(2,Math.floor((t.rpm||20)*.6))}t.conc=Math.max(slow>4?1:3,Math.floor(t.conc*.8));if(slow>25)throw {fail:"limit"};t.pump();continue}
+   if(r.status===401||r.status===403){t.pump();throw {fail:"key",msg:r.msg}}if(r.status===402){t.pump();throw {fail:"credit",msg:r.msg}}
+   if(r.status===200){t.fails=0;t.busyFrom=0;t.good++;if(t.conc<(o.conc||20)&&t.good%4===0)t.conc++;t.pump();if(r.refused)return {bad:"refused"};var it=parse(r.text);return it||r.cut?{items:it||[],cut:r.cut}:{bad:"unreadable"}}
+   if(r.status===400||r.status===404||r.status===413||r.status===422){t.pump();if(!t.good&&(t.odd=(t.odd||0)+1)>=3||r.status===404)throw {fail:"request",msg:r.msg};return {bad:"refused",msg:r.msg}}
+   t.fails++;if(++tries>=6&&t.fails>=6){t.pump();throw {fail:"down"}}t.pump();if(tries>12)return {bad:"no answer"};await Promise.race([o.sleep(Math.min(20000,800*Math.pow(2,tries))),run.gone])}};
+ function parse(text){if(typeof text!=="string")return null;var a=text.indexOf("{"),e=text.lastIndexOf("}");if(a<0)return null;try{var j=JSON.parse(text.slice(a,e+1));return Array.isArray(j.items)?j.items:null}catch(x){var o=[],i=text.indexOf("[",a),d=0,st=-1,q=false;if(i<0)return null;for(;i<text.length;i++){var c=text[i];if(q){if(c==="\\")i++;else if(c==='"')q=false;continue}if(c==='"')q=true;else if(c==="{"){if(!d++)st=i}else if(c==="}"&&d&&!--d)try{o.push(JSON.parse(text.slice(st,i+1)))}catch(y){}}return o.length?o:null}}
+
+ /* ---------- the job ----------
+  o: lanes {sarvam, claude}, names(lang)->request part, onChange(lang). Each language walks: names, translate, Sarvam review, Claude review, final check. */
+ function Job(R,langs,o){var t=this;t.R=R;t.o=o;t.langs=langs;t.state="idle";t.S={};langs.forEach(function(l){t.S[l]={stage:0,round:1,done:{},need:{},tries:{},pins:{},left:null,changed:{},must:{},pct:0,kept:{},was:{},auto:{}};
+   R.order.forEach(function(k){if(same(R.U[k],l))t.S[l].done[k]=R.U[k].raw})})}
+ /* already in the language being made */
+ function same(u,l){if(u.mode!=="T")return false;var x=u.raw.replace(LK()," "),N=x.match(new RegExp("["+IND+"]","g"));if(!N)return false;var b=LANG[l][2];if(l==="mr")return !MRHI.test(x)&&/(^|\s)(आहे|नाही|मी|तुम्ही|तुमच[ाीे]|आपण|होईल|आहेत)(?=$|[\s,.?!])/.test(x);if(l==="bn"&&/[\u09F0\u09F1]/.test(x)||l==="as"&&!/[\u09F0\u09F1]/.test(x))return false;return N.every(function(c){c=c.charCodeAt(0);return c>=b&&c<b+0x80})}
+ /* a run can be stopped: its open requests are aborted and its waiting ones dropped */
+ function Run(t){var cb=[],go,had=Object.keys(t.o.lanes).map(function(k){return t.o.lanes[k]}),run={off:false,on:function(f){cb.push(f);return function(){var i=cb.indexOf(f);if(i>=0)cb.splice(i,1)}}};run.gone=new Promise(function(r){go=r});run.stop=function(){if(run.off)return;run.off=true;go(STOP);cb.slice().forEach(function(f){f()});had.concat(Object.keys(t.o.lanes).map(function(k){return t.o.lanes[k]})).forEach(function(x){if(x)x.clear(run)})};return run}
+ Job.prototype.run=async function(){var t=this;if(t.state==="running")return;var run=t.now=Run(t);
+  t.state="running";t.why="";t.msg="";
+  /* two languages at a time with Sarvam: the next starts when one is through its translation and Sarvam review. Claude's review runs beside them.
+     Those already begun go first, then the rest in order. */
+  var Q=t.langs.filter(function(l){return !t.S[l].fin}).sort(function(a,b){return (t.S[b].on?1:0)-(t.S[a].on?1:0)}),one=function(l){t.S[l].on=true;t.o.onChange&&t.o.onChange(l);return new Promise(function(free){all.push(t.lang(l,run,free).catch(function(e){if(e===STOP||run.off)return;t.why=e.fail||"error";t.svc=e.svc||"sarvam";t.msg=e.msg||e.message||"";run.stop()}).then(free))})},all=[],next=async function(){while(Q.length&&!run.off)await one(Q.shift())},w=[];for(var i=0;i<(t.o.atOnce||2);i++)w.push(next());await Promise.all(w);await Promise.all(all);
+  t.state=run.off?"stopped":"done";t.o.onChange&&t.o.onChange()};
+ Job.prototype.stop=function(){(this.solo||[]).slice().forEach(function(r){r.stop()});if(this.now&&this.state==="running"){this.why="you";this.now.stop()}};
+ Job.prototype.stages=function(){return this.o.lanes.claude?4:3};
+ Job.prototype.left=function(l){var s=this.S[l];return this.R.order.filter(function(k){return !(k in s.done)&&!(k in s.need)})};
+ Job.prototype.lang=async function(l,run,free){var t=this,s=t.S[l],R=t.R,N=R.order.length||1,say=function(){t.o.onChange&&t.o.onChange(l)};if(s.fin)return;if(s.stage>1)free&&free();
+  if(s.stage===0){if(R.names.some(function(n){return !s.pins[n]}))await t.names(l,run);
+   R.order.forEach(function(k){if(k in s.done||k in s.need)return;var a=auto(R,k,l,s.pins);if(a!==null){s.done[k]=a;s.auto[k]=1}});
+   s.prog=function(){return 1-t.left(l).length/N};await Promise.all(groups(R,t.left(l),{size:2400,max:24}).map(function(g){return t.batch(l,g,run,say)}));s.stage=1;s.round=1;s.left=null;s.prog=null;say()}
+  while(s.stage>0&&s.stage<t.stages()-1){var lane=s.stage===2?"claude":"sarvam";
+   if(!s.left){s.left=R.order.filter(function(k){return k in s.done&&!s.kept[k]&&!s.auto[k]&&!same(R.U[k],l)});s.changed={};s.all=s.left.length||1}
+   var again=[];s.prog=function(){return 1-s.left.length/s.all};
+   await Promise.all(groups(R,s.left,{size:5000,max:30,x:2}).map(function(g){return t.review(l,g,run,lane,say)}));
+   again=Object.keys(s.changed);
+   if(again.length&&s.round<3){s.round++;s.left=again;s.all=again.length;s.changed={};say();continue}
+   Object.keys(s.must).forEach(function(k){if(k in s.done){s.need[k]={why:"The reviewers didn\u2019t agree on a natural phrase",cur:s.done[k]};delete s.done[k]}});s.must={};s.stage++;if(s.stage>1&&free)free();s.round=1;s.left=null;s.prog=null;say()}
+  /* final check: every line once more, by the rules and by the second reader */
+  if(s.stage===t.stages()-1){t.recheck(l).forEach(function(k){delete s.done[k[0]];s.need[k[0]]={why:k[1],cur:null}});s.stage=t.stages();s.fin=true;s.left=null;s.prog=null;say()}};
+ Job.prototype.recheck=function(l){var t=this,s=t.S[l];return t.R.order.filter(function(k){return k in s.done&&!s.kept[k]&&!s.auto[k]&&!same(t.R.U[k],l)}).map(function(k){var u=t.R.U[k],x=lock(u,t.R.names,s.pins,l);return [k,u.mode==="G"?check(x.t,s.was[k],x.map,l,u.mode):whole(check(x.t,s.was[k],x.map,l,u.mode),u.raw,s.was[k],l,role(u),t.o.tone)]}).filter(function(x){return x[1]})};
+ Job.prototype.names=async function(l,run){var t=this,s=t.S[l],N=t.R.names.filter(function(n){return !s.pins[n]}),re=new RegExp("^["+String.fromCharCode(LANG[l][2])+"-"+String.fromCharCode(LANG[l][2]+0x7F)+" .\\u200c\\u200d]+$");
+  for(var i=0;i<4&&N.length;i++){var r=await t.ask("sarvam",l,{kind:"names",lang:l,items:N.map(function(n,j){return {id:j+1,t:n}})},run);(r.items||[]).forEach(function(x){var n=N[x&&x.id-1],v=x&&typeof x.t==="string"?x.t.trim().normalize("NFC"):"";/* a word that is right is kept, only the wrong one is written letter by letter */
+    if(n&&v&&i>1){var a=n.split(" "),z=v.split(" ");if(a.length===z.length&&a.length>1)v=z.map(function(w,j){return sounds(w,LANG[l][2])===sounds(a[j],0x900)?w:spell(a[j],l)}).join(" ")}
+    if(n&&v&&re.test(v)&&v.length<=n.length*2+6&&sounds(v,LANG[l][2])===sounds(n,0x900)&&!(l==="as"&&/\u09B0/.test(v))&&!(l==="bn"&&/[\u09F0\u09F1]/.test(v)))s.pins[n]=v});N=N.filter(function(n){return !s.pins[n]})}
+  /* no good spelling came back: letter by letter */
+  N.forEach(function(n){s.pins[n]=spell(n,l)})};
+ Job.prototype.ask=function(svc,l,rq,run){return this.o.lanes[svc].ask(l,rq,run).catch(function(e){if(e!==STOP&&e&&typeof e==="object")e.svc=svc;throw e})};
+ function half(g){var h=Math.ceil(g.length/2);return [g.slice(0,h),g.slice(h)]}
+ Job.prototype.batch=async function(l,g,run,say){var t=this,s=t.S[l],R=t.R,it=g.map(function(k,i){var x=lock(R.U[k],R.names,s.pins,l);return {id:i+1,k:k,t:x.t,map:x.map}}),mode=R.U[g[0]].mode,ro=mode==="G"?"":role(R.U[g[0]]),tone=t.o.tone;
+  var r=await t.ask("sarvam",l,{kind:mode==="G"?"rules":"lines",role:ro,lang:l,items:it.map(function(x){var o={id:x.id,t:x.t},e=loans(x.t),us=mode==="G"?{}:FACTS.use(x.t.replace(MK," "),l);if(Object.keys(e).length)o.en=e;if(Object.keys(us).length)o.use=us;var f=s.tries[x.k];if(f&&f.why)o.fix=f.why;return o})},run);
+  var again=[],by=Object.create(null);(r.items||[]).forEach(function(x){if(x&&typeof x==="object")(by[x.id]=by[x.id]||[]).push(x)});
+  /* one answer given to two different long enough lines answers neither */
+  var twin={},key=function(x){return String(x||"").replace(/[^\p{L}\p{M}\d]/gu,"")};it.forEach(function(x){var a=(by[x.id]||[])[0];if(a&&key(a.t).length>18){(twin[key(a.t)]=twin[key(a.t)]||{})[key(x.t.replace(/[यई]/g,"").replace(/ये/g,"ए"))]=1}});
+  it.forEach(function(x){if(s.kept[x.k])return;var a=by[x.id]||[],why="",v;if(r.bad)why=r.bad;else if(!a.length)why="missing";else if(other(a[0].s,x,it))why="answer of another line";else if(a.some(function(y){return y.t!==a[0].t}))why="two answers";else{v=typeof a[0].t==="string"?tidy(a[0].t.normalize("NFC"),x.t,l):a[0].t;why=check(x.t,v,x.map,l,mode);if(mode!=="G"){why=whole(why,R.U[x.k].raw,v,l,ro,tone,!(s.tries[x.k]&&s.tries[x.k].n>1));if(!why&&Object.keys(twin[key(a[0].t)]||{}).length>1)why="same answer for two lines"}}
+   if(!why){t.put(l,x.k,v,x.map);return}
+   if(g.length>1&&(r.bad||why==="missing")&&!(s.tries[x.k]&&s.tries[x.k].miss>3)){var y=s.tries[x.k]=s.tries[x.k]||{n:0,miss:0};y.miss++;again.push(x.k);return}
+   var f=s.tries[x.k]=s.tries[x.k]||{n:0,miss:0};f.n++;f.why=why;if(f.n>=4)s.need[x.k]={why:why,cur:cand(v,x.map,x.t)};else again.push(x.k)});
+  say();if(!again.length)return;await Promise.all((r.cut||r.bad)&&again.length>1?half(again).map(function(h){return t.batch(l,h,run,say)}):groups(R,again,{size:2400,max:8}).map(function(h){return t.batch(l,h,run,say)}))};
+ /* "s" repeats how the source line starts: an answer that belongs to another line gives itself away */
+ function other(s,x,it){if(typeof s!=="string")return false;var f=function(t){return t.replace(/[^\p{L}\p{M}\d]/gu,"").toLowerCase()},h=f(s).slice(0,14);if(h.length<3||f(x.t).indexOf(h)===0)return false;return it.some(function(y){return y!==x&&f(y.t).indexOf(h)===0})}
+ function cand(v,map,src){if(typeof v!=="string"||!v.trim()||/[\r\n]/.test(v)||count(v,/["\u201C\u201D]/g)!==count(src,/["\u201C\u201D]/g)||count(v,/\|/g)!==count(src,/\|/g))return null;var ids=(digits(v).match(/\u27E6\s*\d+/g)||[]).map(function(x){return x.replace(/\D/g,"")});if(LK().test(v.replace(MK," "))||/[\uE000\uE001]/.test(v))return null;return bag(ids)===bag(map.map(function(x){return String(x.n)}))?unlock(v,map):null}
+ Job.prototype.put=function(l,k,v,map){var s=this.S[l];s.was[k]=v;s.done[k]=unlock(v,map);delete s.need[k]};
+ Job.prototype.review=async function(l,g,run,lane,say){var t=this,s=t.S[l],R=t.R,it=g.map(function(k,i){var x=lock(R.U[k],R.names,s.pins,l);return {id:i+1,k:k,t:x.t,map:x.map}});
+  var ro=R.U[g[0]].mode==="G"?"":role(R.U[g[0]]),r=await t.ask(lane,l,{kind:"review",role:ro,lang:l,items:it.map(function(x){return {id:x.id,s:x.t,t:s.was[x.k]}})},run);
+  if((r.bad||r.cut)&&g.length>1){await Promise.all(half(g).map(function(h){return t.review(l,h,run,lane,say)}));return}
+  if(r.bad||r.cut){var K0=g[0],nn=s.mute=s.mute||{};if((nn[K0]=(nn[K0]||0)+1)<3)return t.review(l,g,run,lane,say);nn[K0]=0;s.left=s.left.filter(function(k){return k!==K0});if(K0 in s.done){s.need[K0]={why:"The review gave no answer",cur:s.done[K0]};delete s.done[K0]}say();return}
+  /* "no fault here" is not a fault */
+  r.items=(r.items||[]).filter(function(y){return !(y&&/\bno (?:real )?(?:fault|error|change|issue)s?\b[^.]{0,30}\.?\s*$|\btranslation is (?:correct|accurate|fine)\b[^.]{0,20}\.?\s*$/i.test(String(y.why||"")))});
+  if(!r.bad&&!r.cut){var hit=Object.create(null);(r.items||[]).forEach(function(y){if(y)hit[y.id]=1});it.forEach(function(x){if(!hit[x.id])delete s.must[x.k]})}
+  (r.items||[]).forEach(function(y){var x=y&&it[y.id-1];if(!x||typeof y.t!=="string"||!(x.k in s.done)||s.kept[x.k])return;var v=tidy(y.t.trim().normalize("NFC"),x.t,l),why=check(x.t,v,x.map,l,R.U[x.k].mode);
+   /* a correction may not add anything, nor undo the tone */
+   if(ro){why=whole(why,R.U[x.k].raw,v,l,ro,t.o.tone);if(!why){var sf=sense(R.U[x.k].raw,v,l,ro,t.o.tone),wa=s.was[x.k];if(sf&&!sense(R.U[x.k].raw,wa,l,ro,t.o.tone))why=sf;else if(v.length<wa.length*.75&&wa.length>40)why="part of the line is missing";else if(v.length>wa.length*1.4+12&&v.length>x.t.length*1.3)why="more than the source says"}}
+   if(why){if(y.must===true){s.must[x.k]=1;s.changed[x.k]=1}return}delete s.must[x.k];if(v===s.was[x.k])return;t.put(l,x.k,v,x.map);s.changed[x.k]=1});
+  var d={};g.forEach(function(k){d[k]=1});s.left=s.left.filter(function(k){return !d[k]});say()};
+ Job.prototype.pct=function(l){var s=this.S[l],n=this.stages();if(s.fin)return 100;var f=s.prog?s.prog():0;if(s.stage>0)f=(s.round-1+f)/3;return Math.min(99,Math.round((s.stage+f)/(n-.2)*100))};
+ /* one line again, on the person's request; stop() ends it too. true = fixed. A dead key or a stop throws, and the line stays in the list. */
+ Job.prototype.retry=async function(l,k){var t=this,s=t.S[l],o=s.need[k],run=Run(t);if(!o||o.busy)return k in s.done;t.solo=t.solo||[];t.solo.push(run);o.busy=true;s.tries[k]={n:2,miss:0,why:o.why};try{await t.batch(l,[k],run,function(){})}catch(e){if(!(k in s.done))s.need[k]=o;throw e}finally{delete o.busy;t.solo.splice(t.solo.indexOf(run),1)}return k in s.done};
+ /* what a person types: only the variables, tools and shape are checked, the wording is theirs */
+ Job.prototype.fix=function(l,k,text){var u=this.R.U[k],T=String(text).trim(),a=u.raw.replace(/\uE000\d+\uE001/g,"").match(LK())||[];if(!T)return "empty";if(/[\r\n]/.test(T))return "line";
+  if(bag(T.match(LK())||[])!==bag(a)||bag(T.match(/\uE000\d+\uE001/g)||[])!==bag(u.raw.match(/\uE000\d+\uE001/g)||[]))return "tokens";if(count(T,/"/g)!==count(u.raw,/"/g))return "quotes";
+  var s=this.S[l];s.done[k]=T;s.kept[k]=1;delete s.need[k];return ""};
+ Job.prototype.keep=function(l,k){var s=this.S[l],n=s.need[k];s.done[k]=n&&n.cur||this.R.U[k].raw;s.kept[k]=1;delete s.need[k]};
+ Job.prototype.ready=function(l){return !!this.S[l].fin&&!Object.keys(this.S[l].need).length};
+
+ /* ---------- writing: walk the original and swap in only the pieces ---------- */
+ function rename(x,g){var n=LANG[g];return x.split(new RegExp("("+LOCK+")")).map(function(p,i){return i%2?p:p.replace(/\b(Hinglish|HINGLISH|hinglish)([ -](?:and|\+|\/|&)?[ ]?English)?\b/g,function(w,h){return h==="HINGLISH"?n[0].toUpperCase()+" MIXED WITH ENGLISH":n[0]+" mixed with English"}).replace(/\bHindi\b/g,n[0]).replace(/\bHINDI\b/g,n[0].toUpperCase()).replace(/\bhindi\b/g,n[0]).replace(/\bDevanagari(?: script)?\b/gi,n[3])}).join("")}
+ function line(l,D,g){if(!l.o)return l.s;var put=function(x,t){return x.replace(/\uE000(\d+)\uE001/g,function(_,i){var k=t[+i];if(!(k in D))throw Error("missing piece");return D[k]})};
+  return l.pre+(l.lab?(g?l.lab[1]+(l.lab[2]==="HI"?LANG[g][1]:l.lab[2]==="HINDI"?LANG[g][0].toUpperCase():LANG[g][0])+l.lab[3]:l.lab[0]):"")+l.o.map(function(x){if(x[0]===2){if(!(x[1] in D))throw Error("missing piece");return x[2]+put(D[x[1]],x[4])+x[3]}return put(x[0]===1&&g?rename(x[1],g):x[1],l.t)}).join("")+l.post}
+ /* say "A" in place of "B": B must be the very words of the sentence it points at, so it is copied from there, and A is cut to the same clause */
+ var CL=/\s*(?:[\u0964.?!,\u2026;]+|\u2014)\s*/;
+ function core(m){var i=m.search(/\s*@\|\|[^|]+\|\|/);if(i<0)return null;var a=m.slice(0,i).split(CL),z=m.slice(i).replace(/^\s*@\|\|[^|]+\|\|/,"");return {t:a[a.length-1].trim(),next:(/^\s*([^\s.,?!\u0964\u2014\u2026]+)/.exec(z)||[])[1]||"",join:(/^\s*,?\s*[^\s.,?!\u0964\u2014\u2026]+/.exec(z)||[""])[0].replace(/^\s*,\s*/,", ").replace(/^\s+/," ")}}
+ function cl(x){return x.split(CL).filter(function(y){return y.trim()})}
+ function align(s,o){if(s.indexOf('" in place of "')<0)return o;var a=s.split('"'),b=o.split('"');if(a.length!==b.length)return o;
+  for(var i=2;i<a.length-1;i+=2){if(a[i]!==" in place of ")continue;var j=i-3;while(j>0&&!/@\|\|[^|]+\|\|/.test(a[j]))j-=2;if(j<1)continue;var x=core(a[j]),y=core(b[j]);if(!x||!y||!x.t||!y.t)continue;
+   var bare=function(t){return t.replace(/\s*@\|\|[^|]+\|\|/g,"").replace(/[\s.\u0964]+$/,"")};if(bare(b[j]).indexOf(bare(b[i+1]))>=0)continue;
+   var B=cl(a[i+1]),A=cl(a[i-1]),T=cl(b[i-1]),n=B.indexOf(x.t);if(n>=0&&A.length===B.length&&T.length===A.length){b[i-1]=T[n].trim();b[i+1]=y.t}
+   else if(n<0&&B.length===1&&x.next&&y.join&&B[0].trim()===x.t+" "+x.next){var w=(/,?\s*[^\s,]+$/.exec(b[i+1])||[""])[0];if(w&&b[i-1].slice(-w.length)===w)b[i-1]=b[i-1].slice(0,-w.length)+y.join;b[i+1]=y.t+y.join}}
+  return b.join('"')}
+ function join(R,D,g){var O={};Object.keys(R.U).forEach(function(k){O[k]=R.U[k].raw});return R.doc.map(function(d){return {name:d.name,text:d.L.map(function(l){var y=line(l,D,g);return (g&&y.indexOf('" in place of "')>=0?align(line(l,O),y):y)+l.e}).join("")}})}
+ /* second opinion on the finished files, written without join: what may differ, line by line */
+ function audit(src,out,g,kept){var bad=[],K=(kept||[]).map(function(x){return String(x||"").replace(TK(),"")}).filter(function(x){return x.trim()}).sort(function(a,b){return b.length-a.length});if(src.length!==out.length)return ["file count"];src.forEach(function(f,i){var a=f.text.split("\n"),b=out[i].text.split("\n");if(f.name!==out[i].name)bad.push("name");if(a.length!==b.length){bad.push(f.name+" lines "+a.length+"/"+b.length);return}
+   a.forEach(function(x,n){var y=b[n],at=f.name+":"+(n+1);if(x===y)return;if(!IN.test(x)&&!HNAME.test(x)&&!GEND.test(x)&&!/\bHI\b/.test(x)&&!tokens(x).some(function(t){return t.k==="S"}))bad.push(at+" English line changed");
+    if(bag(x.match(TK())||[])!==bag(y.match(TK())||[]))bad.push(at+" variables");if(/^\s*/.exec(x)[0]!==/^\s*/.exec(y)[0]||/\s*$/.exec(x)[0]!==/\s*$/.exec(y)[0])bad.push(at+" spacing");
+    var lead=/^\s*(#{1,6} |[-*+] |\d+[.)] |> ?)/,p=lead.exec(x),q=lead.exec(y);if((p&&p[0])!==(q&&q[0]))bad.push(at+" bullet or number");if(count(x,/\|/g)!==count(y,/\|/g))bad.push(at+" table");
+    if(count(x,/"/g)!==count(y,/"/g))bad.push(at+" quotes");if(/[\uE000\uE001]/.test(y)||count(x,/[\u27E6\u27E7]/g)!==count(y,/[\u27E6\u27E7]/g))bad.push(at+" marker left");
+    var z=y.replace(TK(),"");K.forEach(function(c){z=z.split(c).join("")});if(g&&g!=="mr"&&/[\u0900-\u0963\u0970-\u097F]/.test(z))bad.push(at+" Hindi left")})});return bad}
+  /* rules about Hindi itself that turn wrong word for word: the title after a name, and "always X, never Y" where the new language says X and Y the same way. Changes English rule text only; lines stay lines. */
+ var SUF={ta:"அவர்களே",te:"గారు",kn:"ಅವರು",pa:"ਜੀ"},ONEFORM=/^(ta|te|kn|ml|bn|as|or)$/;
+ function polish(t,g){return t.split("\n").map(function(l){
+  l=l.replace(/^(#+ )Name & "[^"]*" Rule/,"$1Name Rule").replace(/Most turns use "[^"]*" alone\./,"Most turns go without the name.").replace(/WHEN you use the name, "[^"]*" is mandatory right after( it)?( \u2014 never the bare name)?\./,SUF[g]?'WHEN you use the name, "'+SUF[g]+'" is mandatory right after$1$2.':"WHEN you use the name, say it alone: no title or polite word after it.")
+   .replace(/(Am I speaking with @?\{\{[^{}]*\}\}) [^"?]*\?/g,"$1?");
+  l=l.replace(/(ALWAYS ((?:"[^"]*"(?:, )?)+)\.) NEVER ((?:"[^"]*"(?:, )?)+)\./g,function(m,head,yes,no){var Y=yes.match(/"[^"]*"/g),N=no.match(/"[^"]*"/g).filter(function(x){return Y.indexOf(x)<0});return ONEFORM.test(g)||!N.length?head:head+" NEVER "+N.join(", ")+"."});
+  l=l.replace(/\(((?:"[^"]*" not "[^"]*"(?:, )?)+)\)/g,function(m,x){var P=x.match(/"[^"]*" not "[^"]*"/g),K=P.filter(function(y){var q=y.split('"');return q[1].trim()!==q[3].trim()});return K.length===P.length?m:K.length?"("+K.join(", ")+")":""}).replace(/Prefer common words \./,"Prefer common words.");
+  return l.replace(/\(never ([^\s\/()]+)\/\1\)/g,"(never $1)")}).join("\n")}
+ /* a divider needs a blank line above it, else it is an underlined heading and stays */
+ function end(t){return t.replace(/(?:\r?\n[ \t]*\r?\n[ \t]*(?:-[ \t]*){3,}|\s)+$/,"")}
+ return {read:read,join:join,align:align,end:end,polish:polish,line:line,audit:audit,check:check,lock:lock,unlock:unlock,Lane:Lane,Job:Job,LANG:LANG,groups:groups,role:role,sense:sense,rule:rule,asks:asks,sounds:sounds,spell:spell,spans:spans,speech:speech,tokens:tokens,kind:kind,norm:norm,langOf:langOf,loans:loans,loan:loan,tidy:tidy,parse:parse,same:same,rename:rename,TK:TK,LK:LK,IN:IN,STOP:STOP}})();
