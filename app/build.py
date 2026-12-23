@@ -418,7 +418,41 @@ R1('function openSign(k){','function openSign(k){return;')
 R1('if(sg==="signoff")h+=!on?','if(false)h+=!on?')
 R1('if(sg==="signoff"&&on)h+=g?','if(false)h+=g?')
 R1('Optional extras for this call type. Sign-off add-ons stay out of the build until you add the compliance approval reference; review add-ons work at once, but have the wording read before go-live.','Optional extras for this call type. Each works as soon as it is on; for those marked Needs review, have the wording read before go-live.')
-out=out.replace('</style>','.fields:has([data-ntp]){grid-template-columns:minmax(0,1fr)}\n</style>',1)
+# every time picker stacks "from" above "until": two side by side leave the hour boxes too narrow to read
+out=out.replace('</style>','.fields:has([data-ntp]),.fields:has([data-hm]){grid-template-columns:minmax(0,1fr)}\n</style>',1)
 R1("if(opt.review&&!on)h+='<span class=\"badge neutral\">Needs sign-off</span>';","")
+# ===== Full regression test, 2026-12-23 =====
+# the client name is text, never page code, and never breaks a file name
+R1('"PromptSmith Bot-Config",mpBase()+" · PromptSmith Bot-Config.json"','"PromptSmith Bot-Config",esc(psBase(mpBase()))+" · PromptSmith Bot-Config.json"',2)
+R1('mpBase()+" · PromptSmith Bot-Config.json");toast("Downloaded "+mpBase()+"','psBase(mpBase())+" · PromptSmith Bot-Config.json");toast("Downloaded "+psBase(mpBase())+"',2)
+# the pre-due bot without auto-debit has no balance reminder, so its four switches changed nothing
+R1('b+=\'<div class="group">\'+((v.scoped.indexOf("hr")>=0)?"":sw("hr"','var nob=S.nach===false;b+=\'<div class="group">\'+((nob||v.scoped.indexOf("hr")>=0)?"":sw("hr"')
+R1('<h3>Balance reminder details</h3>\'+sw("weekend"','<h3>\'+(nob?"More details":"Balance reminder details")+\'</h3>\'+(nob?"":sw("weekend"')
+R1('{review:"Compliance"})+\n    sw("vehicle","Vehicle or secured loan"','{review:"Compliance"}))+\n    sw("vehicle","Vehicle or secured loan"')
+R1('pb.push(["Weekend note",onoff(S.weekend)],["Bank branch / last 4 digits",onoff(S.bankbr)+" / "+onoff(S.last4)],','if(S.nach!==false)pb.push(["Weekend note",onoff(S.weekend)],["Bank branch / last 4 digits",onoff(S.bankbr)+" / "+onoff(S.last4)]);pb.push(')
+# the number preview shows the words that are in this bot's prompt
+R1('try{hi=D.spoken_digits_hi_groups(v);en=D.spoken_digits_en_groups(v)}catch(e){}','try{hi=D.spoken_digits_hi_groups(v);en=D.spoken_digits_en_groups(v);if(narch()!=="stabilize"){var t0=v.trim();if(/^\\d{7,}$/.test(t0)){var g0=[t0.slice(0,4)],i0=4;for(;i0<t0.length;i0+=3)g0.push(t0.slice(i0,i0+3));if(g0[g0.length-1].length===1){var z0=g0.pop();g0[g0.length-1]+=z0}t0=g0.join(" ")}hi=t0.split(/[\\s\\-\\/,.]+/).map(function(x){return D.spoken_digits_hi_groups(x).replace(/[,।]/g,"")}).filter(Boolean).join(", ");en=v.trim().split(/[\\s\\-\\/,.]+/).map(function(x){return x.replace(/\\D/g,"").split("").map(function(c){return ["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"][+c]}).join(" ")}).filter(Boolean).join(", ")}}catch(e){}')
+R1('  case"call_window":return','  case"phone":return"Customer-care number: enter the full number, using digits only.";\n  case"percent":return lab+": enter a percentage from 1 to 100.";\n  case"call_order":return"Calls allowed until: pick a time after the start time.";\n  case"call_window":return')
+# ----- second round (independent recheck)
+R1('return (b||"Bot")+" (Magic Port).zip"','b=b.replace(/[\\u0000-\\u001f\\u007f]/g," ").replace(/^[.\\s]+/,"");return (b||"Bot")+" (Magic Port).zip"')
+R1('On: the bot reads the vehicle number character by character in the opening, FAQ and privacy check.','On: if the customer asks which vehicle, the bot reads the vehicle number character by character, only after identity is confirmed.')
+R1('var pb=[["High risk",onoff(S.hr)]];','var pb=S.nach===false?[]:[["High risk",onoff(S.hr)]];')
+R1(' NSECS.forEach(function(s){var rows=[];',' (narch()==="stabilize"?NSECS_STAB:NSECS).forEach(function(s){var rows=[];')
+R1('function nvis(k){if(/_approval$/.test(k))return false;','function nvis(k){if(/_approval$/.test(k)||(k==="loan_digits_source"&&narch()==="legal"))return false;')
+out=out.replace('</style>','.fields>.field:has(#f_toll_free){grid-column:1/-1}\n</style>',1)
+# the end time says so under its own box when it is not after the start time
+R1('return "The bot will say: <b>"+hHi(v)+"</b> · "+esc(en)}','var st={call_window_end:"call_window_start",branch_close:"branch_open",stab_branch_close:"stab_branch_open"}[k];if(st&&tMin(v)<=tMin(String(S[st]||ndef(st).default||"")))return \'<span style="color:var(--danger)">Pick a time after the start time.</span>\';return "The bot will say: <b>"+hHi(v)+"</b> · "+esc(en)}')
+R1('var hp=$(nhid(k));if(hp)hp.innerHTML=nTimeHelp(k)}','["call_window_end","branch_close","stab_branch_close",k].forEach(function(q){var hp=$(nhid(q));if(hp&&$("f_"+q+"m"))hp.innerHTML=nTimeHelp(q)})}')
+# a hand-edited setup file with a choice this form does not have falls back to the default
+R1('  if(V[j.variant].scope)for(var s2 in','  var OKV={pm:V[j.variant].fam==="PDM"?["none","any"]:["none","emi","any"],lc:["SMS","WhatsApp","BOTH"]};for(var k3 in OKV)if(k3 in base&&OKV[k3].indexOf(base[k3])<0)base[k3]=fresh(j.variant)[k3];if("ceil" in base&&!/^[1-3]$/.test(String(base.ceil)))base.ceil=fresh(j.variant).ceil;if(V[j.variant].fam==="NPA")for(var k4 in base){var d4=NSCH.fields[k4];if(d4&&d4.type==="select"&&d4.options&&!d4.options.some(function(o){return String(o.value)===String(base[k4])}))base[k4]=fresh(j.variant)[k4]}\n  if(V[j.variant].scope)for(var s2 in')
+# third round: a Pre Due amount is one EMI, so "At least one EMI" is the full amount; the client's own headings never open a section on screen
+R1('if(pay)b+=seg("pm","Part payments","Any amount is review-gated.",[["none","Full amount only"],["emi","At least one EMI"],["any","Any amount"]]);','if(pay)b+=seg("pm","Part payments","Any amount is review-gated.",[["none","Full amount only"],["any","Any amount"]]);')
+R1('function psKey(h){return psKeyText(h.textContent)}','function psKey(h){return h.querySelector("i.sub")?null:psKeyText(h.textContent)}')
+R1('#{1,6} (.*)$\\n?/gm,"$1<h3>$2</h3>")','(#{1,6}) (.*)$\\n?/gm,function(_,p,h,t){return p+"<h3>"+(h.length>2?\'<i class="sub"></i>\':"")+t+"</h3>"})')
+R1('.replace(/^#{1,6} (.*)$\\n?/gm,"<h3>$1</h3>")','.replace(/^(#{1,6}) (.*)$\\n?/gm,function(_,h,t){return"<h3>"+(h.length>2?\'<i class="sub"></i>\':"")+t+"</h3>"})')
+# fourth round: a damaged setup file says so, and every choice in it is checked; no review step exists for "Any amount"
+R1('||!j.settings||typeof j.variant','||!j.settings||typeof j.settings!=="object"||Array.isArray(j.settings)||typeof j.variant')
+R1('lc:["SMS","WhatsApp","BOTH"]};','lc:["SMS","WhatsApp","BOTH"],accept:["on","off"],journey:["default","custom"],namevar:["callee_name","customer_name"]};')
+out=out.replace('seg("pm","Part payments","Any amount is review-gated.",','seg("pm","Part payments","",')
 pathlib.Path(str(REPO/'dist/index.html')).write_text(out,encoding='utf-8')
 print(len(out))

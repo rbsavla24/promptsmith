@@ -10,6 +10,11 @@ python3 tools/untick_vars.py      # every bot: variables without backticks
 python3 tools/prompt_fixes.py     # every bot: fixes from the independent prompt check
 python3 tools/tool_calls.py       # every bot: end-call and send tools inside the spoken line
 python3 tools/review_fixes.py     # every bot: fixes from the independent review
+python3 tools/regress_fixes.py    # every bot: fixes from the full regression test
+python3 tools/regress_fixes2.py   # every bot: lines the first round missed (independent recheck)
+python3 tools/regress_fixes3.py   # every bot: third round (second independent recheck)
+python3 tools/regress_fixes4.py   # every bot: fourth round
+python3 tools/regress_fixes5.py   # every bot: fifth round
 cp app/app.orig.js app/app.js
 python3 app/hook.py
 python3 app/build.py >/dev/null

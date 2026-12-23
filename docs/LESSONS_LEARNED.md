@@ -197,6 +197,14 @@ The same prompt had both @{{emi_amount}} and the variable wrapped in backticks: 
 10. **Decisions assumed instead of asked**: pronoun, variable names, end-call token, live naming, extra keys. → Ask every time (the table in the playbook).
 11. **Tests were slowed or blocked by the environment**: a hook that couldn't start blocked every tool, and a hidden browser pane slowed test loops. → Wait and retry; show the pane during long runs.
 
+12. **A switch reached some lines, not all** (branch off, part payments off, call-back off, calling hours, two-part plan). → After changing a setting, search the whole prompt AND the analyser for the words that setting controls, for every value, not just the default.
+13. **Text for one plan stayed in another plan's analyser or examples.** → Test the analyser's examples with every value of a plan setting.
+14. **A setting that is hidden still blocked the build, or a visible one did nothing.** → A blocker applies only while its control is visible; a control that changes nothing is hidden.
+15. **"All fixed" was said too early.** The first round fixed the reported line, but the same idea stood in other words elsewhere (labels, analyser examples, English instructions). → After a fix, search for the idea, not the sentence, and let agents that did not write the fix recheck it before saying it is done.
+16. **A fix introduced its own fault** (an empty branch/support line, an unfilled channel name). → Run the random-settings sweep after every build, before any agent or person sees it.
+17. **A page fix broke "Load a saved setup"** because it used a name that exists only inside another function; the prompt sweep cannot see that. → After every change to the page code, load a saved setup for all 14 bots and compare the prompts, and check the console.
+18. **Narrowing one row of a "first match wins" list sent the call to a wrong row** (a denied promise followed by an offer to pay). → After changing one row, walk the same call through every other row and the ranking rules, with the setting on and off.
+
 ---
 
 ## Part 3: rules already saved for future sessions
@@ -210,3 +218,6 @@ The same prompt had both @{{emi_amount}} and the variable wrapped in backticks: 
 - 5 Buckets Copy gives all 5 sections under `#` headings, for every bot.
 - Magic Port follows the plugin's format; Authorization is `Basic <base_64>`.
 - Before updating a bot from a live export, read the playbook.
+- A design rejected twice: show 2 or 3 options as real pictures and let the user pick.
+- Asked to match another screen: open and use the real screen first, not only its code.
+- Fix only what was confirmed; confirm each smaller report before changing it.

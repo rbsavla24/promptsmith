@@ -1,6 +1,41 @@
 # Changelog
 
 ## Unreleased
+- Fixes from a full regression test of all 14 bots (`tools/regress_fixes.py`, last prompt step of the build; page fixes at the end of `app/build.py`). Recover overdue EMIs is unchanged at its standard settings:
+  - Pre Due: branch, customer care and supervisor lines follow the Escalation settings everywhere; two unfinished lines are finished; auto-debit is no longer promised; the client's own payment steps are numbered 1 to 5; the loan product is not demanded when it is switched off.
+  - Post Due and Broken Promise: lines no longer send people to a branch that is switched off; "Any amount" no longer promises that calls and penalty stop; analyser bucket labels are right; a hidden payment journey no longer blocks the build.
+  - NPA: changed calling hours reach every line and the analyser; "switch as soon as the customer speaks English" no longer contradicts the language section; the extra-discount bot knows what to do on a yes; two-part settlement and its analyser agree; Legal follows part payments off, call-back off and the settlement offer date; cash and link lines follow the settings.
+  - Form: branch hours are readable; four switches that did nothing are hidden on the Pre Due bot without auto-debit; letters in the care number, impossible percentages and an end time before the start time are stopped with a clear message; the number preview matches the prompt; a client name is always treated as text.
+  - Section names typed as headings in the client's own instructions no longer split the five sections.
+  - Fifth round, after a fourth recheck (`tools/regress_fixes5.py`):
+    - Broken Promise: pay_now means the full amount for every client; with "Don't lock a date", a denied promise followed by an offer to pay is recorded as the offer.
+    - Settle with one extra discount: the job statement no longer tells the bot to take a part payment.
+    - Settle in one or two payments: with the link off, the first-installment answer no longer mentions a payment page.
+    - Recover overdue EMIs, minimum "pending minus four": no claim that next month's minimum rises when it stays the same.
+    - Legal, part payment off: the analyser accepts the commitment close after "I paid only part" with a date for the rest.
+    - Post Due: with a failed link, the joining word goes too.
+  - Fourth round, after a third recheck (`tools/regress_fixes4.py`):
+    - Recover overdue EMIs, minimum "pending minus four": THE REPORT no longer says the account or credit record will improve; the smallest amount "two EMIs" gives way to the minimum when that is smaller.
+    - Pre Due: an already-paid claim wins over "will keep balance"; a promised supervisor callback is recorded; an own payment journey has a route for a link error.
+    - Post Due: legal comes after rungs 4.1 to 4.5; the analyser can record a commitment won by the field-visit or legal line and home cash pickup; missing "या" added.
+    - Broken Promise: pay_now needs the full amount in every form; refusals are no longer caught by deferred_link_sent; any legal mention is a breach when legal is off; a flat refusal closes as a refusal.
+    - Settlement and extra discount: second example record counts right; example times follow calling hours; branchless bots offer the cash partner; app or bill payment is not "one visit".
+    - Legal: the settlement is offered before the refused close; the balance after a part payment is accepted; example callbacks and the hours check follow calling hours.
+    - Form: a damaged setup file shows a message, and wrong choices in it reset.
+  - Third round, after a second recheck (`tools/regress_fixes3.py`):
+    - Post Due and Broken Promise: when home cash pickup is the only way to pay, every line says so, in Hindi and in English; English lines say "WhatsApp and SMS"; "N दिन बाद" means N days from today in the hint, the date check and the analyser; the legal step is part of the closing checklist.
+    - Pre Due: "At least one EMI" is gone from Part payments, because the due amount is one EMI; old setups with it load as "Full amount only".
+    - One extra discount: every discount pushback follows the same order; the link channel setting reaches every line. Settlement: the analyser examples agree with themselves.
+    - Legal: a "no" to a settlement the customer asked for goes back to the remaining steps; an accepted settlement gets the payment link; the analyser counts the steps with the bot's own numbers.
+    - Page: the preview keeps the client's own headings inside FAQs, as the files do.
+  - Second round, after an independent recheck (`tools/regress_fixes2.py`):
+    - Pre Due: part payments read the same in the FAQs, the payment steps and the analyser; the bot without auto-debit never gives a debit date; a branch or product that is switched off is no longer listed as needed.
+    - Post Due and Broken Promise: only channels that are on are named, in every line; "Any amount" is no longer called EMI-only; "no money" no longer promises that the record is saved; supervisor-only lines read correctly; the vehicle number is answered when asked.
+    - One extra discount: every line now follows the same order (problem question, rebuttals, one extra offer, the customer's number last); the analyser records a yes to the extra offer; the chosen credit word is used throughout.
+    - Settlement: the two-part analyser examples carry no date in the opener. With call-back off, no close promises a call.
+    - Legal: with part payments off, the last step asks only for the full amount; settlement dates are judged by the offer date.
+    - Recover overdue EMIs, minimum "pending minus four": no claim that the minimum lifts the account out of its condition. Standard settings unchanged, word for word.
+    - Form: Recover overdue EMIs shows all its settings on the review page and checks its branch hours; the time error appears under the box; the care number box is full width; a setting with no effect is hidden in Legal.
 - Fixes from an independent review of all 14 bots (`tools/review_fixes.py`; Recover overdue EMIs unchanged):
   - Tools: the Post Due and Broken Promise standard close ends the call; the "one extra discount" line that sends the link carries the tool; the credit-report openers offer the link instead of claiming to send it.
   - Link: sent once wherever it was sent; a retry is the one resend (Settlement, one extra discount, Pre Due pay now); after a second failure the link is not mentioned again; Legal has a step that sends it.
