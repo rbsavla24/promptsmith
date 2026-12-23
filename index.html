@@ -3435,7 +3435,7 @@ window.mpBuild=function(R,botName,L){R=R||{};var F=R.files||{},names,out,now=new
  var keys=[],pk=F["post-call-analysis-keys.json"];
  if(pk){try{var ks={};(JSON.parse(pk).keys||[]).forEach(function(k){if(k&&ok(k.name)&&!ks[k.name]){ks[k.name]=1;var t=norm(k.type);if(t==="String"&&schema[k.name])t=schema[k.name];keys.push({name:k.name,type:t.toLowerCase(),required:k.required!==false,default:k.default==null?"":String(k.default)})}})}catch(e){keys=[]}}
  if(!keys.length)keys=Object.keys(schema).map(function(n){return{name:n,type:schema[n].toLowerCase(),required:true,default:""}});
- var cfg={magicport:{format:1,pluginVersion:"5.9.5"},source:{platform:"dash5",botId:"",botName:String(botName||""),url:"",exportedAt:now,generator:"PromptSmith",build:"2026-12-23",template:String(R.templateId||"")},containsCredentials:false,
+ var cfg={magicport:{format:1,pluginVersion:"5.9.6"},source:{platform:"dash5",botId:"",botName:String(botName||""),url:"",exportedAt:now,generator:"PromptSmith",build:"2026-12-23",template:String(R.templateId||"")},containsCredentials:false,
   data:{promptFiles:names,variables:vars,variableCount:vars.length,languageVoice:{primaryLanguage:"hi-IN",secondaryLanguage:"en-IN"},customAnalysis:{prompt:String(R.analyzer||"").trim(),keys:keys},tools:mpExtraTools(R),events:((window.MP_EXTRA||{})[R.templateId]||{}).events||[]},
   notes:[],notPortable:{nonApiTools:[]}};
  out.push({name:"magicport.json",content:JSON.stringify(cfg,null,2)});
