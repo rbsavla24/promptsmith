@@ -69,5 +69,7 @@ npa=pathlib.Path(str(REPO/'app/npa_app.js')).read_text(encoding='utf-8')
 # A switch the chosen bot already decides is not shown (High-risk posture on the risk-named Pre Due bots, NACH on every Pre Due bot)
 rep('''b+='<div class="group">'+sw("hr","High-risk posture","Off: a warm, light reminder. On: one concerned mention of the earlier bounce — never blame — and a firmer push.",{locked:(v.scoped.indexOf("hr")>=0)?"Set by your starting point.":null});''','''b+='<div class="group">'+((v.scoped.indexOf("hr")>=0)?"":sw("hr","High-risk posture","Off: a warm, light reminder. On: one concerned mention of the earlier bounce — never blame — and a firmer push.",{}));''')
 rep('''if(pay)b+=sw("nach","Auto-debit (NACH) is active","On: after paying now, the bot reminds them to keep the balance for the debit date. Off: it offers NACH registration once.",{locked:"Set by your starting point."})+seg(''','''if(pay)b+=seg(''')
+# the two Pre Due bots that take payment on the call also send customers to the app to pay
+rep('pdm?"See EMI details in the client’s app"','pdm&&!pay?"See EMI details in the client’s app"')
 pathlib.Path(str(REPO/'app/app.js')).write_text(s,encoding='utf-8')
 print("ok")

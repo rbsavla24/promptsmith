@@ -30,12 +30,12 @@ Pick the kind of call, fill in the client's details, choose how the bot should b
 
 **Translate** (top right) turns a finished prompt into Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu or Assamese.
 
-1. In **Settings**, paste your own Sarvam key (needed) and Claude key (optional second reviewer), press **Save**, then **Test key**. Keys stay in your browser only, for 7 days, and go only to the service they belong to.
+1. In **Settings**, paste your own Sarvam key (needed) and Claude key (optional second reviewer; skipped if the key is wrong, expired or out of credit), press **Save**, then **Test key**. Keys stay in your browser only, for 7 days, and go only to the service they belong to.
 2. In **Translate**, add `.md` files or a 5-bucket, 2-bucket or Magic Port ZIP, or paste any text. Pick the languages and, if you like, a tone (Warm, Firm, Serious).
 3. Only the Indian-language lines are sent, including those typed in English letters. English text, variables, tools and layout are put back exactly as they were.
 4. Every line is checked. One that can't be trusted is listed under **Needs you**, to retry, type or keep. Then download one ZIP per language, with the same file names.
 
-A line goes to "Needs you" when the translation loses or adds a "not", swaps before and after, adds a threat, or says someone has died; warnings about OTP, PIN, CVV and passwords are checked most strictly.
+A line goes to "Needs you" when the translation loses or adds a "not", swaps before and after, changes a number, a day or who calls whom, adds a threat, or says someone has died; warnings about OTP, PIN, CVV and passwords are checked most strictly.
 
 Have a native speaker read each language before it goes live. Tests: `tests/translate/run.sh`.
 
@@ -96,7 +96,7 @@ tools/untick_vars.py   variables written without backticks, every bot
 tools/prompt_fixes.py  fixes from the independent prompt check (identity, payment-link truth, analyser window); stops the build if a passage is missing
 tools/tool_calls.py    end-call and send tools inside the spoken line, every bot except Recover overdue EMIs
 tools/review_fixes.py  fixes from the independent review of all 14 bots
-tools/regress_fixes*.py  fixes from the regression tests of all 14 bots (six and seven: the full test of 24 Dec 2026), applied in order; each stops the build if a passage is missing
+tools/regress_fixes*.py  fixes from the regression tests of all 14 bots (six to eight: the full test of 24 Dec 2026), applied in order; each stops the build if a passage is missing
 app/                  UI code; build.py assembles dist/index.html
 design/               approved design system (tokens, components, rules)
 spec/                 forms and flows extracted from the source builders

@@ -101,10 +101,13 @@ function open_(c){var n=job.S[c].need;return job.R.order.filter(function(k){retu
 function status(c){if(!fin(c))return '<span class="st">'+(!job.S[c].on?"Waiting":job.state==="stopped"?"Stopped":STEPS()[job.S[c].stage])+'</span>';var o=open_(c).length;return o?'<span class="st todo">'+o+' need'+(o===1?"s":"")+' you</span>':'<span class="st ok">'+tic("check")+'Ready</span>'}
 function navHtml(){return picked().map(function(c){return '<button data-a="lang" data-v="'+c+'" aria-current="'+(st.cur===c)+'"><span class="r"><b>'+lang(c)[0]+'</b>'+status(c)+'</span>'+(fin(c)?'':'<div class="tr-bar"><i style="width:'+job.pct(c)+'%"></i></div>')+'</button>'}).join("")}
 function workView(){return '<div class="tr-work"><nav class="tr-nav" id="trNav" aria-label="Languages">'+navHtml()+'</nav><section class="card tr-card" id="trPanel">'+panel()+'</section></div>'}
-function steps(){var r=job.S[st.cur],off=job.state==="stopped",on=r.on;return STEPS().map(function(s,i){var c=!on?"":i<r.stage?"done":i===r.stage?"now":"";return '<li class="'+c+'"><span class="d">'+(i<r.stage?tic("check"):i+1)+'</span>'+s+(!on?(i?'':'<small>Waiting</small>'):i===r.stage&&off?'<small>Stopped here</small>':i===r.stage&&/review/.test(s)?'<small>Round '+r.round+'</small>':'')+'</li>'}).join("")}
+/* Claude’s review was left out: its key is wrong, expired or out of credit */
+function skipped(c){var r=job.S[c],L=job.o.lanes.claude;return !!(r.skip||!r.fin&&L&&L.dead&&r.stage<3)}
+var SKIP='<small>SKIPPED</small>';
+function steps(){var r=job.S[st.cur],no=skipped(st.cur),off=job.state==="stopped",on=r.on;return STEPS().map(function(s,i){if(no&&s==="Claude review")return '<li class="tr-no"><span class="d">'+(i+1)+'</span>'+s+SKIP+'</li>';var c=!on?"":i<r.stage?"done":i===r.stage?"now":"";return '<li class="'+c+'"><span class="d">'+(i<r.stage?tic("check"):i+1)+'</span>'+s+(!on?(i?'':'<small>Waiting</small>'):i===r.stage&&off?'<small>Stopped here</small>':i===r.stage&&/review/.test(s)?'<small>Round '+r.round+'</small>':'')+'</li>'}).join("")}
 function panel(){var c=st.cur,x=lang(c),h='<div class="tr-ph"><h2>'+x[0]+'<span>'+x[1]+'</span>'+(st.opt.tone==="same"?"":'<span class="pill">'+TONES.filter(function(t){return t[0]===st.opt.tone})[0][1]+' tone</span>')+'</h2>';
  if(!fin(c))return h+'</div><ol class="tr-steps" id="trSteps">'+steps()+'</ol>';
- return h+'<button class="btn" data-a="dl"'+(open_(c).length?' aria-disabled="true"':"")+'>'+tic("down")+'Download ZIP</button></div><div class="tr-list">'+rows(c)+'</div>'}
+ return h+'<button class="btn" data-a="dl"'+(open_(c).length?' aria-disabled="true"':"")+'>'+tic("down")+'Download ZIP</button></div>'+(skipped(c)?'<ol class="tr-steps"><li class="tr-no"><span class="d">3</span>Claude review'+SKIP+'</li></ol>':'')+'<div class="tr-list">'+rows(c)+'</div>'}
 function pair(a,b,c,src){return '<div class="tr-pair"><div><span class="l">Original</span><p'+(/[\u0900-\u097F]/.test(src)?' lang="hi"':'')+'>'+a+'</p></div><div><span class="l">'+lang(c)[0]+'</span><p>'+b+'</p></div></div>'}
 /* a rule with quoted words in it is shown whole; the quotes are lines of their own */
 var QM=/\uE000(\d+)\uE001/g;
@@ -146,7 +149,7 @@ function running(){return !!job&&job.state==="running"}
 var barWas="";
 function stopText(){var n=svc[job.svc]?svc[job.svc].n:"Sarvam",w={key:"The "+n+" key isn’t valid.",credit:"The "+n+" account has no credit left.",down:n+" isn’t answering.",limit:n+" is too busy.",request:n+" refused the request."}[job.why];return w?" "+w:job.why==="you"?'<span class="tr-wide"> No requests are being sent.</span>':" Something went wrong."}
 function busyText(){var b=["sarvam","claude"].filter(function(k){var x=job.o.lanes[k];return x&&x.busyFrom&&Date.now()-x.busyFrom>4000})[0];return b?". "+svc[b].n+" is busy, trying again.":""}
-function bar(){if(running()&&(!ready("sarvam")||job.o.lanes.claude&&!ready("claude")))job.stop();var on=view==="tr"||view==="set"&&st.phase==="work"&&!picked().every(fin);$("trBar").hidden=!on;topBtn();if(!on){barWas="";return}var P=picked(),n=P.length,c,s,a;
+function bar(){var L=running()&&job.o.lanes.claude;if(L&&!L.dead&&!svc.claude.key)L.dead="key";if(running()&&(!ready("sarvam")||L&&!L.dead&&!ready("claude")))job.stop();var on=view==="tr"||view==="set"&&st.phase==="work"&&!picked().every(fin);$("trBar").hidden=!on;topBtn();if(!on){barWas="";return}var P=picked(),n=P.length,c,s,a;
  if(st.phase==="load"){var need=!st.bot?"Add a prompt":!n?"Pick a language":toneOn&&!call?"Choose a call type":!ready("sarvam")?(svc.sarvam.key?"Sarvam is off":"Add your Sarvam key"):"";
   c=need?"todo":"ok";s=tic(need?"alert":"check")+(need||"Everything’s ready");
   a=st.bot&&n&&need&&!(toneOn&&!call)?'<button class="btn" data-b="set">Open settings</button>':'<button class="btn" data-b="go"'+(need?' aria-disabled="true"':'')+'>'+(n?"Translate<span class=\"tr-n\"> into "+n+" language"+(n>1?"s":"")+"</span>":"Translate")+'</button>'}

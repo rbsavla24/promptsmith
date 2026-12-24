@@ -11,7 +11,7 @@ var TRA=(function(){
   if(r.status===429&&/quota|credit/i.test(r.code))return {status:402,msg:r.msg};if(r.status!==200)return {status:r.status===404?404:r.status,msg:r.msg,after:r.after};
   var c=r.j&&r.j.choices&&r.j.choices[0]||{},f=c.finish_reason;return {status:200,text:c.message&&c.message.content||"",cut:f==="length",refused:f==="content_filter"}}}
  function claude(key,opt){return async function(rq,signal){var r=await post("claude",key,{model:MODEL.claude,max_tokens:16000,fallbacks:"default",output_config:{effort:"medium",format:{type:"json_schema",schema:TRG.schema(rq)}},system:[{type:"text",text:TRG.system(rq,opt),cache_control:{type:"ephemeral"}}],messages:[{role:"user",content:TRG.user(rq)}]},signal);
-  if(r.status===400&&/credit balance/i.test(r.msg))return {status:402,msg:r.msg};if(r.status===529)return {status:503};if(r.status!==200)return {status:r.status,msg:r.msg,after:r.after};
+  if(r.status!==200&&(r.code==="billing_error"||/credit balance|specified (?:\w+ )*usage limits?/i.test(r.msg)))return {status:402,msg:r.msg};if(r.status===529)return {status:503};if(r.status!==200)return {status:r.status,msg:r.msg,after:r.after};
   var s=r.j&&r.j.stop_reason,t=(r.j&&r.j.content||[]).filter(function(x){return x.type==="text"}).map(function(x){return x.text}).join("");return {status:200,text:t,cut:s==="max_tokens"||s==="schema_enforcement_failed",refused:s==="refusal"}}}
  /* Test key: one small real request with the model we use. ok only when a usable answer comes back. */
  async function test(svc,key){var rq={kind:"lines",lang:"ta",items:[{id:1,t:"नमस्ते, आप कैसे हैं?"}]},ac=new AbortController(),tm=setTimeout(function(){ac.abort()},45000),r;

@@ -54,7 +54,7 @@
 .tr-steps .d{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--surface-sunken);font-size:13px;font-weight:600;flex:none}
 .tr-steps .now{color:var(--ink);font-weight:600}.tr-steps .now .d{background:var(--brand);color:var(--on-brand)}
 .tr-steps .done{color:var(--ink-2)}.tr-steps .done .d{background:var(--success-soft);color:var(--success)}
-.tr-steps small{margin-left:auto;font-size:13.5px;font-weight:500;color:var(--ink-3)}
+.tr-steps small{margin-left:auto;font-size:13.5px;font-weight:500;color:var(--ink-3)}.tr-steps .tr-no small{color:var(--danger);font-weight:600}
 #v-tr .tabs{flex-wrap:wrap}
 .tr-list{margin-top:8px}
 .tr-grp+.tr-grp{margin-top:12px}.tr-grp.todo+.tr-grp{margin-top:28px}

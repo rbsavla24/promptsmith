@@ -108,7 +108,7 @@ var TR=(function(){
  function hint(x){var m=/^@\{\{\s*([^{}]+?)\s*\}\}$/.exec(x)||/^\{\{\s*([^{}]+?)\s*\}\}$/.exec(x);if(m)return m[1];if((m=/^@\|\|([^|]+)\|\|$/.exec(x)))return "tool "+m[1];if((m=/^@\(\(([^()]+)\)\)$/.exec(x)))return m[1];return /^https?:|^www/.test(x)?"link":"fixed"}
  /* text -> text with numbered markers, and what each marker stands for */
  function lock(u,names,pins,lang){var n=0,map=[],nm=(names||[]).filter(function(x){return pins&&pins[x]}),re=new RegExp(LOCK+"|\\uE000\\d+\\uE001"+(lang?"|"+FACTS.RUN:"")+(nm.length?"|(?<!["+IND+"])(?:"+nm.map(esc).join("|")+")(?!["+IND+"])":""),"g");
-  return {t:u.raw.replace(re,function(x){if(lang&&/^[\u0900-\u0963]/.test(x)&&nm.indexOf(x)<0){map.push({n:++n,x:x,to:FACTS.run(x,lang),h:"phone number in words"});return "\u27E6"+n+" phone number in words\u27E7"}var h=x[0]===MARKS[0]?"quote":nm.indexOf(x)>=0?"name":hint(x).replace(/[^\w .-]/g,"").slice(0,30);map.push({n:++n,x:x,to:h==="name"&&nm.indexOf(x)>=0?pins[x]:x,h:h});return "\u27E6"+n+" "+h+"\u27E7"}),map:map}}
+  return {t:u.raw.replace(re,function(x){if(lang&&/^[\u0900-\u0963]/.test(x)&&nm.indexOf(x)<0){var at=arguments[arguments.length-2],ph=FACTS.phone(x,u.raw.slice(0,at),u.raw.slice(at+x.length));if(!ph[1])return x;map.push({n:++n,x:ph[1],to:FACTS.run(ph[1],lang),h:"phone number in words"});return ph[0]+"\u27E6"+n+" phone number in words\u27E7"+ph[2]}var h=x[0]===MARKS[0]?"quote":nm.indexOf(x)>=0?"name":hint(x).replace(/[^\w .-]/g,"").slice(0,30);map.push({n:++n,x:x,to:h==="name"&&nm.indexOf(x)>=0?pins[x]:x,h:h});return "\u27E6"+n+" "+h+"\u27E7"}),map:map}}
  var MK=/\u27E6\s*([\d\u0966-\u0D6F]+)[^\u27E6\u27E7]*\u27E7/g;
  function unlock(t,map){var m={};map.forEach(function(x){m[x.n]=x.to});return t.trim().replace(MK,function(_,n){return m[+digits(n)]})}
 
@@ -129,7 +129,7 @@ var TR=(function(){
   if(mode==="T"){var od=digits(out);for(var i=0;i<tools.length;i++){var p=pos(src,tools[i].n),q=pos(od,tools[i].n);if(!p||!q)return "variable or tool changed";if((p[0]===p[1])!==(q[0]===q[1])||(p[0]===0)!==(q[0]===0)||p[1]&&q[1]&&Math.abs(p[0]/p[1]-q[0]/q[1])>.35)return "tool moved"}}
   var b=out.replace(MK," "),s=src.replace(MK," ");
   if(LK().test(b))return "variable, tool or link added";if(/\b[\w-]+\.(com|in|co|org|net)\b/i.test(b)&&!/\b[\w-]+\.(com|in|co|org|net)\b/i.test(s))return "variable, tool or link added";
-  if(bag(digits(b).match(/\d+/g)||[])!==bag(digits(s).match(/\d+/g)||[]))return "number changed";
+  if(bag(digits(b).match(/\d+/g)||[])!==bag(digits(s).match(/\d+/g)||[]))return FACTS.left(s,b)?"A number is written in digits":"number changed";
   var base=LANG[lang][2],N=b.match(new RegExp("["+IND+"]","g"))||[],bad=N.filter(function(c){var x=c.charCodeAt(0);return !(x>=base&&x<base+0x80)});
   if(bad.length)return bad.some(function(c){return c.charCodeAt(0)<0x980})?"Hindi left in":"wrong script";
   if(/[\u0400-\u08FF\u0D80-\u1FFF\u3040-\uD7FF]/.test(b))return "wrong script";
@@ -191,26 +191,24 @@ var TR=(function(){
  var PAYS=/(payment|\bpay\b|EMI|कर द|कर ल|कर प|करें|करूँ|करना|किया|भर|जमा|due|clear|settle|amount|loan|पैसे|पैसा|balance|link|पेमेंट|भुगतान|हो पाए|हो गया|चुक)/i;
  function ends(t){return Math.max(1,count(t,/[.?!\u0964\u2026]+(?=["'\s)]|$)/g))}
  /* has the meaning moved? raw = the source line, v = the answer. "~" in front: worth another try, but not a reason to refuse */
- function sense(raw,v,l,r,tone){var F=FACTS,s=raw.replace(LK()," "),b=v.replace(MK," ").replace(LK()," "),toned=r==="say"&&tone&&tone!=="same",ask=toned&&asks(raw),q=/\?/.test(s),o=/\?/.test(b),dash=count(s,/[\u2014\u2013]/g),Z=s.trim().length,L=b.trim().length;
-  var turn=F.meaning(s,b,l);if(!IN.test(s))return turn;
+ function sense(raw,v,l,r,tone){var F=FACTS,s=F.noPhone(raw).replace(LK()," "),b=v.replace(MK," ").replace(LK()," "),toned=r==="say"&&tone&&tone!=="same",ask=toned&&asks(raw),q=/\?/.test(s),o=/\?/.test(b),dash=count(s,/[\u2014\u2013]/g),Z=s.trim().length,L=b.trim().length;
+  var turn=F.meaning(s,b,l),exact=F.exact(s,b,l);if(!IN.test(s))return turn&&turn[0]!=="~"?turn:exact||turn;
   if(o&&!q&&!(ask&&tone==="warm")&&!/(^|\s)(क्या|कब|कौन|कहाँ|कैसे|कितन[ाीे]|क्यों|किस|ना)(?=[\s,.\u0964]|$)/.test(s))return "statement became a question";
   if(q&&!o&&!(ask&&tone!=="warm"))return "question became a statement";
   if(r==="short"&&(L>Z*2.8+14||ends(b)>ends(s)+dash+count(s,/,/g)))return "more than the source says";
   if(r!=="short"&&ends(b)>ends(s)+1+dash+(toned?count(s,/,/g):0))return "more than the source says";
   if(/शुभ (हो|रहे)/.test(s)&&!F.DAY[l].test(b))return "closing words lost";
   if(/\bpay(ment)?\b/i.test(b)&&!PAYS.test(s))return "payment added";
-  if(r!=="short"&&F.TODAY[l].test(b)&&!/(आज|today|इस दिन)/i.test(s))return "today added";
+  if(r!=="short"&&F.days(b,l).t&&!/(आज|today|इस दिन)/i.test(s))return "today added";
   if(/[\u0900-\u0D7F][a-z]{2,}/.test(b)&&!/[\u0900-\u0D7F][a-z]{2,}/.test(s))return "two scripts in one word";if(l==="ta"&&/கவனமா இருங்க/.test(b)&&/ध्यान/.test(s))return "keep in mind became be careful";
   if(F.LEGAL[l].test(F.flat(b))&&!F.SRC.law.test(F.hi(s))&&!F.SRC.police.test(F.hi(s)))return "a court case was added";if(turn&&turn[0]!=="~")return turn;
   if(F.GOT[l].test(b)&&!/(समझ|understand|पता|मालूम|जान)/i.test(s))return "I understand was added";if(l==="ta"&&/மா(ஃப்?|ப்)\s*(பண்ண|செய்)/.test(b))return "Hindi left in";
-  if(F.SEND[l]){var ing=/भेज(ती|ूँ|ूं| रही| रहे| देती| देते| दूँ)/.test(s),ed=/भेज(ा| दिया| दी| चुक)/.test(s);if(ing&&!ed&&F.SEND[l][1].test(b)&&!F.SEND[l][0].test(b)||ed&&!ing&&F.SEND[l][0].test(b)&&!F.SEND[l][1].test(b))return "sent and sending mixed up"}
-  if(/call\s*(कर (लूँगी|लूंगी|लूँ|लूं|दूँगी)|करूँगी|करूंगी|करेंगे|करते हैं|कर लेंगे)/.test(s)&&!/call\s*(करें|कीजिए|कर लीजिए|कर दीजिए|करो)/.test(s)&&new RegExp("(call|\u0B95\u0BBE\u0BB2\u0BCD)[^.,?!]{0,6}?("+F.CALL[l]+")").test(b))return "who calls changed";
-  var past=F.PAST.test(s),d=F.D[l];if(/परसों/.test(s)&&!past&&(d[4]&&d[4].test(b)||!d[3].test(b)))return "day changed";if(d[5]&&d[5].test(b)&&(!/कल/.test(s)||!past&&/(ूँगा|ूँगी|एगा|ेंगे|तक)/.test(s)))return "day changed";
+  if(exact&&exact[0]!=="~")return exact;
   if(!/(\bsir\b|madam|सर(?![\u0900-\u0963])|मैडम|साहब|भाई|बहन|यार)/i.test(s)&&(/\b(sir|madam|ma'am)\b/i.test(b)||new RegExp("(?<![\\p{L}\\p{M}])(?:"+F.SIR[l]+")","u").test(b)&&!(l==="gu"&&!/(^|\s)(ભાઈ|બેન|સર|સાહેબ|મેડમ)/.test(b))))return "sir or madam added";
   var av=(GUIDE.phrases[l]||{}).avoid||[],bare=function(t){return t.replace(/[^\p{L}\p{M}]/gu,"")};if(toned&&av.some(function(x){return x&&bare(b).indexOf(bare(x))>=0}))return "wording that is not allowed";
   if(ask&&tone==="warm"&&!o)return "~an order in a warm line";if(ask&&tone==="firm"&&!/(पाएगा|पाएंगे|पाएँगे|कब|किस)/.test(s)&&/\?["'\s]*$/.test(b.trim()))return "~a question in a firm line";
   if(r!=="short"&&parts(s,4)>parts(b,1))return "~part of the line is missing";
-  return turn}
+  return turn||exact}
  function parts(x,n){return x.split(/[.?!\u0964\u2014\u2026;]+/).filter(function(y){return (y.match(/[\p{L}\p{M}\d]+/gu)||[]).length>=n}).length}
  function whole(why,raw,v,l,r,tone,soft){if(why)return why;var w=sense(raw,v,l,r,tone);return w[0]==="~"?(soft?w.slice(1):""):w}
 
@@ -290,7 +288,7 @@ var TR=(function(){
    t.ord.push(t.ord.splice(t.ord.indexOf(l),1)[0]);t.live++;t.times.push(n);t.sent++;t.wait[l].shift().ok()}};
  var STOP={stop:true};
  /* one request until it is answered. Returns {items,cut} or {bad:why}; a stop or a dead key throws. */
- Lane.prototype.ask=async function(l,rq,run){var t=this,o=t.o,tries=0,slow=0;for(;;){if(run.off)throw STOP;await t.slot(l,run);if(run.off){t.live--;t.pump();throw STOP}var r,ab=new AbortController(),un=run.on(function(){ab.abort()}),over=false;
+ Lane.prototype.ask=async function(l,rq,run){var t=this,o=t.o,tries=0,slow=0;for(;;){if(run.off)throw STOP;if(t.dead)throw {fail:t.dead};await t.slot(l,run);if(run.off||t.dead){t.live--;t.pump();throw run.off?STOP:{fail:t.dead}}var r,ab=new AbortController(),un=run.on(function(){ab.abort()}),over=false;
    try{r=await Promise.race([o.send(rq,ab.signal),o.sleep(o.timeout||150000).then(function(){over=true;return {status:0}}),run.gone])}catch(e){r={status:0}}if(over)ab.abort();un();t.live--;
    if(run.off||r===STOP){t.pump();throw STOP}
    if(r.status===429){var n=o.now(),k=t.times.filter(function(x){return n-x<60000}).length;t.last429=n;t.hold=Math.max(t.hold,n+(r.after?r.after*1000:Math.min(20000,1500*Math.pow(2,slow))));slow++;t.busyFrom=t.busyFrom||n;if(k>=8)t.rpm=Math.max(8,Math.min(t.rpm||1e9,k-t.live));if(slow>4&&n-(t.low||-1e9)>30000){t.low=n;t.rpm=Math.max(2,Math.floor((t.rpm||20)*.6))}t.conc=Math.max(slow>4?1:3,Math.floor(t.conc*.8));if(slow>25)throw {fail:"limit"};t.pump();continue}
@@ -326,9 +324,11 @@ var TR=(function(){
   while(s.stage>0&&s.stage<t.stages()-1){var lane=s.stage===2?"claude":"sarvam";
    if(!s.left){s.left=R.order.filter(function(k){return k in s.done&&!s.kept[k]&&!s.auto[k]&&!same(R.U[k],l)});s.changed={};s.all=s.left.length||1}
    var again=[];s.prog=function(){return 1-s.left.length/s.all};
-   await Promise.all(groups(R,s.left,{size:5000,max:30,x:2}).map(function(g){return t.review(l,g,run,lane,say)}));
+   /* Claude is the optional second reader: a key that is wrong, expired or out of credit skips its review (in every language), it never stops the job */
+   var L=t.o.lanes[lane];await Promise.all(groups(R,s.left,{size:5000,max:30,x:2}).map(function(g){return t.review(l,g,run,lane,say).catch(function(e){if(lane!=="claude"||!e||e.fail!=="key"&&e.fail!=="credit")throw e;L.dead=s.skip=e.fail;say()})}));
+   if(run.off)throw STOP;
    again=Object.keys(s.changed);
-   if(again.length&&s.round<3){s.round++;s.left=again;s.all=again.length;s.changed={};say();continue}
+   if(!s.skip&&again.length&&s.round<3){s.round++;s.left=again;s.all=again.length;s.changed={};say();continue}
    Object.keys(s.must).forEach(function(k){if(k in s.done){s.need[k]={why:"The reviewers didn\u2019t agree on a natural phrase",cur:s.done[k]};delete s.done[k]}});s.must={};s.stage++;if(s.stage>1&&free)free();s.round=1;s.left=null;s.prog=null;say()}
   /* final check: every line once more, by the rules and by the second reader */
   if(s.stage===t.stages()-1){t.recheck(l).forEach(function(k){delete s.done[k[0]];s.need[k[0]]={why:k[1],cur:null}});s.stage=t.stages();s.fin=true;s.left=null;s.prog=null;say()}};
@@ -396,13 +396,15 @@ var TR=(function(){
    else if(n<0&&B.length===1&&x.next&&y.join&&B[0].trim()===x.t+" "+x.next){var w=(/,?\s*[^\s,]+$/.exec(b[i+1])||[""])[0];if(w&&b[i-1].slice(-w.length)===w)b[i-1]=b[i-1].slice(0,-w.length)+y.join;b[i+1]=y.t+y.join}}
   return b.join('"')}
  function join(R,D,g){var O={};Object.keys(R.U).forEach(function(k){O[k]=R.U[k].raw});return R.doc.map(function(d){return {name:d.name,text:d.L.map(function(l){var y=line(l,D,g);return (g&&y.indexOf('" in place of "')>=0?align(line(l,O),y):y)+l.e}).join("")}})}
+ /* join copies the words after "in place of" out of the sentence they point at. When a person kept that sentence, its words are kept here too: only a quote that is, word for word, a part of a kept text goes, and the word join put at the end of both quotes */
+ function own(y,K){var a=y.split('"'),flat=function(t){return t.replace(TK(),"").replace(/\s+/g," ").replace(/ ,/g,",").trim()},F=null;for(var i=2;i<a.length-1;i+=2){if(a[i]!==" in place of ")continue;F=F||K.map(flat);var b=flat(a[i+1]),w=/,?\s*[^\s,]+$/.exec(a[i+1]);if(!b||!F.some(function(k){return k.indexOf(b)>=0}))continue;if(w&&a[i-1].slice(-w[0].length)===w[0])a[i-1]=a[i-1].slice(0,-w[0].length);a[i+1]=""}return a.join('"')}
  /* second opinion on the finished files, written without join: what may differ, line by line */
  function audit(src,out,g,kept){var bad=[],K=(kept||[]).map(function(x){return String(x||"").replace(TK(),"")}).filter(function(x){return x.trim()}).sort(function(a,b){return b.length-a.length});if(src.length!==out.length)return ["file count"];src.forEach(function(f,i){var a=f.text.split("\n"),b=out[i].text.split("\n");if(f.name!==out[i].name)bad.push("name");if(a.length!==b.length){bad.push(f.name+" lines "+a.length+"/"+b.length);return}
    a.forEach(function(x,n){var y=b[n],at=f.name+":"+(n+1);if(x===y)return;if(!IN.test(x)&&!HNAME.test(x)&&!GEND.test(x)&&!/\bHI\b/.test(x)&&!tokens(x).some(function(t){return t.k==="S"}))bad.push(at+" English line changed");
     if(bag(x.match(TK())||[])!==bag(y.match(TK())||[]))bad.push(at+" variables");if(/^\s*/.exec(x)[0]!==/^\s*/.exec(y)[0]||/\s*$/.exec(x)[0]!==/\s*$/.exec(y)[0])bad.push(at+" spacing");
     var lead=/^\s*(#{1,6} |[-*+] |\d+[.)] |> ?)/,p=lead.exec(x),q=lead.exec(y);if((p&&p[0])!==(q&&q[0]))bad.push(at+" bullet or number");if(count(x,/\|/g)!==count(y,/\|/g))bad.push(at+" table");
     if(count(x,/"/g)!==count(y,/"/g))bad.push(at+" quotes");if(/[\uE000\uE001]/.test(y)||count(x,/[\u27E6\u27E7]/g)!==count(y,/[\u27E6\u27E7]/g))bad.push(at+" marker left");
-    var z=y.replace(TK(),"");K.forEach(function(c){z=z.split(c).join("")});if(g&&g!=="mr"&&/[\u0900-\u0963\u0970-\u097F]/.test(z))bad.push(at+" Hindi left")})});return bad}
+    var z=own(y,K).replace(TK(),"");K.forEach(function(c){z=z.split(c).join("")});if(g&&g!=="mr"&&/[\u0900-\u0963\u0970-\u097F]/.test(z))bad.push(at+" Hindi left")})});return bad}
   /* rules about Hindi itself that turn wrong word for word: the title after a name, and "always X, never Y" where the new language says X and Y the same way. Changes English rule text only; lines stay lines. */
  var SUF=FACTS.SUF,ONEFORM=/^(ta|te|kn|ml|bn|as|or)$/;
  /* two Hindi words can become one word: a list of quoted words says each only once */

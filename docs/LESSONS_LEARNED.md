@@ -255,3 +255,11 @@ The same prompt had both @{{emi_amount}} and the variable wrapped in backticks: 
 - An analyser note marked "check first" outranks everything below it. Say what it never replaces (death, self-harm, serious illness).
 - When a sensitive case gets a line for before identity, give its milder sibling one too: serious illness was fixed, and "feeling unwell, no money" next to it still named the EMI.
 - The pretend translation service must carry real words for "not", before, after and died; made-up letters hid that the check did nothing.
+
+- A new way to pay or a "chosen" way needs a rule for changing it: the latest choice decides. "They chose the branch" without that sent a customer who said yes to the link back to the branch, again and again.
+- A new flow (home pickup) must be traced through every route into the old one: the date handler, the pay-now step, the part-payment step, the read-back, the analyser, and English.
+- "One day before" rules need their own words for the day before and the day itself.
+- Don't add facts nobody gave: branches shut on Sundays, or a bot that knows the time.
+- A new CSS class can already mean something on the page ("skip" is the hidden skip link). The text was in the page but not on the screen: look at a picture, don't only read the text.
+- A status that is shown in a step list disappears when the list does. Ask what the person sees after the job ends.
+- The writer's own test set always looks perfect. Lines by another tester found 39 wrong answers accepted where the writer's set found none.

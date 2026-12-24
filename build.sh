@@ -17,6 +17,9 @@ python3 tools/regress_fixes4.py   # every bot: fourth round
 python3 tools/regress_fixes5.py   # every bot: fifth round
 python3 tools/regress_fixes6.py   # every bot: sixth round (critical and high problems from the full test)
 python3 tools/regress_fixes7.py   # every bot: seventh round (safety and privacy)
+python3 tools/regress_fixes8_pdm.py   # Pre Due bots: eighth round (wrong promises and facts)
+python3 tools/regress_fixes8_npa.py   # NPA bots: eighth round (wrong promises and facts)
+python3 tools/regress_fixes8_due.py   # Post Due, Broken Promise: eighth round (wrong promises and facts)
 cp app/app.orig.js app/app.js
 python3 app/hook.py
 python3 app/build.py >/dev/null
