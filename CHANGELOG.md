@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Safety and privacy fixes** (`tools/regress_fixes7.py`, page, `app/translate`), from the test of 24 Dec 2026:
+  - Post Due and Broken Promise: the self-harm line no longer mentions payment. A yes to the identity question is taken back when the person turns out to be someone else, a new voice comes on or the phone is passed; the analysers count only what the real customer said.
+  - Pre Due: before identity is confirmed, illness, hospital and accident lines no longer mention the EMI or balance.
+  - NPA fixed and negotiable offer: the helpline number must be a number, is spoken in words and previewed like the customer-care number.
+  - Translate: a lost or added "not", swapped before/after, an added threat (court, police, jail, lawyer, notice, seizure) and "gone out" turned into "has died" are refused in all 10 languages. Lines about not sharing an OTP, PIN, CVV or password are strictest. New tests: `tests/translate/t13` to `t15`.
 - **Fixes from the independent test of 24 Dec 2026** (`tools/regress_fixes6.py`, `app/translate`, page):
   - Recover overdue EMIs, standard settings, two lines changed on purpose, so the live "NPA - Hindi" prompt needs the same edits: "बोलिये" (also "हाँ बोलिये", "बताइये", "बताओ") no longer proves identity; the EMI table runs past 420 days, and under 91 days or with no number the bot says no amount and gives the customer care number.
   - Post Due and Broken Promise: self-harm is checked before bereavement; a coming date at month or year end is no longer called past; paying one EMI no longer promises that calls and penalty stop; 61-90 days: "will I be arrested?" gets a clear no, and Post Due 61-90 no longer mentions legal steps to a customer who refuses to talk; "Don't lock a date" (Broken Promise): `offered_date` is in the analyser's output.

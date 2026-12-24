@@ -192,7 +192,7 @@ var TR=(function(){
  function ends(t){return Math.max(1,count(t,/[.?!\u0964\u2026]+(?=["'\s)]|$)/g))}
  /* has the meaning moved? raw = the source line, v = the answer. "~" in front: worth another try, but not a reason to refuse */
  function sense(raw,v,l,r,tone){var F=FACTS,s=raw.replace(LK()," "),b=v.replace(MK," ").replace(LK()," "),toned=r==="say"&&tone&&tone!=="same",ask=toned&&asks(raw),q=/\?/.test(s),o=/\?/.test(b),dash=count(s,/[\u2014\u2013]/g),Z=s.trim().length,L=b.trim().length;
-  if(!IN.test(s))return "";
+  var turn=F.meaning(s,b,l);if(!IN.test(s))return turn;
   if(o&&!q&&!(ask&&tone==="warm")&&!/(^|\s)(क्या|कब|कौन|कहाँ|कैसे|कितन[ाीे]|क्यों|किस|ना)(?=[\s,.\u0964]|$)/.test(s))return "statement became a question";
   if(q&&!o&&!(ask&&tone!=="warm"))return "question became a statement";
   if(r==="short"&&(L>Z*2.8+14||ends(b)>ends(s)+dash+count(s,/,/g)))return "more than the source says";
@@ -201,7 +201,7 @@ var TR=(function(){
   if(/\bpay(ment)?\b/i.test(b)&&!PAYS.test(s))return "payment added";
   if(r!=="short"&&F.TODAY[l].test(b)&&!/(आज|today|इस दिन)/i.test(s))return "today added";
   if(/[\u0900-\u0D7F][a-z]{2,}/.test(b)&&!/[\u0900-\u0D7F][a-z]{2,}/.test(s))return "two scripts in one word";if(l==="ta"&&/கவனமா இருங்க/.test(b)&&/ध्यान/.test(s))return "keep in mind became be careful";
-  if(F.LEGAL[l].test(b)&&!/(legal|court|\bcase\b|police|notice|कानून|क़ानून|केस|कोर्ट|वकील|मुकदम)/i.test(s))return "a court case was added";
+  if(F.LEGAL[l].test(F.flat(b))&&!F.SRC.law.test(F.hi(s))&&!F.SRC.police.test(F.hi(s)))return "a court case was added";if(turn&&turn[0]!=="~")return turn;
   if(F.GOT[l].test(b)&&!/(समझ|understand|पता|मालूम|जान)/i.test(s))return "I understand was added";if(l==="ta"&&/மா(ஃப்?|ப்)\s*(பண்ண|செய்)/.test(b))return "Hindi left in";
   if(F.SEND[l]){var ing=/भेज(ती|ूँ|ूं| रही| रहे| देती| देते| दूँ)/.test(s),ed=/भेज(ा| दिया| दी| चुक)/.test(s);if(ing&&!ed&&F.SEND[l][1].test(b)&&!F.SEND[l][0].test(b)||ed&&!ing&&F.SEND[l][0].test(b)&&!F.SEND[l][1].test(b))return "sent and sending mixed up"}
   if(/call\s*(कर (लूँगी|लूंगी|लूँ|लूं|दूँगी)|करूँगी|करूंगी|करेंगे|करते हैं|कर लेंगे)/.test(s)&&!/call\s*(करें|कीजिए|कर लीजिए|कर दीजिए|करो)/.test(s)&&new RegExp("(call|\u0B95\u0BBE\u0BB2\u0BCD)[^.,?!]{0,6}?("+F.CALL[l]+")").test(b))return "who calls changed";
@@ -210,7 +210,7 @@ var TR=(function(){
   var av=(GUIDE.phrases[l]||{}).avoid||[],bare=function(t){return t.replace(/[^\p{L}\p{M}]/gu,"")};if(toned&&av.some(function(x){return x&&bare(b).indexOf(bare(x))>=0}))return "wording that is not allowed";
   if(ask&&tone==="warm"&&!o)return "~an order in a warm line";if(ask&&tone==="firm"&&!/(पाएगा|पाएंगे|पाएँगे|कब|किस)/.test(s)&&/\?["'\s]*$/.test(b.trim()))return "~a question in a firm line";
   if(r!=="short"&&parts(s,4)>parts(b,1))return "~part of the line is missing";
-  return ""}
+  return turn}
  function parts(x,n){return x.split(/[.?!\u0964\u2014\u2026;]+/).filter(function(y){return (y.match(/[\p{L}\p{M}\d]+/gu)||[]).length>=n}).length}
  function whole(why,raw,v,l,r,tone,soft){if(why)return why;var w=sense(raw,v,l,r,tone);return w[0]==="~"?(soft?w.slice(1):""):w}
 

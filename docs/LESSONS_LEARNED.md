@@ -250,3 +250,8 @@ The same prompt had both @{{emi_amount}} and the variable wrapped in backticks: 
 - A table the bot reads from must say what to do outside its first and last row, and when the number is missing. If a live prompt has the gap, ask the owner before changing it and list the edits needed in the live prompt.
 - A new "do not do this here" case must say what it wins over. The under-91-days rule was clear on its own, yet FAQs, the payment-link path and the settlement line still gave the amount. Search for every line that speaks an amount, a count or sends a link.
 - A word that means "yes" can also be a verb (Marathi हो, Assamese হয়, Punjabi ਹਾਂ). Test the clean-up on questions as well as statements.
+- A rule that takes something back (identity, a promise) needs an answer for each case: the same person, a new person, not sure, coming back, and what happens to everything agreed before. The first version of the identity rule missed four of these and let a wife pass as the customer.
+- A trigger phrase can mean something else at another step: "गलत number है" is also a normal answer to the payment-link number check. Search every question in the prompt that the phrase could answer.
+- An analyser note marked "check first" outranks everything below it. Say what it never replaces (death, self-harm, serious illness).
+- When a sensitive case gets a line for before identity, give its milder sibling one too: serious illness was fixed, and "feeling unwell, no money" next to it still named the EMI.
+- The pretend translation service must carry real words for "not", before, after and died; made-up letters hid that the check did nothing.

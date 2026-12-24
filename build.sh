@@ -16,6 +16,7 @@ python3 tools/regress_fixes3.py   # every bot: third round (second independent r
 python3 tools/regress_fixes4.py   # every bot: fourth round
 python3 tools/regress_fixes5.py   # every bot: fifth round
 python3 tools/regress_fixes6.py   # every bot: sixth round (critical and high problems from the full test)
+python3 tools/regress_fixes7.py   # every bot: seventh round (safety and privacy)
 cp app/app.orig.js app/app.js
 python3 app/hook.py
 python3 app/build.py >/dev/null
