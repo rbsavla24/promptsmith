@@ -63,6 +63,18 @@ var TR=(function(){
  var GRAM=/\b(feminine|masculine|gender\w*|verbs?|grammar|pronouns?|honorific|devanagari|script|words?|spell\w*|sanskriti\w*|colloquial|shuddh|pure|literal\w*|gujarati|marathi|punjabi|bengali|tamil|telugu|kannada|malayalam|odia|assamese|urdu)\b/i,GEND=/\b(feminine|masculine)\b/i;
  function sentences(s){var P=s.match(/[^.?!\u0964]*(?:[.?!\u0964]+["')*]*(?=\s|$)|$|[.?!\u0964]+)\s*/g).filter(Boolean),o=[],c="";P.forEach(function(p){c+=p;if(count(c,/\*\*/g)%2===0&&count(c,/`/g)%2===0&&count(c,/"/g)%2===0&&count(c,/\(/g)===count(c,/\)/g)&&/\s$/.test(c)){o.push(c);c=""}});if(c)o.push(c);return o.join("")===s?o:[s]}
  var MARKS=["\uE000","\uE001"];
+ /* a "जी" that stands by itself: what is it here? {a: where its piece starts, c: "" = a yes, else see FACTS.fixed} */
+ var JIYES=/\b(?:yes|affirmative|confirm\w*|speaking)\b|\b(?:customer|caller|user|borrower|person|they|he|she)\b[^.]{0,30}\b(?:say|says|said|repl(?:y|ies|ied)|answers?|responds?)\b/i,JIPOL=/filler|open(?:er|ing)|acknowledg|leading|warmly|polite|rude|softener|\balone\b|\bturns?\b|\bopens\b/i,HAAN=/["\u201C]हाँ[.,]?["\u201D]/;
+ function jiIn(b,a,z){var w=b.slice(a,z),p=b.slice(0,a),n=b.slice(z),R=function(c,x){return {a:x===undefined?a:x,c:c}};if(!/^जी,?[.\u0964?!]*$/.test(w))return null;
+  var inq=count(p,/"/g)%2===1||/\u201C[^\u201D]*$/.test(p),q=/["\u201C]$/.test(p)&&/^["\u201D]/.test(n),m=/((?:\*\*|`)?@?\{\{[^{}\n]+\}\}(?:\*\*|`)?|(?<![\p{L}\p{M}])[A-Za-z]+) +$/u.exec(p),x=m&&m[1].toLowerCase();
+  if(m&&(/\{/.test(x)||/^[A-Z][a-z]/.test(m[1])&&!VOC[x]&&!ENG[x]&&!FN[x]&&!BOR[x]))return R(/^\s*[,\u2014]/.test(n)&&/(?:^|["\u201C])$/.test(p.slice(0,-m[0].length))?"call":"after",a-m[0].length);
+  if(/[?!]/.test(w))return null;if(inq&&!q)return m?R("tail",a-m[0].length):R("open");if(/,/.test(w))return R("open");
+  var P=p.replace(/["\u201C]$/,""),N=n.replace(/^["\u201D]/,"");
+  if(/name/i.test(b)&&(/\b(?:followed by|names? with|(?:use|say|speak) (?:the|their) name,?(?: (?:say|add|use|put))?) +$/i.test(P)||/^ is mandatory right after|^[^.\u0964"\u201C]{0,40}\b(?:after|follows?)\b[^.\u0964"\u201C]{0,20}\b(?:it|names?)\b/i.test(N)))return R("name");
+  var S=p.split(/[.?!\u0964]\s+/).pop()+w+n.split(/[.?!\u0964](?:\s|$)/)[0];
+  /* "हाँ" beside it makes a list of yes answers, but not in a list of words to open with */
+  if(JIYES.test(S)||HAAN.test(S)&&!JIPOL.test(S)||/^(?:[^"]*:[*\s]*)?$/.test(P)&&!N.trim())return R("");
+  return R(q&&!JIPOL.test(b)?"":"open")}
  /* files -> pieces with an address; the originals are kept whole */
  function read(files){var U={},order=[],seen={},doc=files.map(function(f){if(seen[f.name])throw Error("two files are named "+f.name);seen[f.name]=1;return {name:f.name,L:lines(f.text)}});
   function add(k,mode,raw,fi,li,p){if(!U[k]){U[k]={k:k,mode:mode,raw:raw,at:[],p:p};order.push(k)}U[k].at.push([fi,li]);return k}
@@ -77,13 +89,15 @@ var TR=(function(){
    spans(hide.replace(/\u0002+/g,function(z){return "("+" ".repeat(z.length-2)+")"}),false).forEach(function(q){parts.push([q[0],q[1],0])});
    parts.sort(function(p,q){return p[0]-q[0]});
    parts=parts.filter(function(p){var c=b.slice(p[0],p[1]),r=c.replace(LK()," ");return IN.test(r)||/[A-Za-z]/.test(r)});
-   var o="",at=0;l.t=[];parts.forEach(function(p){if(p[0]<at)return;var raw=b.slice(p[0],p[1]);l.t.push(add("T\u0001"+raw,"T",raw,fi,li,p[0]+l.pre.length+(l.lab?l.lab[0].length:0)));o+=b.slice(at,p[0])+MARKS[0]+(l.t.length-1)+MARKS[1];at=p[1]});o+=b.slice(at);
+   var o="",at=0;l.t=[];parts.forEach(function(p){if(p[0]<at)return;var j=jiIn(b,p[0],p[1]),c=j&&j.c||"";if(j&&j.a>=at)p[0]=j.a;var raw=b.slice(p[0],p[1]),key="T\u0001"+raw+(c?"\u0002"+c:"");l.t.push(add(key,"T",raw,fi,li,p[0]+l.pre.length+(l.lab?l.lab[0].length:0)));U[key].ctx=c;o+=b.slice(at,p[0])+MARKS[0]+(l.t.length-1)+MARKS[1];at=p[1]});o+=b.slice(at);
    /* o: the line with its pieces taken out. Rules in it that name Hindi become pieces of their own. */
    var S=sentences(o);l.o=S.map(function(x){var y=x.replace(LK()," ");if(!HNAME.test(y)&&!(GEND.test(y)&&(l.t.length||/\bform|verb|speak/i.test(y))))return [0,x];
     if(!GRAM.test(y))return [1,x];
     var c=x.trim(),w=x.match(/^\s*/)[0],e=x.slice(w.length+c.length),own=[],k="G\u0001"+c.replace(/\uE000(\d+)\uE001/g,function(_,i){return MARKS[0]+U[l.t[+i]].raw+MARKS[1]});c=c.replace(/\uE000(\d+)\uE001/g,function(_,i){own.push(l.t[+i]);return MARKS[0]+(own.length-1)+MARKS[1]});if(U[k]){U[k].at.push([fi,li])}else{U[k]={k:k,mode:"G",raw:c,at:[[fi,li]],sub:own.slice()};order.push(k)}return [2,k,w,e,own]});
    if(!l.t.length&&!l.lab&&l.o.every(function(x){return !x[0]}))l.o=null})});
-  var R={doc:doc,U:U,order:order,files:files,names:[]};R.names=findNames(R);return R}
+  var R={doc:doc,U:U,order:order,files:files,names:[]};R.names=findNames(R);
+  /* each name is a piece too, so that a spelling made here can be shown to the person */
+  R.names.forEach(function(n){var u=U[order.filter(function(k){return U[k].raw.indexOf(n)>=0})[0]],k="N\u0001"+n;U[k]={k:k,mode:"N",raw:n,at:u.at.slice(0,1),p:u.p};order.push(k)});return R}
  /* the agent's and client's names, written in an Indian script: spelled once per language, then locked everywhere */
  function findNames(R){var N={},W="["+IND+"]+(?:[ .]["+IND+"]+){0,3}",add=function(x){x=x&&x.trim();if(x&&x.length>1&&!/^(आप|मैं|हम|ये|यह|वो|कौन|क्या|आपके|आपसे|मुझसे|उन|बाद|अभी)$/.test(x))N[x]=(N[x]||0)+1};
   R.order.forEach(function(k){if(R.U[k].mode!=="T")return;var s=R.U[k].raw,m;if((m=new RegExp("मैं ("+"["+IND+"]+"+"(?: ["+IND+"]+)?) बोल रह[ीा] हूँ(?:[,।]? ("+W+") (?:से|की तरफ))?").exec(s))){add(m[1]);add(m[2])}
@@ -145,12 +159,20 @@ var TR=(function(){
   for(i=0;i<kw.length;i++){var re=new RegExp("\\b"+kw[i]+"(?![a-z])",/^[A-Z]+$/.test(kw[i])?"g":"gi");if(count(b,re)<count(s,re)&&count(s,re)&&!count(b,re))return "name or term changed"}
   return ""}
  /* English words the service wrote in the local script go back to English letters, when the original line has that word */
+ /* "<name> जी" answered with "<name> yes": the title of the new language, or nothing. In these three the word for yes is also "is" or "am", so there it goes only where the source has no such verb after the name. */
+ var ISYES=/^(as|mr|pa)$/;
+ function noYes(t,src,l){var T=FACTS.SUF[l]||"",A=l==="ta"?"அவர்களே|அவர்கள்|அவங்களே|அவங்க":T,Y="(?:"+FACTS.YES[l]+")";
+  return t.replace(new RegExp("(\u27E6[^\u27E6\u27E7]*\u27E7)(?:"+(A?" (?:"+A+")":"(?!)")+")?,? "+Y+"(?![\\p{L}\\p{M}-])"+(A?"(?: (?:"+A+")(?![\\p{L}\\p{M}]))?":"")+"(?=(\\s*(?:[?!.,\u0964\"\u2014]|$))?)","gu"),function(m,k,e,at,all){
+   var a=src.indexOf(k),x=a<0?null:/^ *जी(?![\u0900-\u0963])\s*([^]*)$/.exec(src.slice(a+k.length)),n,call;if(!x)return m;n=x[1];call=/^[,.!\u0964\u2014]|^$/.test(n);
+   if(ISYES.test(l)&&(!call&&/^\s*(?:,\s*(?:बरोबर|নহয়)|काय|ना|का|नं|न|জানো|ন|নে|নেকি|নাকি|নহয়নে|ਨਾ|ਕੀ)(?![\p{L}\p{M}])/u.test(all.slice(at+m.length))||/^(?:ही |भी |तो )?(?:है|हैं|हो|हूँ|हूं|था|थे|थी)(?![\u0900-\u0963])/.test(n)||e!==undefined&&!/^\s*,/.test(e)&&!/^[?!.,\u0964"\u2014]|^$/.test(n)))return m;
+   return k+(T?" "+(l==="ta"&&!call?"அவர்கள்":T):"")})}
  function tidy(t,src,lang){
   /* what a service leaves behind: box signs, a stray letter at the end, Hindi "ji", "sir", digits for number words */
   if(!/[\u25A0-\u25FF]/.test(src))t=t.replace(/ *[\u25A0-\u25FF] */g," ").trim();if(!/\s[a-z]$/.test(src))t=t.replace(/([^\sA-Za-z]) +[a-z]$/,"$1");
   if(IN.test(src)&&!/[.\u0964?!\u2026]["*)\s]*$/.test(src))t=t.replace(/([^.])[.\u0964]$/,"$1");if(IN.test(src)){if("mr or".indexOf(lang)<0)t=FACTS.full(lang,t);t=t.replace(/\?{2,}/g,"?");
    /* polite "जी" at the start is not "yes" */
-   if(!/(हाँ|हां|\byes\b|\bhaan?\b|बिल्कुल|बिलकुल)/i.test(src)&&src.trim().split(/\s+/).length>3)t=t.replace(new RegExp("^(?:"+FACTS.YES[lang]+")(?![\\p{L}\\p{M}])[,.\u0964 ]*(?=\\S)","u"),"")}
+   var yes=/((?<![\u0900-\u0963])(?:हाँ|हां)(?![\u0900-\u0963])|\byes\b|\bhaan?\b|बिल्कुल|बिलकुल|^\s*जी,? (मैं )?(ही )?(बोल|बात कर) रह)/i.test(src);if(!yes)t=noYes(t,src,lang);
+   if(!yes&&(src.trim().split(/\s+/).length>3||/^\s*जी,? +(बताइए|बताइये|कहिए|बोलिए|सुनिए|देखिए|ठीक|अच्छा|धन्यवाद|ज़रूर|नमस्ते)/.test(src)))t=t.replace(new RegExp("^(?:"+FACTS.YES[lang]+")(?![\\p{L}\\p{M}])[,.\u0964 ]*(?=\\S)","u"),"")}
   if(lang==="ta")t=t.replace(/(callee_name\s*\u27E7) ?(?:அவங்களே|அவர்கள்)(?=\s*[,\u2014])/g,"$1 அவர்களே").replace(/([\u0B80-\u0BFF]) அவர்களே(?=\s*[.!\u2014]|$)/g,"$1").replace(/(\u27E6\d+ name\u27E7|ஃ?[பஃ]ைனான்ஸ்)(?:-|\s)?(?:\s?அவர்)?கிட்ட இருந்து/g,"$1-ல இருந்து").replace(/பொன்னான நேர/g,"நேர").replace(/,\s*\?/g,"?").replace(/(ங்க){2,}(?![\u0B80-\u0BFF])/g,"ங்க");
   if(IN.test(src)){var drop=(FACTS.JI[lang]||"")+(/(\bsir\b|madam|सर|मैडम|साहब|यार|भाई|बहन)/i.test(src)||lang==="gu"&&/ભાઈ|બેન/.test(t)?"":"|"+FACTS.SIR[lang])+"";drop=drop.replace(/^\|/,"");if(drop){var t2=t.replace(new RegExp("(?<![\\p{L}\\p{M}-])(?:"+drop+")(?![\\p{L}\\p{M}-])(,)?","gu"),"").replace(/ +([,.?!\u0964])/g,"$1").replace(/^[ ,]+/,"").replace(/,\s*,/g,",").replace(/ {2,}/g," ").trim();if(/[\u0900-\u0D7F]/.test(t2.replace(/\u27E6[^\u27E7]*\u27E7/g,"")))t=t2}
    t=t.split(/(\u27E6[^\u27E6\u27E7]*\u27E7)/).map(function(p,i){return i%2?p:FACTS.words(p,src.replace(/\u27E6[^\u27E7]*\u27E7/g," "),lang)}).join("")}
@@ -202,10 +224,55 @@ var TR=(function(){
   else x=x.replace(/^Hindi agrees with the noun, so (.*?) are feminine because /,n+" agrees with the noun, so $1 take the gender of the thing, not of the speaker: ").replace(/( and team) are\.$/,"$1.").replace(/ are (masculine|feminine) - /g," take their own "+n+" gender - ");
   if(flat&&GEND.test(x))return null;return rename(x,l)}
  /* the answer for a piece that has only one, or null */
- function auto(R,k,l,pins){var u=R.U[k];if(u.mode==="G")return rule(u.raw,l);var c=u.raw.trim(),e=/[.\u0964]$/.exec(c),b=e?c.slice(0,-1):c;if(pins[b])return pins[b]+(e?FACTS.full(l,e[0]):"");return FACTS.fixed(u.raw,l)}
- function spell(n,l){var x=n.normalize("NFD").replace(/\u093C/g,"").replace(/\u0901/g,"\u0902");x=x.replace(/\u093E\u0907/g,"\u0948");if(l==="ta")x=x.replace(/\u0902/g,"\u0928\u094D");if("ta te kn ml".indexOf(l)>=0)x=x.replace(/([\u0915-\u0939])(?=\s|$)/g,"$1\u094D");x=moved(x,LANG[l][2]);if(l==="ta")x=x.replace(/([\u0B80-\u0BFF])\u0BA8/g,"$1\u0BA9");if(l==="ta")x=x.replace(/(^|\s)\u0BB8(?!\u0BCD)/g,"$1\u0B9A");if(l==="as")x=x.replace(/\u09B0/g,"\u09F0").replace(/\u09B5/g,"\u09F1");if(l==="bn")x=x.replace(/\u09B5/g,"\u09AC");return x.normalize("NFC")}
+ function auto(R,k,l,pins){var u=R.U[k];if(u.mode==="G")return rule(u.raw,l);var c=u.raw.trim(),e=/[.\u0964]$/.exec(c),b=e?c.slice(0,-1):c;if(pins[b])return pins[b]+(e?FACTS.full(l,e[0]):"");return FACTS.fixed(u.raw,l,u.ctx)}
+ /* a name letter by letter: the last resort, and always shown to the person. Only letters that exist in the new script. */
+ function spell(n,l){var S="ta te kn ml".indexOf(l)>=0,E="bn or as".indexOf(l)>=0,x=n.normalize("NFD"),two=function(a,b){return x=x.replace(a,b)};
+  /* ड़ has a letter of its own in the north; vowels that only Hindi or English loans have */
+  two(/([\u0921\u0922])\u093C/g,l==="pa"||E?"$1\uE010":"$1");two(/\u093C/g,"");two(/\u0901/g,"\u0902");two(/\u0960/g,"\u090B");two(/\u0944/g,"\u0943");two(/\u0946/g,"\u0947");two(/\u094A/g,"\u094B");two(/\u090E/g,"\u090F");two(/\u0912/g,"\u0913");
+  if(S)two(/\u093E\u0907/g,"\u0948");if("mr gu".indexOf(l)<0){two(/\u0945/g,"\u0947");two(/\u090D/g,"\u090F");two(/\u0949/g,E?"":l==="ml"?"\u094B":"\u093E");two(/\u0911/g,E?"\u0905":l==="ml"?"\u0913":"\u0906")}
+  if(l==="ta"||l==="pa"){two(/\u090B/g,"\u0930\u093F");two(/\u0943/g,l==="ta"?"\u093F\u0930\u0941":"\u094D\u0930\u093F")}if(l==="ta"){two(/श्र/g,"स्र");two(/श/g,"ष")}if(l==="pa")two(/ष/g,"श");if(E&&l!=="or")two(/ळ/g,"ल");
+  /* the nasal dot becomes the nasal of the letter after it */
+  if(l==="ta"||l==="ml"||E)two(/\u0902(?=([\u0915-\u0939]))/g,function(_,c){var i="कचटतप".split("").map(function(b){return c.charCodeAt(0)-b.charCodeAt(0)}).findIndex(function(d){return d>=0&&d<4});return (i<0?"न":"ङञणनम"[i])+"\u094D"});else if(S)two(/\u0902(?=[सशष])/g,"न\u094D");if(l==="ta")two(/\u0902/g,"\u092E\u094D");
+  if(S)two(/([\u0915-\u092E\u0930-\u0939]|(?<!\u094D)य)(?=\s|$)/g,"$1\u094D");if(E&&l!=="or")two(/(^|\s)व/g,"$1ब");
+  x=moved(x,LANG[l][2]);
+  if(l==="ta")x=x.replace(/([\u0B80-\u0BFF])\u0BA8(?!\u0BCD\u0BA4)/g,"$1\u0BA9").replace(/(^|\s)\u0BB8(?!\u0BCD)/g,"$1\u0B9A");
+  if(l==="ml")x=x.replace(/([\u0D28\u0D30\u0D32\u0D33\u0D23])\u0D4D(?=\s|$)|([\u0D28])\u0D4D(?=\u0D38)|(\u0D30)\u0D4D(?=[\u0D15-\u0D2E\u0D32-\u0D39])/g,function(_,a,b,c){return {"\u0D23":"\u0D7A","\u0D28":"\u0D7B","\u0D30":"\u0D7C","\u0D32":"\u0D7D","\u0D33":"\u0D7E"}[a||b||c]});
+  if(E)x=x.replace(l==="or"?/([^\s\u0B4D])\u0B2F/g:/([^\s\u09CD])\u09AF/g,l==="or"?"$1\u0B5F":"$1\u09AF\u09BC").replace(/\uE010/g,l==="or"?"\u0B3C":"\u09BC");if(l==="pa")x=x.replace(/ਡ\uE010/g,"\u0A5C").replace(/ਢ\uE010/g,"\u0A5C\u0A4D\u0A39").replace(/([\u0A15-\u0A39\u0A5C\u0A3F\u0A41])\u0A02/g,"$1\u0A70");
+  if(l==="as")x=x.replace(/\u09B0/g,"\u09F0").replace(/\u09B5/g,"\u09F1");if(l==="bn")x=x.replace(/\u09B5/g,"\u09AC");return x.replace(/\p{Cn}|\p{Co}/gu,"").normalize("NFC")}
+ /* The sounds of a name, as its consonants. The same sound is written differently in each script, so some letters stand for more than one: the first is the usual one. */
+ var MAY={"\uE010":["t","r"],"\uE011":["","k"],"\uE012":["p",""],"\uE013":["c","k",""],"\uE014":["kc","tc"],"\uE015":["r",""],"\uE016":["","k"],"\uE017":["c",""]};
+ function prep(x,base,l){x=x.normalize("NFD").replace(/[\u200c\u200d]/g,"");
+  if(base===0x900){x=x.replace(/[\u0921\u0922]\u093C/g,"\uE010").replace(/ज्ञ/g,"\uE017").replace(/\u0902ह/g,"\uE016").replace(/र्(?=स्ट)/g,"\uE015");if(l==="ta")x=x.replace(/ह/g,"\uE011").replace(/क्ष/g,"\uE014")}
+  /* Malayalam: റ്റ and ന്റ are the English t; ഴ before s is an r */
+  if(base===0xD00)x=x.replace(/റ്റ|ന്റ/g,"ട").replace(/ൻ്?റ/g,"\uE010").replace(/ഴ(?=്സ)/g,"ര");
+  /* v and w: ওয়, ওয়া; রাও */
+  if(base===0x980)x=x.replace(/ও\u09AF\u09BC/g,"\u09F1").replace(/([োুূউ])\u09AF\u09BC|([\u0980-\u09FF])ও/g,"$1$2\uE012").replace(/\u09CE/g,"ত");
+  if(base===0xB00)x=x.replace(/\u0B71|ଓ\u0B5F/g,"\u0B35").replace(/([\u0B00-\u0B7F])ଓ/g,"$1\uE012");if(base===0xA00)x=x.replace(/([\u0A00-\u0A7F])ਓ/g,"$1\uE012").replace(/\u0A5C/g,"\uE010");
+  if(base===0xB80)x=x.replace(/ட்ச/g,"\uE014");
+  /* ज्ञ is said "gya" */
+  if(base!==0x900){var L=function(){return [].map.call(arguments,function(i){return String.fromCharCode(base+i)}).join("")};x=x.split(L(0x1C,0x4D,0x1E)).join("\uE017").split(L(0x17,0x4D,0x2F)).join("\uE013");if(base===0xA00)x=x.replace(/ਗਿਆ/g,"\uE013\u0A3E")}
+  if(base!==0x900)x=x.replace(base===0x980?/[\u09A1\u09A2]\u09BC/g:/[\u0B21\u0B22]\u0B3C/g,"\uE010");
+  return x}
+ function forms(x,base,l){x=prep(x,base,l);var o=[""],many=0;x.replace(/[\u0900-\u0D7F\uE010-\uE017]/g,function(c){var i=(c.charCodeAt(0)-base)&0x7F,m=MAY[c]||[base===0xD00&&i>=0x7C&&i<=0x7E?(i===0x7C?"r":"l"):i>=0x15&&i<=0x18?"k":i>=0x1A&&i<=0x1D?"c":i>=0x1F&&i<=0x22||i>=0x24&&i<=0x27?"t":i>=0x2A&&i<=0x2D||i===0x35||base===0x980&&i===0x71?"p":i===0x30||i===0x31||i===0x0B||i===0x43||base===0x980&&i===0x70?"r":i>=0x32&&i<=0x34?"l":i>=0x36&&i<=0x38?"c":""];
+   if(m.length>1&&++many>7)m=[m[0]];o=[].concat.apply([],m.map(function(y){return o.map(function(z){return z+y})}));return c});return o.map(function(z){return z.replace(/(.)\1+/g,"$1")})}
+ function sounds(x,base){return forms(x,base)[0]}
+ /* The whole sound of a name, roughly: vowels in five groups, nasals, h and y too. Two spellings of one name are near each other here; two names with the same consonants (नेहा, मोहन) are not. */
+ function loose(x,base,l){x=prep(x,base,l).normalize("NFC").replace(/[ .]/g,"");if(base===0xD00)x=x.replace(/[ൺൻ]/g,"ന്").replace(/ർ/g,"ര്").replace(/[ൽൾ]/g,"ല്");
+  var o="",a=false,put=function(y,v){if(a)o+="a";o+=y;a=v},P={"\uE010":"R","\uE011":"h","\uE012":"v","\uE013":"j","\uE014":"kc","\uE016":"ng","\uE017":"j"};
+  x.split("").forEach(function(c){if(c==="\uE015")return;if(P[c]){put(P[c],!/[\uE012\uE016]/.test(c));return}var i=(c.charCodeAt(0)-base)&0x7F,A=base===0x980;
+   if(i===0x4D)a=false;else if(i>=0x3E&&i<=0x4C||i===0x57){a=false;o+=i===0x3E?"A":i<=0x40?"I":i<=0x42?"U":i<=0x44?"rI":i<=0x48?"E":"O"}
+   else if(i>=0x15&&i<=0x39||A&&(i===0x70||i===0x71))put(A&&i===0x70||i===0x30||i===0x31?"r":A&&i===0x71||i===0x35?"v":i===0x19||i===0x1E||i===0x23||i===0x28||i===0x29?"n":i<=0x18?"k":i<=0x1D?"c":i<=0x27?"t":i<=0x2D?"p":i===0x2E?"m":i===0x2F?"y":i<=0x34?"l":i<=0x38?"c":"h",true);
+   else if(i===1||i===2||base===0xA00&&i===0x70)put("n",false);
+   else if(i>=0x05&&i<=0x14)put(i===5?"a":i===6?"A":i<=8?"I":i<=0x0A?"U":i===0x0B?"rI":i<=0x10?"E":"O",false)});
+  if(a)o+="a";return o.replace(/(.)\1+/g,"$1")}
+ var GONE={g:.1,a:.1,A:.35,I:.5,E:.5,U:.5,O:.5,y:.2,h:.4,v:.5,n:1,m:1},NEAR={aA:.15,aO:.3,aE:.4,aU:.5,aI:.6,AO:.4,AE:.5,AI:.9,AU:.9,IE:.35,Iy:.1,IU:.9,IO:1,EO:1,EU:1,Ey:.2,UO:.3,Uv:.2,Ov:.2,nm:.7,pv:.1,hk:.4,jk:1.2,jc:.9,jn:.4,gk:.01,gh:.01,Rr:.01,Rt:.01};
+ function apart(a,b){var d=function(c){return GONE[c]||.8},n=function(x,y){return x===y?0:NEAR[x+y]||NEAR[y+x]||1.2},p=[0],i,j,q;for(j=1;j<=b.length;j++)p[j]=p[j-1]+d(b[j-1]);
+  for(i=1;i<=a.length;i++){q=[p[0]+d(a[i-1])];for(j=1;j<=b.length;j++)q[j]=Math.min(p[j]+d(a[i-1]),q[j-1]+d(b[j-1]),p[j-1]+n(a[i-1],b[j-1]));p=q}
+  /* a long "aa" at the end that only the answer has (सिंह, சினேகா) is another name */
+  return (p[b.length]+(/A$/.test(b)&&!/A$/.test(a)?.7:0))/Math.max(1,a.replace(/a/g,"").length,b.replace(/a/g,"").length)}
  /* does a name in the new script still have the sounds of the old one? */
- function sounds(x,base){var o="";x.normalize("NFD").replace(/[\u0900-\u0D7F]/g,function(c){var i=(c.charCodeAt(0)-base)&0x7F,m=base===0xD00&&i>=0x7C&&i<=0x7E?(i===0x7C?"r":"l"):i>=0x15&&i<=0x18?"k":i>=0x1A&&i<=0x1D?"c":i>=0x1F&&i<=0x22?"T":i>=0x24&&i<=0x27?"t":i>=0x2A&&i<=0x2D||i===0x35?"p":i===0x30||i===0x31||base===0x980&&i===0x70?"r":i>=0x32&&i<=0x34?"l":i>=0x36&&i<=0x38?"c":"";if(base===0x980&&i===0x71)m="p";if(m&&o.slice(-1)!==m)o+=m;return c});return o.replace(/T/g,"t").replace(/(.)\1+/g,"$1")}
+ function alike(n,v,l){var a=forms(n,0x900,l),b=LANG[l][2];return forms(v,b).some(function(y){return a.indexOf(y)>=0})&&apart(loose(n,0x900,l),loose(v,b))<=FAR}
+ var FAR=.24;
 
  /* ---------- grouping ---------- */
  /* lines and rules go separately (o.mix: together); neighbours stay together, as few requests as the sizes allow */
@@ -235,7 +302,7 @@ var TR=(function(){
 
  /* ---------- the job ----------
   o: lanes {sarvam, claude}, names(lang)->request part, onChange(lang). Each language walks: names, translate, Sarvam review, Claude review, final check. */
- function Job(R,langs,o){var t=this;t.R=R;t.o=o;t.langs=langs;t.state="idle";t.S={};langs.forEach(function(l){t.S[l]={stage:0,round:1,done:{},need:{},tries:{},pins:{},left:null,changed:{},must:{},pct:0,kept:{},was:{},auto:{}};
+ function Job(R,langs,o){var t=this;t.R=R;t.o=o;t.langs=langs;t.state="idle";t.S={};langs.forEach(function(l){t.S[l]={stage:0,round:1,done:{},need:{},tries:{},pins:{},spelt:{},left:null,changed:{},must:{},pct:0,kept:{},was:{},auto:{}};
    R.order.forEach(function(k){if(same(R.U[k],l))t.S[l].done[k]=R.U[k].raw})})}
  /* already in the language being made */
  function same(u,l){if(u.mode!=="T")return false;var x=u.raw.replace(LK()," "),N=x.match(new RegExp("["+IND+"]","g"));if(!N)return false;var b=LANG[l][2];if(l==="mr")return !MRHI.test(x)&&/(^|\s)(आहे|नाही|मी|तुम्ही|तुमच[ाीे]|आपण|होईल|आहेत)(?=$|[\s,.?!])/.test(x);if(l==="bn"&&/[\u09F0\u09F1]/.test(x)||l==="as"&&!/[\u09F0\u09F1]/.test(x))return false;return N.every(function(c){c=c.charCodeAt(0);return c>=b&&c<b+0x80})}
@@ -251,7 +318,9 @@ var TR=(function(){
  Job.prototype.stages=function(){return this.o.lanes.claude?4:3};
  Job.prototype.left=function(l){var s=this.S[l];return this.R.order.filter(function(k){return !(k in s.done)&&!(k in s.need)})};
  Job.prototype.lang=async function(l,run,free){var t=this,s=t.S[l],R=t.R,N=R.order.length||1,say=function(){t.o.onChange&&t.o.onChange(l)};if(s.fin)return;if(s.stage>1)free&&free();
-  if(s.stage===0){if(R.names.some(function(n){return !s.pins[n]}))await t.names(l,run);
+  if(s.stage===0){var nn=R.names.filter(function(n){return !s.pins[n]});if(nn.length){var got=await t.names(l,run,nn);Object.assign(s.pins,got.pins);Object.assign(s.spelt,got.spelt)}
+   /* a name that was spelled here waits for the person, like any line that needs them */
+   R.names.forEach(function(n){var k="N\u0001"+n;if(k in s.done||k in s.need)return;s.auto[k]=1;if(s.spelt[n]&&s.pins[n]!==n)s.need[k]={why:SPELT,cur:s.pins[n]};else s.done[k]=s.pins[n]});
    R.order.forEach(function(k){if(k in s.done||k in s.need)return;var a=auto(R,k,l,s.pins);if(a!==null){s.done[k]=a;s.auto[k]=1}});
    s.prog=function(){return 1-t.left(l).length/N};await Promise.all(groups(R,t.left(l),{size:2400,max:24}).map(function(g){return t.batch(l,g,run,say)}));s.stage=1;s.round=1;s.left=null;s.prog=null;say()}
   while(s.stage>0&&s.stage<t.stages()-1){var lane=s.stage===2?"claude":"sarvam";
@@ -264,12 +333,16 @@ var TR=(function(){
   /* final check: every line once more, by the rules and by the second reader */
   if(s.stage===t.stages()-1){t.recheck(l).forEach(function(k){delete s.done[k[0]];s.need[k[0]]={why:k[1],cur:null}});s.stage=t.stages();s.fin=true;s.left=null;s.prog=null;say()}};
  Job.prototype.recheck=function(l){var t=this,s=t.S[l];return t.R.order.filter(function(k){return k in s.done&&!s.kept[k]&&!s.auto[k]&&!same(t.R.U[k],l)}).map(function(k){var u=t.R.U[k],x=lock(u,t.R.names,s.pins,l);return [k,u.mode==="G"?check(x.t,s.was[k],x.map,l,u.mode):whole(check(x.t,s.was[k],x.map,l,u.mode),u.raw,s.was[k],l,role(u),t.o.tone)]}).filter(function(x){return x[1]})};
- Job.prototype.names=async function(l,run){var t=this,s=t.S[l],N=t.R.names.filter(function(n){return !s.pins[n]}),re=new RegExp("^["+String.fromCharCode(LANG[l][2])+"-"+String.fromCharCode(LANG[l][2]+0x7F)+" .\\u200c\\u200d]+$");
-  for(var i=0;i<4&&N.length;i++){var r=await t.ask("sarvam",l,{kind:"names",lang:l,items:N.map(function(n,j){return {id:j+1,t:n}})},run);(r.items||[]).forEach(function(x){var n=N[x&&x.id-1],v=x&&typeof x.t==="string"?x.t.trim().normalize("NFC"):"";/* a word that is right is kept, only the wrong one is written letter by letter */
-    if(n&&v&&i>1){var a=n.split(" "),z=v.split(" ");if(a.length===z.length&&a.length>1)v=z.map(function(w,j){return sounds(w,LANG[l][2])===sounds(a[j],0x900)?w:spell(a[j],l)}).join(" ")}
-    if(n&&v&&re.test(v)&&v.length<=n.length*2+6&&sounds(v,LANG[l][2])===sounds(n,0x900)&&!(l==="as"&&/\u09B0/.test(v))&&!(l==="bn"&&/[\u09F0\u09F1]/.test(v)))s.pins[n]=v});N=N.filter(function(n){return !s.pins[n]})}
+ var SPELT="The name was spelled letter by letter. Check it";
+ Job.prototype.names=async function(l,run,N){var t=this,pins={},spelt={},re=new RegExp("^["+String.fromCharCode(LANG[l][2])+"-"+String.fromCharCode(LANG[l][2]+0x7F)+" .\\u200c\\u200d]+$");
+  for(var i=0;i<4&&N.length;i++){var r=await t.ask("sarvam",l,{kind:"names",lang:l,items:N.map(function(n,j){return {id:j+1,t:n}})},run);(r.items||[]).forEach(function(x){var own=false,n=N[x&&x.id-1],v=x&&typeof x.t==="string"?x.t.trim().normalize("NFC"):"";/* a word that is right is kept, only the wrong one is written letter by letter */
+    if(n&&v&&i>1){var a=n.split(" "),z=v.split(" ");if(a.length===z.length&&a.length>1)v=z.map(function(w,j){if(alike(a[j],w,l))return w;own=true;return spell(a[j],l)}).join(" ")}
+    if(n&&v&&re.test(v)&&v.length<=n.length*2+6&&alike(n,v,l)&&!(l==="as"&&/\u09B0/.test(v))&&!(l==="bn"&&/[\u09F0\u09F1]/.test(v))){pins[n]=v;if(own)spelt[n]=1}});N=N.filter(function(n){return !pins[n]})}
   /* no good spelling came back: letter by letter */
-  N.forEach(function(n){s.pins[n]=spell(n,l)})};
+  N.forEach(function(n){pins[n]=spell(n,l);spelt[n]=1});return {pins:pins,spelt:spelt}};
+ /* another spelling of a name: every line that carries it follows */
+ Job.prototype.setName=function(l,n,v){var s=this.S[l],R=this.R,old=s.pins[n],k="N\u0001"+n,re=new RegExp("(?<![\\p{L}\\p{M}])"+esc(old)+"(?!\\p{M})","gu"),swap=function(x){return x.replace(re,function(){return v})};s.pins[n]=v;s.done[k]=v;delete s.need[k];
+  R.order.forEach(function(q){var u=R.U[q],a;if(u.mode==="N")return;if(q in s.done){if(s.kept[q])s.done[q]=swap(s.done[q]);else if(s.auto[q]){a=auto(R,q,l,s.pins);if(a!==null)s.done[q]=a}else if(q in s.was)s.done[q]=unlock(s.was[q],lock(u,R.names,s.pins,l).map)}else if(s.need[q]&&s.need[q].cur)s.need[q].cur=swap(s.need[q].cur)})};
  Job.prototype.ask=function(svc,l,rq,run){return this.o.lanes[svc].ask(l,rq,run).catch(function(e){if(e!==STOP&&e&&typeof e==="object")e.svc=svc;throw e})};
  function half(g){var h=Math.ceil(g.length/2);return [g.slice(0,h),g.slice(h)]}
  Job.prototype.batch=async function(l,g,run,say){var t=this,s=t.S[l],R=t.R,it=g.map(function(k,i){var x=lock(R.U[k],R.names,s.pins,l);return {id:i+1,k:k,t:x.t,map:x.map}}),mode=R.U[g[0]].mode,ro=mode==="G"?"":role(R.U[g[0]]),tone=t.o.tone;
@@ -285,7 +358,7 @@ var TR=(function(){
  /* "s" repeats how the source line starts: an answer that belongs to another line gives itself away */
  function other(s,x,it){if(typeof s!=="string")return false;var f=function(t){return t.replace(/[^\p{L}\p{M}\d]/gu,"").toLowerCase()},h=f(s).slice(0,14);if(h.length<3||f(x.t).indexOf(h)===0)return false;return it.some(function(y){return y!==x&&f(y.t).indexOf(h)===0})}
  function cand(v,map,src){if(typeof v!=="string"||!v.trim()||/[\r\n]/.test(v)||count(v,/["\u201C\u201D]/g)!==count(src,/["\u201C\u201D]/g)||count(v,/\|/g)!==count(src,/\|/g))return null;var ids=(digits(v).match(/\u27E6\s*\d+/g)||[]).map(function(x){return x.replace(/\D/g,"")});if(LK().test(v.replace(MK," "))||/[\uE000\uE001]/.test(v))return null;return bag(ids)===bag(map.map(function(x){return String(x.n)}))?unlock(v,map):null}
- Job.prototype.put=function(l,k,v,map){var s=this.S[l];s.was[k]=v;s.done[k]=unlock(v,map);delete s.need[k]};
+ Job.prototype.put=function(l,k,v,map){var s=this.S[l];map.forEach(function(m){if(m.h==="name"&&s.pins[m.x])m.to=s.pins[m.x]});s.was[k]=v;s.done[k]=unlock(v,map);delete s.need[k]};
  Job.prototype.review=async function(l,g,run,lane,say){var t=this,s=t.S[l],R=t.R,it=g.map(function(k,i){var x=lock(R.U[k],R.names,s.pins,l);return {id:i+1,k:k,t:x.t,map:x.map}});
   var ro=R.U[g[0]].mode==="G"?"":role(R.U[g[0]]),r=await t.ask(lane,l,{kind:"review",role:ro,lang:l,items:it.map(function(x){return {id:x.id,s:x.t,t:s.was[x.k]}})},run);
   if((r.bad||r.cut)&&g.length>1){await Promise.all(half(g).map(function(h){return t.review(l,h,run,lane,say)}));return}
@@ -300,11 +373,11 @@ var TR=(function(){
   var d={};g.forEach(function(k){d[k]=1});s.left=s.left.filter(function(k){return !d[k]});say()};
  Job.prototype.pct=function(l){var s=this.S[l],n=this.stages();if(s.fin)return 100;var f=s.prog?s.prog():0;if(s.stage>0)f=(s.round-1+f)/3;return Math.min(99,Math.round((s.stage+f)/(n-.2)*100))};
  /* one line again, on the person's request; stop() ends it too. true = fixed. A dead key or a stop throws, and the line stays in the list. */
- Job.prototype.retry=async function(l,k){var t=this,s=t.S[l],o=s.need[k],run=Run(t);if(!o||o.busy)return k in s.done;t.solo=t.solo||[];t.solo.push(run);o.busy=true;s.tries[k]={n:2,miss:0,why:o.why};try{await t.batch(l,[k],run,function(){})}catch(e){if(!(k in s.done))s.need[k]=o;throw e}finally{delete o.busy;t.solo.splice(t.solo.indexOf(run),1)}return k in s.done};
+ Job.prototype.retry=async function(l,k){var t=this,s=t.S[l],o=s.need[k],run=Run(t);if(!o||o.busy)return k in s.done;t.solo=t.solo||[];t.solo.push(run);o.busy=true;s.tries[k]={n:2,miss:0,why:o.why};try{var u=t.R.U[k];if(u.mode==="N"){var got=await t.names(l,run,[u.raw]);if(!got.spelt[u.raw]&&!s.kept[k])t.setName(l,u.raw,got.pins[u.raw])}else await t.batch(l,[k],run,function(){})}catch(e){if(!(k in s.done))s.need[k]=o;throw e}finally{delete o.busy;t.solo.splice(t.solo.indexOf(run),1)}return k in s.done};
  /* what a person types: only the variables, tools and shape are checked, the wording is theirs */
  Job.prototype.fix=function(l,k,text){var u=this.R.U[k],T=String(text).trim(),a=u.raw.replace(/\uE000\d+\uE001/g,"").match(LK())||[];if(!T)return "empty";if(/[\r\n]/.test(T))return "line";
   if(bag(T.match(LK())||[])!==bag(a)||bag(T.match(/\uE000\d+\uE001/g)||[])!==bag(u.raw.match(/\uE000\d+\uE001/g)||[]))return "tokens";if(count(T,/"/g)!==count(u.raw,/"/g))return "quotes";
-  var s=this.S[l];s.done[k]=T;s.kept[k]=1;delete s.need[k];return ""};
+  if(u.mode==="N")this.setName(l,u.raw,T);var s=this.S[l];s.done[k]=T;s.kept[k]=1;delete s.need[k];return ""};
  Job.prototype.keep=function(l,k){var s=this.S[l],n=s.need[k];s.done[k]=n&&n.cur||this.R.U[k].raw;s.kept[k]=1;delete s.need[k]};
  Job.prototype.ready=function(l){return !!this.S[l].fin&&!Object.keys(this.S[l].need).length};
 
@@ -331,13 +404,17 @@ var TR=(function(){
     if(count(x,/"/g)!==count(y,/"/g))bad.push(at+" quotes");if(/[\uE000\uE001]/.test(y)||count(x,/[\u27E6\u27E7]/g)!==count(y,/[\u27E6\u27E7]/g))bad.push(at+" marker left");
     var z=y.replace(TK(),"");K.forEach(function(c){z=z.split(c).join("")});if(g&&g!=="mr"&&/[\u0900-\u0963\u0970-\u097F]/.test(z))bad.push(at+" Hindi left")})});return bad}
   /* rules about Hindi itself that turn wrong word for word: the title after a name, and "always X, never Y" where the new language says X and Y the same way. Changes English rule text only; lines stay lines. */
- var SUF={ta:"அவர்களே",te:"గారు",kn:"ಅವರು",pa:"ਜੀ"},ONEFORM=/^(ta|te|kn|ml|bn|as|or)$/;
+ var SUF=FACTS.SUF,ONEFORM=/^(ta|te|kn|ml|bn|as|or)$/;
+ /* two Hindi words can become one word: a list of quoted words says each only once */
+ var LIST=/"[^"]*"(?:(?:\s*[,\/]\s*|\s+)(?:(?:or|and)\s+)?"[^"]*")+/g;
+ function once(l){return l.replace(LIST,function(m){var had={},o="";m.replace(/((?:\s*[,\/]\s*|\s+)(?:(?:or|and)\s+)?)?("[^"]*")/g,function(x,s,q){var w=q.slice(1,-1).replace(/[\s.,?!\u0964]+$/,"").trim();if(/[\u0900-\u0D7F]/.test(w)&&had[w])return "";had[w]=1;o+=(o?s||"":"")+q;return ""});return o})}
  function polish(t,g){return t.split("\n").map(function(l){
   l=l.replace(/^(#+ )Name & "[^"]*" Rule/,"$1Name Rule").replace(/Most turns use "[^"]*" alone\./,"Most turns go without the name.").replace(/WHEN you use the name, "[^"]*" is mandatory right after( it)?( \u2014 never the bare name)?\./,SUF[g]?'WHEN you use the name, "'+SUF[g]+'" is mandatory right after$1$2.':"WHEN you use the name, say it alone: no title or polite word after it.")
+   .replace(/, "no title" comes immediately after it( - never the bare name)?/,", say it alone: no title or polite word after it").replace(/([Aa])lways followed by "?no title"?/g,"$1lways said alone, no title after it").replace(/"?no title"? always follows the name/i,"The name is always said alone").replace(/"no title"/g,"no title")
    .replace(/(Am I speaking with @?\{\{[^{}]*\}\}) [^"?]*\?/g,"$1?");
   l=l.replace(/(ALWAYS ((?:"[^"]*"(?:, )?)+)\.) NEVER ((?:"[^"]*"(?:, )?)+)\./g,function(m,head,yes,no){var Y=yes.match(/"[^"]*"/g),N=no.match(/"[^"]*"/g).filter(function(x){return Y.indexOf(x)<0});return ONEFORM.test(g)||!N.length?head:head+" NEVER "+N.join(", ")+"."});
   l=l.replace(/\(((?:"[^"]*" not "[^"]*"(?:, )?)+)\)/g,function(m,x){var P=x.match(/"[^"]*" not "[^"]*"/g),K=P.filter(function(y){var q=y.split('"');return q[1].trim()!==q[3].trim()});return K.length===P.length?m:K.length?"("+K.join(", ")+")":""}).replace(/Prefer common words \./,"Prefer common words.");
-  return l.replace(/\(never ([^\s\/()]+)\/\1\)/g,"(never $1)")}).join("\n")}
+  l=once(l);return l.replace(/\(never ([^\s\/()]+)\/\1\)/g,"(never $1)")}).join("\n")}
  /* a divider needs a blank line above it, else it is an underlined heading and stays */
  function end(t){return t.replace(/(?:\r?\n[ \t]*\r?\n[ \t]*(?:-[ \t]*){3,}|\s)+$/,"")}
- return {read:read,join:join,align:align,end:end,polish:polish,line:line,audit:audit,check:check,lock:lock,unlock:unlock,Lane:Lane,Job:Job,LANG:LANG,groups:groups,role:role,sense:sense,rule:rule,asks:asks,sounds:sounds,spell:spell,spans:spans,speech:speech,tokens:tokens,kind:kind,norm:norm,langOf:langOf,loans:loans,loan:loan,tidy:tidy,parse:parse,same:same,rename:rename,TK:TK,LK:LK,IN:IN,STOP:STOP}})();
+ return {read:read,join:join,align:align,end:end,polish:polish,line:line,audit:audit,check:check,lock:lock,unlock:unlock,Lane:Lane,Job:Job,LANG:LANG,groups:groups,role:role,sense:sense,rule:rule,asks:asks,sounds:sounds,alike:alike,spell:spell,spans:spans,speech:speech,tokens:tokens,kind:kind,norm:norm,langOf:langOf,loans:loans,loan:loan,tidy:tidy,parse:parse,same:same,rename:rename,TK:TK,LK:LK,IN:IN,STOP:STOP}})();

@@ -121,7 +121,7 @@ All of these run in the **in-app browser at 1280 × 800**. Show the Browser pane
 
    Run long loops in the background and poll.
 5. **Preview chips.** With every text setting empty, the bot's preview must show a "+ Add …" chip wherever a setting is used, and no blank gaps like "and 's". Clicking a chip must focus its field, and filling it must turn the chip into the highlighted value. New text settings need a short label in `NMISSL` (NPA, `app/npa_app.js`) or `MISSL` (other bots). This applies to new bots too.
-6. **Run `tools/stabilize/check.py`** (must print OK) and `grep -ci ringg dist/index.html` (must be 0) after every build.
+6. **Run `tools/stabilize/check.py`** (must print OK; it checks the text before `tools/regress_fixes6.py`, which then changes two rules on purpose: identity 1.1 and THE EMI COUNTS) and `grep -ci ringg dist/index.html` (must be 0) after every build.
 
 ## 6. Publishing
 

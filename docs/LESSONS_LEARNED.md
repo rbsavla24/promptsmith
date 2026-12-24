@@ -242,3 +242,11 @@ The same prompt had both @{{emi_amount}} and the variable wrapped in backticks: 
 - A phrase that points at another sentence (say "A" in place of "B") must be copied from the translated sentence, not translated separately, or the two stop matching.
 - Rules about Hindi itself turn wrong when only their quoted words are translated: "ALWAYS रही हूँ, NEVER रहा हूँ" became the same Tamil words on both sides, and "जी after the name" became "yes after the name". The export rewrites these; read the rule lines of an export, not only the spoken ones.
 - Result sections on the Translate page fold like the live view: first one open, the rest closed, and they stay as the user left them.
+- Independent test of 24 Dec 2026 (14 bots, 532 findings): a word filter needs both lists. The first OTP check passed its own tests and still missed 28 of 53 ways to ask and blocked harmless "type your PIN" steps. Test with lines written by someone else, in Hindi, Hinglish and English, for both "must stop" and "must allow" (`tests/bots/steps.js`).
+- When a rule changes in the bot, change it in the FAQs, the closes, the sample calls, their JSON records and the analyser in the same round. Each of the retests found the old rule alive in one of these.
+- "Branch only" is its own case: check the call before opening, after closing, and on the offer's last day.
+- A sample record that uses a setting's number must still be right for the smallest and largest value of that setting.
+- When adding a hook to a test copy of the page, anchor it to exact text; a wrong place looks like a fault in the page.
+- A table the bot reads from must say what to do outside its first and last row, and when the number is missing. If a live prompt has the gap, ask the owner before changing it and list the edits needed in the live prompt.
+- A new "do not do this here" case must say what it wins over. The under-91-days rule was clear on its own, yet FAQs, the payment-link path and the settlement line still gave the amount. Search for every line that speaks an amount, a count or sends a link.
+- A word that means "yes" can also be a verb (Marathi हो, Assamese হয়, Punjabi ਹਾਂ). Test the clean-up on questions as well as statements.

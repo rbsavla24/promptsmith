@@ -11,7 +11,7 @@ function Mock(clock,o){o=o||{};var r=rng(o.seed||1),me=this;me.calls=[];me.fault
   var hit=function(p,name){if(o.f&&r()<p*o.f){me.faults[name]=(me.faults[name]||0)+1;return true}return false};
   if(hit(.03,'429'))return {status:429,after:3};if(hit(.03,'500'))return {status:500};if(hit(.02,'net'))throw Error('net');if(hit(.02,'refused'))return {status:200,refused:true,text:''};if(hit(.02,'400'))return {status:400,msg:'x'};
   var it;if(rq.kind==='review')it=rq.items.filter(function(){return r()<(o.edits||0)}).map(function(x){return {id:x.id,why:'stiff',must:r()<.3,t:hit(.3,'bad review')?x.s:x.t}});
-  else it=rq.items.map(function(x){var t=rq.kind==='rules'?fakeG(x.t,rq.lang):fake(x.t,rq.lang);return {id:x.id,s:x.t.slice(0,12),t:t}});
+  else it=rq.items.map(function(x){var t=rq.kind==='rules'?fakeG(x.t,rq.lang):rq.kind==='names'?TR.spell(x.t,rq.lang):fake(x.t,rq.lang);return {id:x.id,s:x.t.slice(0,12),t:t}});
   if(rq.kind!=='review'&&rq.kind!=='names')it.forEach(function(x,i){var src=rq.items[i].t;
    if(hit(.02,'marker dropped')&&/⟦/.test(x.t))x.t=x.t.replace(/⟦[^⟧]*⟧/,'');if(hit(.02,'marker doubled'))x.t=x.t.replace(/(⟦[^⟧]*⟧)/,'$1$1');if(hit(.02,'left as is'))x.t=src;if(hit(.01,'empty'))x.t='';if(hit(.01,'line break'))x.t+='\nmore';if(hit(.01,'note'))x.t+=' (Note: "polite")';if(hit(.01,'cut'))x.t=x.t.slice(0,x.t.length/6);if(hit(.01,'extra variable'))x.t+=' @{{emi_amount}}'});
   if(it.length>1&&hit(.04,'swapped')){var a=it[0];it[0]={id:a.id,s:it[1].s,t:it[1].t};it[1]={id:it[1].id,s:a.s,t:a.t}}if(hit(.05,'missing'))it.pop();if(hit(.04,'twice')&&it.length)it.push({id:it[0].id,s:it[0].s,t:it[0].t+' x'});if(hit(.04,'unknown id'))it.push({id:999,s:'',t:'x'});

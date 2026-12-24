@@ -310,7 +310,7 @@ function drawForm(){var v=V[S.v],pdm=v.fam==="PDM",pay=v.pane==="paynow",b,h="";
  if(pay)b+=ocard("paynowlock","Payment link on the call","Always on for this starting point",{forceOn:true,dis:true});
  else if(!pdm)b+=ocard("link","Payment link","Sent during the call by SMS or WhatsApp")+ocard("branch","Branch","Pay at the nearest branch");
  b+=ocard("app","Client app",pdm?"See EMI details in the client’s app":"Pay right away in the client’s app")+'</div>';
- if(S.link||pay)b+=reveal("link",'<div class="sub-panel"><h3>Payment link</h3>'+seg("lc","Send the link by","",[["SMS","SMS"],["WhatsApp","WhatsApp"],["BOTH","Both"]])+seg("journey","After the customer taps the link","",[["default","Standard payment page"],["custom","The client’s own journey"]])+(S.journey==="custom"?'<div class="fields" style="grid-template-columns:1fr">'+area("jsteps","Steps in the client’s journey","1. Open the link — the UPI app opens\n2. Enter your PIN and confirm","One step per line. The bot walks the customer through these, waiting after each.")+'</div>':'')+'</div>');
+ if(S.link||pay)b+=reveal("link",'<div class="sub-panel"><h3>Payment link</h3>'+seg("lc","Send the link by","",[["SMS","SMS"],["WhatsApp","WhatsApp"],["BOTH","Both"]])+seg("journey","After the customer taps the link","",[["default","Standard payment page"],["custom","The client’s own journey"]])+(S.journey==="custom"?'<div class="fields" style="grid-template-columns:1fr">'+area("jsteps","Steps in the client’s journey","1. Open the link — the UPI app opens\n2. Enter your PIN and confirm","One step per line. The bot walks the customer through these, waiting after each. Never ask for a PIN, OTP, CVV or password — the customer types those themselves.")+'</div>':'')+'</div>');
  if(S.branch&&!pdm)b+=reveal("branch",'<div class="sub-panel"><h3>Branch hours</h3><div class="fields" style="margin-top:10px"><div class="field"><label for="bo">Opens at</label><select id="bo" data-s="bo" aria-describedby="hrsSpk">'+hopts(8,13)+'</select></div><div class="field"><label for="bc">Closes at</label><select id="bc" data-s="bc" aria-describedby="hrsSpk">'+hopts(12,19)+'</select></div></div><p class="help" id="hrsSpk" aria-live="polite"></p></div>');
  if(S.app)b+=reveal("app",'<div class="sub-panel"><div class="fields" style="margin-top:0;grid-template-columns:1fr">'+txt("appname","App name","e.g. Suraksha One","Exactly as it appears on the Play Store.")+'</div></div>');
  h+=sec("pay","Payment options",pdm&&!pay?"This is a balance reminder — the mandate debits automatically, so nothing is paid on the call. The app can still be mentioned.":pay?"The bot helps the customer pay now, on the call, with a link.":"How the customer can pay. Choose at least one.",b);
@@ -420,6 +420,8 @@ $("sdOff").onclick=function(){var k=signK;S[k]=false;delete S.signoff[k];FX.push
 /* ---- readiness ---- */
 function blockers(){var r=asm(),b=(r.blockers||[]).map(function(m){return[blockKey(m),m]});
  if(r.error&&!b.length)b.push(["sec-esc",r.error]);
+ /* the client's own steps may never ask for a secret: the same rule as the settlement bots */
+ if(S.journey==="custom"&&(S.link||V[S.v].fam==="PDM")&&window.PB_JOURNEY)PB_JOURNEY.steps(S.jsteps||"").forEach(function(x,i){if(PB_JOURNEY.issues(x).indexOf("secret")>=0)b.push(["jsteps","Steps in the client’s journey, step "+(i+1)+" asks for a PIN, OTP, CVV or password. The bot must never ask for these."])});
  return b}
 var SECOF={jsteps:"pay","sec-basics":"basics",entity:"basics",agent:"basics",entity_en:"basics",pdesc:"basics",appname:"pay","sec-pay":"pay",bc:"pay","sec-esc":"esc",sup:"esc"};
 var SECS=[["basics","Basics"],["pay","Payment options"],["beh","Call behaviour"],["esc","Escalation"]];
@@ -559,7 +561,7 @@ function plainSave(blob,name){var a=document.createElement("a");a.href=URL.creat
 function zipName(){return((S.entity_en.trim()||S.entity.trim()||S.v)).replace(/\s+/g,"_")+"_ringg.zip"}
 function drawOut(){var v=V[S.v],c=slug(S.entity_en),fam=v.fam==="PDM"?"PDM":v.fam,pend=signs(),G=[],R=asm(),FL=R.files||{},fnames=Object.keys(FL);
  var botN=c+"_"+fam+"_"+S.v+"_bot.md",anN=c+"_"+fam+"_"+S.v+"_analyzer.md";
- var JR=S.journey==="custom"?"The client’s own journey ("+S.jsteps.split(/\n/).filter(function(x){return x.trim()}).length+" steps)":"Standard payment page";
+ var JR=S.journey==="custom"?"The client’s own journey ("+(window.PB_JOURNEY?PB_JOURNEY.steps(S.jsteps):S.jsteps.split(/\n/).filter(function(x){return x.trim()})).length+" steps)":"Standard payment page";
  G.push(["Starting point",[["Bot",v.name],["Path",S.trail]]]);
  G.push(["Basics",[["Client (spoken)",S.entity],["Client (English)",S.entity_en],["Agent",S.agent],["Product",S.pdesc],["Customer name variable",S.namevar],["Name the loan product",onoff(S.spl)]]]);
  var LCS={SMS:"SMS",WhatsApp:"WhatsApp",BOTH:"WhatsApp + SMS"};

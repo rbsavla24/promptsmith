@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- **Fixes from the independent test of 24 Dec 2026** (`tools/regress_fixes6.py`, `app/translate`, page):
+  - Recover overdue EMIs, standard settings, two lines changed on purpose, so the live "NPA - Hindi" prompt needs the same edits: "बोलिये" (also "हाँ बोलिये", "बताइये", "बताओ") no longer proves identity; the EMI table runs past 420 days, and under 91 days or with no number the bot says no amount and gives the customer care number.
+  - Post Due and Broken Promise: self-harm is checked before bereavement; a coming date at month or year end is no longer called past; paying one EMI no longer promises that calls and penalty stop; 61-90 days: "will I be arrested?" gets a clear no, and Post Due 61-90 no longer mentions legal steps to a customer who refuses to talk; "Don't lock a date" (Broken Promise): `offered_date` is in the analyser's output.
+  - Pre Due: no claim of interest on penal charges; the analysers know today's date; pay on call no longer asks for balance after the EMI is paid.
+  - Client's own payment steps: every typed line is kept, with or without quote marks; a step that asks the customer to tell an OTP, PIN, CVV, password or card number stops the build.
+  - Settlement and extra discount: with the branch as the only way to pay, nobody is sent to a closed branch. Extra discount: offered only when it is more than the customer's own discount.
+  - Recover overdue EMIs with settlement on: both sample records carry the settlement keys; no "more than one EMI" reminder after a settlement is accepted. Legal: the callback line no longer tells the customer to arrange money; clear no on arrest.
+  - Translate: "जी" after a name or at the start is no longer "yes"; usual spellings of names are accepted and a name spelled by the page is shown for checking; a double-click no longer confirms Start over; Google Docs, Word and web pages paste cleanly; finished languages stay when Claude is switched on later.
+  - New tests: `tests/bots/run.sh`, `tests/translate/t9` to `t12`.
 - **Translate and Settings** (`app/translate`), two new pages. Translate turns a prompt into 10 Indian languages with Sarvam, two languages at a time, with an optional Claude review and a choice of tone; Settings holds the keys (kept 7 days in that browser only) and Day/Night. The phrases for each language and tone are built in. The theme button moved into Settings. No prompt changes in any bot.
 - Two lender names in the original builders' internal notes no longer appear in the page source; the build stops if they come back. No prompt changes.
 - Fixes from a full regression test of all 14 bots (`tools/regress_fixes.py`, last prompt step of the build; page fixes at the end of `app/build.py`). Recover overdue EMIs is unchanged at its standard settings:

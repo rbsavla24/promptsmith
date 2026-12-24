@@ -38,6 +38,8 @@ var FACTS=(function(){
  var BY={ta:"நாளன்னைக்குள்ள",te:"ఎల్లుండిలోగా",kn:"ನಾಡಿದ್ದರೊಳಗೆ",ml:"മറ്റന്നാളിനകം",mr:"परवापर्यंत",gu:"પરમદિવસ સુધીમાં",bn:"পরশুর মধ্যে",or:"ପଅରଦିନ ସୁଦ୍ଧା",pa:"ਪਰਸੋਂ ਤੱਕ",as:"পৰহিলৈকে"};
  var TODAY={ta:/இன்னைக்|இன்னிக்|இன்று/,te:/ఈరోజ|ఇవాళ|ఈ రోజ/,kn:/ಇವತ್ತ|ಇಂದು/,ml:/ഇന്ന്|ഇന്നു/,mr:/(^|\s)आज/,gu:/(^|\s)આજ(?!ુ)/,bn:/(^|\s)আজ/,or:/ଆଜି/,pa:/ਅੱਜ/,as:/(^|\s)আজি/};
  var YES={ta:"ஆமாம்|ஆமா",te:"అవును",kn:"ಹೌದು",ml:"അതെ",mr:"हो|होय",gu:"હા",bn:"হ্যাঁ",or:"ହଁ",pa:"ਹਾਂ",as:"হয়"};
+ /* the respectful word after a name (languages not listed say the name alone) | a polite "जी" that opens a sentence or fills a pause: never the word for yes */
+ var SUF={ta:"அவர்களே",te:"గారు",kn:"ಅವರು",pa:"ਜੀ"},BARE="no title",ACK={ta:"சரிங்க",te:"సరేనండి",kn:"ಸರಿ",ml:"ശരി",mr:"बरं",gu:"સારું",bn:"আচ্ছা",or:"ଆଚ୍ଛା",pa:"ਜੀ",as:"বাৰু"};
  var LEGAL={ta:/வழக்கு|கேஸ்|சட்ட|நீதிமன்ற/,te:/కేసు|కేస్|చట్ట|కోర్టు/,kn:/ಕೇಸ್|ಪ್ರಕರಣ|ಕಾನೂನು|ಕೋರ್ಟ್/,ml:/കേസ്|നിയമ|കോടതി/,mr:/केस(?![\u0900-\u0963])|खटला|कायदे|कोर्ट/,gu:/કેસ|કાયદ|કોર્ટ/,bn:/কেস|মামলা|আইন|কোর্ট/,or:/କେସ୍|ମକଦ୍ଦମା|ଆଇନ|କୋର୍ଟ/,pa:/ਕੇਸ(?![\u0A00-\u0A7F])|ਮੁਕੱਦਮ|ਕਾਨੂੰਨ|ਕੋਰਟ/,as:/গোচৰ|আইন|কেছ|মোকৰ্দমা/};
  /* "I understand": often added where the line does not say it */
  var GOT={ta:/புரி(யுது|ஞ்ச)/,te:/అర్థమ(యి|వు|ైం)/,kn:/ಅರ್ಥ(ವಾ|ಆ)/,ml:/മനസ്സിലാ/,mr:/समज(त|ल|ू)/,gu:/સમજ(ું|ી|ા)/,bn:/বুঝ(ত|ে|ি)/,or:/ବୁଝ(ୁ|ି|ପ)/,pa:/ਸਮਝ (ਰਹ|ਸਕ|ਗ)/,as:/বুজ(ি|ো)/};
@@ -48,8 +50,12 @@ var FACTS=(function(){
  /* digits said one by one: five or more in a row are a phone number */
  var RUN="(?<![\\u0900-\\u0963])(?:(?:"+HI.slice(0,10).concat(Object.keys(ALSO).slice(0,5)).sort(function(a,b){return b.length-a.length}).join("|")+")(?![\\u0900-\\u0963])[ ,]*){5,}(?<![ ,])";
  function run(s,l){return s.replace(DEV,function(w){return N[l][val(w)]})}
+ /* "जी" that is not an answer. c, from the line around it: "after" or "call" (stands after a name), "tail" (after another word), "name" (a rule about the word after the name), "open" */
+ function ji(raw,l,c){var m=/^(?:([^]*\S)(\s+))?जी(,?)([.\u0964?!]*)\s*$/.exec(raw);if(!m)return null;var e=m[3]+full(l,m[4]),w;
+  if(m[1]){if(!c&&!/^@?\{\{[^{}]+\}\}$/.test(m[1]))return null;w=c==="tail"?(l==="pa"?SUF.pa:""):l==="ta"&&c!=="call"&&!m[3]?"அவர்கள்":SUF[l];return m[1]+(w?m[2]+w:"")+e}
+  if(c==="name")return (SUF[l]||BARE)+e;return c==="open"||m[3]&&!m[4]?ACK[l]+e:null}
  /* a piece made only of numbers, half hours and future days: no service needed */
- function fixed(raw,l){if(/^\s*नहीं रहे vs नहीं है\s*$/.test(raw))return GONE[l].replace("|"," vs ");if(/[A-Za-z\uE000]/.test(raw)||!DEV.test(raw))return null;DEV.lastIndex=0;var o=full(l,raw),nfd=function(x){return x.normalize("NFD")},h=H[l].split("|"),t=nfd(raw).replace(/[\s.\u0964]+$/,"").trim();
+ function fixed(raw,l,c){var j=ji(raw,l,c);if(j!==null)return j;if(/^\s*नहीं रहे vs नहीं है\s*$/.test(raw))return GONE[l].replace("|"," vs ");if(/[A-Za-z\uE000]/.test(raw)||!DEV.test(raw))return null;DEV.lastIndex=0;var o=full(l,raw),nfd=function(x){return x.normalize("NFD")},h=H[l].split("|"),t=nfd(raw).replace(/[\s.\u0964]+$/,"").trim();
   var g=GONE[l].split("|"),tail=/[.\u0964]\s*$/.test(raw)?full(l,raw.trim().slice(-1)):"";if(/^((?:वो|वे|अब|अभी) )*नहीं रह[ेीा]$/.test(t))return g[0]+tail;if(t==="जी")return (l==="ta"?"ஆமா":YES[l].split("|")[0])+tail;if(t===nfd("रखता हूँ"))return HANG[l]+tail;if(t===nfd("मामला आगे बढ़ सकता है"))return NEXT[l]+tail;
   var oc=/^(\S+) बजे$/.exec(t),on=oc?val(oc[1]):-1;if(on>1&&h[7])return N[l][on]+h[7]+tail;if(on===1&&ONE[l]&&l!=="te")return ONE[l]+h[7]+tail;
   for(var i=0;i<HK.length;i++)if(t===nfd(HK[i])||t===nfd(HK[i]+" बजे"))return h[i]+(/बजे/.test(raw)?h[7]:"")+(/[.\u0964]\s*$/.test(raw)?full(l,raw.trim().slice(-1)):"");
@@ -59,4 +65,4 @@ var FACTS=(function(){
  /* the words of a line that have one right answer, sent along with it */
  function use(s,l){var o={};(s.match(DEV)||[]).forEach(function(w){var n=val(w);if(n>1&&w!=="दो"||w==="दो"&&/दो (मिनट|दिन|बजे|तारीख|second|हफ्त|बार)|एक-दो/.test(s))o[w]=N[l][n]});if(/रखता हूँ/.test(s))o["रखता हूँ"]=HANG[l];if(MONTH.test(s))o["एक"]=N[l][1];if(s.normalize("NFD").indexOf("मामला आगे बढ़ सकता है".normalize("NFD"))>=0)o["मामला आगे बढ़ सकता है"]=NEXT[l];if(/परसों/.test(s)&&!PAST.test(s))o[/परसों तक/.test(s)?"परसों तक":"परसों"]=/परसों तक/.test(s)?BY[l]:D[l][2];if(/कल/.test(s)&&/(^|[^\u0900-\u0963])कल(?![\u0900-\u0963])/.test(s)&&!PAST.test(s))o["कल"]=D[l][1];return o}
  var PAST=/(^|\s)(था|थी|थे|आया|आयी|किया|गया|गयी|हुआ|हुई|बोला|कहा)(?=[\s,.?\u0964]|$)/;
- return {num:N,run:run,RUN:RUN,fixed:fixed,words:words,use:use,D:D,SEND:SEND,DAY:DAY,SIR:SIR,JI:JI,CALL:CALL,GONE:GONE,TODAY:TODAY,YES:YES,NEXT:NEXT,LEGAL:LEGAL,GOT:GOT,PAST:PAST,val:val,full:full}})();
+ return {num:N,run:run,RUN:RUN,fixed:fixed,words:words,use:use,D:D,SEND:SEND,DAY:DAY,SIR:SIR,JI:JI,CALL:CALL,SUF:SUF,BARE:BARE,ACK:ACK,GONE:GONE,TODAY:TODAY,YES:YES,NEXT:NEXT,LEGAL:LEGAL,GOT:GOT,PAST:PAST,val:val,full:full}})();

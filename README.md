@@ -11,6 +11,7 @@ Pick the kind of call, fill in the client's details, choose how the bot should b
 2. Double-click it. It runs in any browser — no install, no server. Building bots works fully offline; only **Translate** needs the internet.
 3. Open a bot from the home page (grouped by loan life cycle: Pre Due → Post Due → Post Due – Broken Promise to Pay → NPA / Settlements), or press **Start a new bot** and answer a few questions.
 4. Fill in **Basics → Payment options → Call behaviour → Escalation**. The live preview shows exactly what changes in the bot and the analyzer as you go.
+   The client's own payment steps: every line you type becomes one step, and a step that asks the customer to tell an OTP, PIN, CVV, password or card number stops the build.
 5. **Review & build** → **Files**:
    - **Magic Port ZIP** — the full bot for the PromptPort plugin's Magic Port import (checked with v5.9.6; a full migration runs on 2-field bots, 5-field bots take the prompt files only), in the plugin's own export format: the 5 prompt files, `magicport.json` (variables — every one the prompt uses plus `client_loan_id` — languages, post-call analysis prompt and keys) and `README-magicport.txt`. Recover overdue EMIs and Settle in one or two payments also carry the live on-call `send_payment_link` tool (only when the prompt can send the link; Authorization is the placeholder `Basic <base_64>`) and the webhook. Pre-call tools are never included; add them in the dashboard.
    - **Analyser Variables** — the post-call analysis keys on their own, as a ZIP with `post-call-analysis-keys.json` (PromptPort keys-export format) or copied as JSON.
@@ -60,7 +61,7 @@ Every bot's prompt wording is proven identical to the builder it came from, apar
    - loan product sent by your system on each call, or the same typed text for every call;
    - customer-care number and hours; the bot reads the number in the language of the call (Hindi digit by digit, English with double / triple).
 
-   The defaults give the live text word for word. Every setting below changes the prompt and the analyser together (area modules in `tools/stabilize/`, applied in order values → rules → pay → settle → say), in 8 groups:
+   The defaults give the live text word for word, except two rules changed on 24 Dec 2026: "बोलिये" is not a yes to the identity question, and the EMI table covers every number of days overdue (under 91 days or missing: no count, no amount, customer care). Every setting below changes the prompt and the analyser together (area modules in `tools/stabilize/`, applied in order values → rules → pay → settle → say), in 8 groups:
    - **Company and bot** — company names, bot's name, voice, recording line.
    - **Customer care** — number and hours, where unanswerable questions go (branch or care, care only, branch only), branch timings (never, or opening / closing time and days).
    - **Customer data** — name variable, loan product, credit-bureau word and its script.
@@ -97,7 +98,7 @@ tools/regress_fixes*.py  fixes from the five-round regression test of all 14 bot
 app/                  UI code; build.py assembles dist/index.html
 design/               approved design system (tokens, components, rules)
 spec/                 forms and flows extracted from the source builders
-tests/                parity tests (vs originals) and end-to-end tests (dist)
+tests/                parity tests (vs originals) and end-to-end tests (dist); bots/run.sh and translate/run.sh run on a Mac without node
 ```
 
 ## Develop
