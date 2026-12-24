@@ -261,5 +261,5 @@ The same prompt had both @{{emi_amount}} and the variable wrapped in backticks: 
 - "One day before" rules need their own words for the day before and the day itself.
 - Don't add facts nobody gave: branches shut on Sundays, or a bot that knows the time.
 - A new CSS class can already mean something on the page ("skip" is the hidden skip link). The text was in the page but not on the screen: look at a picture, don't only read the text.
-- A status that is shown in a step list disappears when the list does. Ask what the person sees after the job ends.
+- Show a status only where it was asked for. SKIPPED belongs in the step list during the run; an extra row on the finished screen was not wanted and had to be removed.
 - The writer's own test set always looks perfect. Lines by another tester found 39 wrong answers accepted where the writer's set found none.

@@ -7,7 +7,7 @@
   - NPA: digits are read out only for the number the client's label names; "no settlement" no longer refers to the team; a smaller discount asked for is not answered with a bigger one; link claims only after sending; last day of the offer; reminders only at a time the customer gives, else the next morning; one end date and a correct minimum for an earlier last payment day in Recover overdue EMIs (default text unchanged).
   - Translate: numbers in words, half hours, months, the day, link sent or sending, and who calls whom are compared in all 10 languages.
   - Translate: a line kept as is no longer blocks the download when its words also stand after "in place of"; amounts that come back in digits are written in words.
-- **Translate: Claude is skipped when its key can't be used** (wrong, expired, no credit left or spending limit reached). The translation goes on to the final check and the Claude review row shows SKIPPED in red, also after the language is finished.
+- **Translate: Claude is skipped when its key can't be used** (wrong, expired, no credit left or spending limit reached). The translation goes on to the final check and the Claude review row shows SKIPPED in red in the step list.
 - **Safety and privacy fixes** (`tools/regress_fixes7.py`, page, `app/translate`), from the test of 24 Dec 2026:
   - Post Due and Broken Promise: the self-harm line no longer mentions payment. A yes to the identity question is taken back when the person turns out to be someone else, a new voice comes on or the phone is passed; the analysers count only what the real customer said.
   - Pre Due: before identity is confirmed, illness, hospital and accident lines no longer mention the EMI or balance.
