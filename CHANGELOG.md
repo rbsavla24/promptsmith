@@ -1,6 +1,11 @@
 # Changelog
 
 ## Unreleased
+- **Recover overdue EMIs: four approved changes to the live wording** (`tools/regress_fixes9_npa.py`). The live bot needs the same edits by hand.
+  - The minimum is worked out to the month's last day, not the last payment day (3 in 100 cases asked for one EMI too few).
+  - When the safe date has passed, nothing is promised for this month's report.
+  - Before identity: "a personal matter", never an account; the do-not-call, bot, number and instructions answers follow the same rule.
+  - No promise about when calls or visits stop, in any line.
 - **Wrong promises and facts** (`tools/regress_fixes8_pdm.py`, `_due.py`, `_npa.py`, page, `app/translate`), from the test of 24 Dec 2026:
   - Post Due and Broken Promise: no day is promised for a supervisor call; cash is offered only when a cash way is on; a home pickup is a noted request with the amount to keep ready, never a promised time; a closed branch is not asked for today; a link that went to a wrong number is dropped; a total over several EMIs is explained as such; a field visit "may" happen; the customer's latest choice of how to pay decides. The final refusal of the Post Due bots sends the link, as Broken Promise does.
   - Pre Due: no bounce warning without auto-debit; "due date" in place of "बकाया तारीख"; rules for a due date that is tomorrow or today; a wrong WhatsApp number gets no more links; the hardship line offers the supervisor callback when chosen; the app card of the pay-on-call bots says "Pay right away".

@@ -263,3 +263,4 @@ The same prompt had both @{{emi_amount}} and the variable wrapped in backticks: 
 - A new CSS class can already mean something on the page ("skip" is the hidden skip link). The text was in the page but not on the screen: look at a picture, don't only read the text.
 - Show a status only where it was asked for. SKIPPED belongs in the step list during the run; an extra row on the finished screen was not wanted and had to be removed.
 - The writer's own test set always looks perfect. Lines by another tester found 39 wrong answers accepted where the writer's set found none.
+- Changing one rule is not enough: search the whole bot for every other line with the same idea. The four approved Recover overdue EMIs lines needed ten more edits in examples, FAQs and the "may say" list.
