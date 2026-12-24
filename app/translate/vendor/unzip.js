@@ -284,6 +284,7 @@
         : "The zip looks damaged — its files couldn't be read. Re-export or re-zip it and try again.");
     }
     out.skipped = skipped;
+    out.broken = e < count;   // the file list ends early: some files have no name to show
     return out;
   }
 

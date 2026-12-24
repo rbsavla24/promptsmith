@@ -1,6 +1,18 @@
 # Changelog
 
 ## Unreleased
+- **Lost work and wrong setups** (page, `app/translate`), 27 problems from the test of 24 Dec 2026:
+  - Leaving a changed setup (Change, logo, another bot, loading a file) needs a second click; reload and closing use the browser's warning. Only the Bot-Config counts as saved. The browser's Back and Forward move inside PromptSmith and keep what was typed.
+  - The second click of a double-click never acts on another control or on a new screen.
+  - An emptied field the bot needs is named and stops the build. The reason for a wrong value stands under its field. Support, care and helpline numbers share one check: one number, never silently changed.
+  - Own payment steps split only at line breaks; typed step numbers are not numbered again. Spaces around typed text are trimmed.
+  - Older Recover overdue EMIs files keep their choices, or the message names what could not be carried over.
+  - Translate, ZIP: unreadable or unused files are named; two copies of a part, or the prompt twice, load nothing.
+  - Translate, paste: Word lists, line breaks, indentation, checkboxes, images and comments stay; untouched lines come back exactly.
+  - Translate, Hindi in English letters: short and mixed lines are translated whole, unclear ones go to "Needs you".
+  - Translate, services: a run stops after 4 minutes of silence, when answers can't be used, or when fewer than 10 answers come in 20 minutes with mostly failures. Good lines stay and Continue goes on. Claude is also skipped at its monthly cap.
+  - Translate, edits: a wording the finished file can't hold is refused beside the line; typed wording survives a Retry.
+- **Settings:** the gear closes Settings on a second click and returns to the page it was opened from.
 - **Recover overdue EMIs: four approved changes to the live wording** (`tools/regress_fixes9_npa.py`). The live bot needs the same edits by hand.
   - The minimum is worked out to the month's last day, not the last payment day (3 in 100 cases asked for one EMI too few).
   - When the safe date has passed, nothing is promised for this month's report.

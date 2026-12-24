@@ -1,0 +1,39 @@
+/* paste box: Word lists, text that keeps its line breaks, and untouched lines after an edit. The page's own code, on the small DOM. */
+load('lib.js');load('dom.js');window=globalThis;DOMParser=DOM.Parser;document={implementation:{createHTMLDocument:function(){return DOM.parse('')}}};
+NodeFilter={SHOW_TEXT:4};if(typeof URL==='undefined')URL=function(u){var m=/^([a-z][a-z0-9+.-]*:)/i.exec(u);if(!m)throw Error('url');this.protocol=m[1]};
+(function(){var d=DOM.parse(''),D=Object.getPrototypeOf(d),q=D.querySelectorAll;D.createTreeWalker=function(r){var o=[],i=0;(function w(n){n.childNodes.forEach(function(c){if(c.nodeType===3)o.push(c);w(c)})})(r);return {nextNode:function(){return o[i++]||null}}};
+ D.createDocumentFragment=function(){var k=[];return {frag:k,appendChild:function(c){k.push(c)}}};D.replaceChild=function(n,o){var t=this;if(n.frag)n.frag.forEach(function(c){t.insertBefore(c,o)});else t.insertBefore(n,o);return t.removeChild(o)};D.removeAttribute=function(k){this.attributes=this.attributes.filter(function(a){return a.name!==k})};
+ var c=D.closest;D.closest=function(s){if(/data-type="mention"/.test(s)){for(var n=this;n&&n.nodeType===1;n=n.parentNode)if(n.getAttribute('data-type')==='mention')return n;return null}return c.call(this,s)};
+ Object.defineProperty(D,'textContent',{get:Object.getOwnPropertyDescriptor(D,'textContent').get,set:function(v){this.childNodes=[];this.appendChild(this.ownerDocument.createTextNode(v))}});
+ if(!Object.getOwnPropertyDescriptor(D,'innerHTML').set){}})();
+['vendor/marked.min','vendor/turndown','vendor/turndown-plugin-gfm','vendor/extract','rich','md'].forEach(function(n){load(ROOT+'app/translate/'+n+'.js')});if(!window.marked)window.marked=marked;
+var W=function(l,n,k,t,f){return '<p class=MsoListParagraphCxSpMiddle style=\'text-indent:-.25in;mso-list:l'+(f||0)+' level'+l+' lfo1\'><![if !supportLists]><span style=\'font-family:Symbol;mso-list:Ignore\'>'+n+'<span style=\'font:7.0pt "Times New Roman"\'>&nbsp;&nbsp;&nbsp;&nbsp; </span></span><![endif]>'+t+'<o:p></o:p></p>\n\n'};
+function md(h,t){return MD.fromClip(h,t||'')}function eq(h,want,n,t){var x=md(h,t);ok(x===want,n,JSON.stringify(x))}
+eq(W(1,'·',0,'पहला')+W(1,'·',0,'दूसरा'),'- पहला\n- दूसरा','Word bullets');
+eq('<p class=MsoNormal>ऊपर</p>'+W(1,'1.',0,'एक')+W(1,'2.',0,'दो')+'<p class=MsoNormal>नीचे</p>','ऊपर\n\n1. एक\n2. दो\n\nनीचे','Word numbers');
+eq(W(1,'·',0,'क')+W(2,'o',0,'ख')+W(3,'§',0,'ग')+W(2,'o',0,'घ')+W(1,'·',0,'<b>च</b> छ'),'- क\n    - ख\n        - ग\n    - घ\n- **च** छ','Word levels');
+eq(W(1,'1.',0,'क')+W(2,'a.',0,'ख')+W(2,'b.',0,'ग')+W(1,'2.',0,'घ'),'1. क\n    1. ख\n    2. ग\n2. घ','Word numbered levels');
+eq(W(1,'1.',0,'क')+'<p class=MsoNormal>बीच</p>'+W(1,'2.',0,'ख'),'1. क\n\nबीच\n\n2. ख','a Word list that goes on after a paragraph');
+eq('<p style="mso-list:none">सादा</p>','सादा','not a list');eq('<h1 style=\'mso-list:l0 level1 lfo1\'>Objective</h1><p>काम</p>','# Objective\n\nकाम','Word heading stays a heading');
+/* kept line breaks */
+var P3='पहला वाक्य\nदूसरा वाक्य\n\nतीसरा वाक्य';['white-space: pre-wrap','white-space:pre-line','white-space-collapse: preserve; text-wrap: wrap'].forEach(function(s){eq('<div><p style="'+s+'">'+P3+'</p></div>',P3,'breaks: '+s)});
+eq('<div style="white-space: pre-wrap;">'+P3+'</div>',P3,'plain text is used',P3);eq('<p>एक\nदो</p>','एक दो','a normal page still joins');eq('<div style="white-space:pre-wrap"><p style="white-space:normal">एक\nदो</p></div>','एक दो','switched back to normal');
+eq('<div style="white-space:pre-wrap">\n<p>एक</p>\n<p>दो</p>\n</div>','एक\n\nदो','space between blocks is not text');eq('<h2>शीर्षक</h2><p style="white-space:pre-wrap">एक\nदो <b>तीन</b>\n</p>','## शीर्षक\n\nएक\nदो **तीन**','breaks beside formatting');
+var VS='<meta charset=\'utf-8\'><div style="color: #ccc;font-family: Menlo, Monaco, \'Courier New\', monospace;font-weight: normal;white-space: pre;"><div><span style="color:#c5f;font-weight: bold;">def</span><span> f():</span></div><div><span>    नमस्ते</span></div><br><div><span>x = 1</span></div></div>',VT='def f():\n    नमस्ते\n\nx = 1';eq(VS,VT,'code editor',VT);
+eq('<p style="white-space:pre-wrap">एक <b>दो</b>\n  तीन</p>','एक **दो**\n  तीन','indentation beside formatting','एक दो\n  तीन');
+/* edits: h = the box, changed by f */
+var conv=function(h){return window.PPExtract.toMarkdown(h,{html:true})};
+function ed(src,a,b,want,n){var h=RICH(src),h2=h.split(a).join(b);ok(h2!==h||a===b,n+': edit reached the box',h);var x=MD.weave(conv(h2),src,conv);ok(x===want,n,JSON.stringify(x)+' FROM '+JSON.stringify(conv(h2)))}
+var A='देखिए ![चित्र](https://x.com/y.png) यह बात\n\n- [ ] पहला काम\n- [x] दूसरा काम\n\n<!-- नोट -->\n\nपहले <!-- गुप्त --> बाद\n\nअंत';
+ed(A,'','',A,'nothing changed');ed(A,'अंत','अंत जी',A+' जी','one word at the end');ed(A,'पहला काम','पहला बड़ा काम',A.replace('पहला काम','पहला बड़ा काम'),'an edited task keeps its box');ed(A,'यह बात','यह नई बात',A.replace('यह बात','यह नई बात'),'an edited line keeps its picture');ed(A,'बाद','बाद में',A.replace('बाद','बाद में'),'an edited line keeps its comment');
+ed(A,'<p>अंत</p>','',A.replace('\n\nअंत',''),'a removed line is gone');ed(A,'<p>अंत</p>','<p>नया</p><p>अंत</p>',A.replace('अंत','नया\n\nअंत'),'a new line');
+var B='# Objective\n* एक\n  * दो [ ]\n  * [x] तीन\n* चार\n\n\n1) क\n2) ख\n\n| a | b |\n|---|:-:|\n| १ | २ |\n\n```\n  कोड <!-- x -->\n```\nअंत\\_में  \nखत्म\n';
+ed(B,'चार','पाँच',B.replace('चार','पाँच'),'other styles of Markdown stay');ed(B,'<li>चार','<li>नया</li><li>चार',B.replace('* चार','* नया\n* चार'),'a new item follows the list around it');ed(B,'खत्म','खत्म जी',B.replace('खत्म','खत्म जी'),'last line');ed(B,'१','५',B.replace('| १ | २ |','| ५ | २ |'),'a table cell');
+var C='1. [ ] क\n2. [x] ख\n3. [ ] ग';ed(C,'<li> ख','<li>नया</li><li> ख','1. [ ] क\n2. नया\n3. [x] ख\n4. [ ] ग','numbers move on, boxes stay');
+/* everything at once */
+var Q=['# Objective','','See ![chart](https://x.example/y.png "t") first.','','<!-- a note for the team -->','','- [ ] Call the customer','- [x] Read the file','    - [ ] Inner task','','Before <!-- hidden --> after.','','1. Step one','2. Step two','','| Plan | Days |','| --- | :-: |','| A | 5 |','','Use @{{customer_name}} and @||send_link||.','Two spaces at the end  ','of this line.','','* Star bullet','+ Plus bullet','','```','code   stays','```','','[Link](https://x.example/a_b) and 5*3 and a_b_c and <b>tag</b>.','','- "नमस्ते जी"','','Last line here.','','<!--','many','lines','-->','','# FAQs','','Who is calling?','![](data:image/png;base64,iVBORw0KGgo=)','- [X] Capital box'].join('\n');
+ed(Q,'Last line here.','Last line hereX.',Q.replace('here.','hereX.'),'one letter, everything else as pasted');ed(Q,'Call the customer','Call the customer today',Q.replace('Call the customer','Call the customer today'),'the box stays with its line');ed(Q,'Who is calling?','Who is calling now?',Q.replace('calling?','calling now?'),'another section');ed(Q,'Before','Before and',Q.replace('Before','Before and'),'beside a comment');ed(Q,' first.',' first now.',Q.replace(' first.',' first now.'),'beside a picture');ed(Q,'>Plan','>Plans',Q.replace('Plan','Plans'),'in a table');
+/* all 14 bots: one word changed somewhere, everything else byte for byte */
+var R0=rng(7),miss=[],n=0;IDS.forEach(function(id){var s=BOT(id).split('\n'),st=Math.floor(R0()*Math.max(1,s.length-60)),src=s.slice(st,st+60).join('\n').trim(),L=src.split('\n');L.splice(20,0,'','- [ ] XQA एक','- [x] XQB दो','','<!-- XQC -->','','![XQD](https://x.co/a.png)','','XQE तीन','');src=L.join('\n');
+ var x=MD.weave(conv(RICH(src).replace('XQE तीन','XQE चार')),src,conv);n++;if(x!==src.replace('XQE तीन','XQE चार'))miss.push(id+' '+(x===null?'null':(function(){var a=x.split('\n'),b=src.split('\n');for(var i=0;i<a.length;i++)if(a[i]!==b[i]&&!/XQE/.test(b[i]))return JSON.stringify([b[i],a[i]])})()))});ok(!miss.length&&n===14,'14 bots keep every other line',miss.join(' | '));
+done('paste 2');

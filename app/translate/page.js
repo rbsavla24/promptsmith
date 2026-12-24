@@ -50,7 +50,7 @@ function leaveTo(v){if(view===v)return;if(!(v==="tr"&&view==="set"))from[v]={v:v
 function back(v){var f=from[v]||{v:"home",y:0};if(f.v===v||f.v==="tr"&&v==="tr")f={v:"home",y:0};show(f.v);window.scrollTo({top:f.y,behavior:"instant"})}
 function open(){leaveTo("tr")}function openSet(){leaveTo("set")}
 trShow=function(v){[["tr","trBtn"],["set","setBtn"]].forEach(function(x){if(v===x[0])$(x[1]).setAttribute("aria-current","page");else $(x[1]).removeAttribute("aria-current")});RT.hide();if(v==="tr"){$("trBack").hidden=!from.tr||from.tr.v==="home";expire();render()}if(v==="set"){drawSvc();night()}bar()};
-$("trBtn").onclick=open;$("setBtn").onclick=openSet;$("setBack").onclick=function(){back("set")};$("trBack").onclick=function(){back("tr")};
+$("trBtn").onclick=open;$("setBtn").onclick=function(e){if(view!=="set")openSet();else if(e.detail<2)back("set")};$("setBack").onclick=function(){back("set")};$("trBack").onclick=function(){back("tr")};
 
 /* ---- settings ---- */
 $("setBack").innerHTML=$("trBack").innerHTML=tic("back")+"Back";$("thD").innerHTML=tic("sun")+"Day";$("thN").innerHTML=tic("moon")+"Night";
@@ -88,7 +88,7 @@ function tok(s){return esc(s).replace(TOKR,function(m){return '<span class="tr-t
 function hi(s,p,all){if(all)return '<span class="tr-hi">'+tok(s)+'</span>';return p?s.split(p).map(tok).join('<span class="tr-hi">'+esc(p)+'</span>'):tok(s)}
 function render(){keepTyped();readBox();if(st.lost&&st.phase==="load"&&!st.bot){err($("mdErr"),"Part of this text couldn’t be read safely. Undo the last edit and try again.");bar();return}var y=$("trPaste")?$("trPaste").scrollTop:0;$("trBody").innerHTML=st.phase==="load"?loadView():workView();if($("trPaste")){RT.set($("trPaste"),st.text);$("trPaste").scrollTop=y}RT.hide();putTyped();navTo();bar()}
 function loadView(){var n=picked().length,all=n===L.length;
- var left=st.bot?'<div class="tr-ch"><h2>Prompt</h2><button class="btn quiet sm" data-a="unload">Change</button></div><div class="tr-bot">'+tic("file")+'<b>'+esc(st.bot)+'</b>'+(st.kind?'<span class="kind">'+st.kind+'</span>':"")+'</div><ul class="tr-files">'+st.files.map(function(f){return '<li'+(f.miss?' class="no"':"")+'>'+tic(f.miss?"alert":"check")+esc(f.n)+(f.miss?"<em>Empty</em>":"")+"</li>"}).join("")+'</ul>'
+ var left=st.bot?'<div class="tr-ch"><h2>Prompt</h2><button class="btn quiet sm" data-a="unload">Change</button></div><div class="tr-bot">'+tic("file")+'<b>'+esc(st.bot)+'</b>'+(st.kind?'<span class="kind">'+st.kind+'</span>':"")+'</div><ul class="tr-files">'+st.files.map(function(f){return '<li'+(f.miss?' class="no"':"")+'>'+tic(f.miss?"alert":"check")+esc(f.n)+(f.miss?"<em>"+(f.why||"Empty")+"</em>":"")+"</li>"}).join("")+'</ul>'
  :'<div class="tr-ch"><h2>Prompt</h2><div class="tabs" role="tablist" aria-label="How to load the prompt"><button role="tab" data-a="mode" data-v="zip" aria-selected="'+(st.mode==="zip")+'">Files</button><button role="tab" data-a="mode" data-v="paste" aria-selected="'+(st.mode==="paste")+'">Paste</button></div></div>'+(st.mode==="zip"?'<div class="tr-drop" id="trDrop">'+tic("up")+'<b>Drop your files here</b><small>.md files, or a 5-bucket, 2-bucket or Magic Port ZIP</small><button class="btn quiet" data-a="load">Choose files</button><input type="file" id="trFile" accept=".zip,.md,.markdown,.txt" multiple hidden></div><div class="help err" id="mdErr" role="alert" hidden></div>':'<div id="trPaste" class="tr-rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Paste the text" data-ph="Paste a prompt, or any text to translate" spellcheck="false"></div><div class="help err" id="mdErr" role="alert" hidden></div><div class="tr-pasteact"><button class="btn quiet" data-a="use">Use this text</button></div>');
  return '<div class="tr-load"><section class="card tr-card">'+left+'</section><section class="card tr-card"><div class="tr-ch"><h2>Languages</h2><button class="tr-all" role="checkbox" aria-checked="'+(all?"true":n?"mixed":"false")+'" data-a="all"><span class="box">'+(n&&!all?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"><path d="M6 12h12"/></svg>':tic("check"))+'</span>Select all</button></div><div class="tr-langs">'+L.map(function(x){var on=!!st.sel[x[2]];return '<label class="ocard'+(on?" on":"")+'"><input type="checkbox" data-l="'+x[2]+'"'+(on?" checked":"")+'><span class="box">'+tic("check")+'</span><span><b>'+x[0]+'</b><small>'+x[1]+'</small></span></label>'}).join("")+'</div></section></div>'+toneCard()}
 /* ---- working ---- */
@@ -118,7 +118,9 @@ function inner(c,k,v){var u=job.R.U[k],D=job.S[c].done,ok=true,at=0;u.raw.replac
 function sect(fi,sec){var n=job.R.doc[fi].name.replace(/\.[^.]+$/,""),k=MD.which(n);if(k<0&&sec)k=MD.which(sec.replace(/[*_`]+/g,""));return k<0?n.replace(/[_]+/g," ").replace(/^\d+ /,""):MD.T[k]}
 function secOf(k){var a=job.R.U[k].at[0];return sect(a[0],job.R.doc[a[0]].L[a[1]].sec)}
 function tooks(s){return (s.match(TR.LK())||[]).join(" ")}
-function lineRow(c,k){var i=job.R.order.indexOf(k),ed=st.edit[c]===i,s=src(k),t=out(c,k);return '<div class="tr-row" data-i="'+i+'"><div class="tr-line">'+pair(tok(s),tok(t),c,s)+(ed?'':'<button class="btn quiet sm" data-a="edit">'+tic("edit")+'Edit</button>')+'</div>'+(ed?'<div class="tr-edit"><label for="trEd'+i+'">'+lang(c)[0]+' translation</label><textarea id="trEd'+i+'" rows="2">'+esc(t)+'</textarea><p class="help err" hidden></p><div class="act"><button class="btn quiet sm" data-a="cancel">Cancel</button><button class="btn sm" data-a="save">Save</button></div></div>':'')+'</div>'}
+function typedOn(c,i,q){if(st.shown===c)keepTyped();var a=c+"op"+i,mine=st.typed[a],bx=st.shown===c&&$("op"+i);delete st.typed[a];if(bx)bx.value=bx.defaultValue;if(mine===undefined||!mine.trim()||mine.trim()===out(c,q).trim())return false;
+ (st.edit[c]=st.edit[c]||{})[i]=1;st.typed[c+"trEd"+i]=mine;fold[secOf(q)]=true;return true}
+function lineRow(c,k){var i=job.R.order.indexOf(k),ed=!!(st.edit[c]||{})[i],s=src(k),t=out(c,k);return '<div class="tr-row" data-i="'+i+'"><div class="tr-line">'+pair(tok(s),tok(t),c,s)+(ed?'':'<button class="btn quiet sm" data-a="edit">'+tic("edit")+'Edit</button>')+'</div>'+(ed?'<div class="tr-edit"><label for="trEd'+i+'">'+lang(c)[0]+' translation</label><textarea id="trEd'+i+'" rows="2">'+esc(t)+'</textarea><p class="help err" hidden></p><div class="act"><button class="btn quiet sm" data-a="cancel">Cancel</button><button class="btn sm" data-a="save">Save</button></div></div>':'')+'</div>'}
 /* the parts fold like the live preview's; what needs the person stays open */
 var fold={};
 function group(t,rows,todo){if(!rows.length)return "";var n='<small>'+rows.length+' line'+(rows.length>1?'s':'')+'</small>';
@@ -147,23 +149,30 @@ function download(c){var r=finalFiles(c);if(r.bad){toast(lang(c)[0]+": download 
 /* ---- status bar ---- */
 function running(){return !!job&&job.state==="running"}
 var barWas="";
-function stopText(){var n=svc[job.svc]?svc[job.svc].n:"Sarvam",w={key:"The "+n+" key isn’t valid.",credit:"The "+n+" account has no credit left.",down:n+" isn’t answering.",limit:n+" is too busy.",request:n+" refused the request."}[job.why];return w?" "+w:job.why==="you"?'<span class="tr-wide"> No requests are being sent.</span>':" Something went wrong."}
-function busyText(){var b=["sarvam","claude"].filter(function(k){var x=job.o.lanes[k];return x&&x.busyFrom&&Date.now()-x.busyFrom>4000})[0];return b?". "+svc[b].n+" is busy, trying again.":""}
+function stopText(){var n=svc[job.svc]?svc[job.svc].n:"Sarvam",w={key:"The "+n+" key isn’t valid.",credit:"The "+n+" account has no credit left.",down:n+" isn’t answering.",limit:n+" is too busy.",request:n+" refused the request.",bad:n+" keeps sending answers that can’t be used."}[job.why];return w?" "+w:job.why==="you"?'<span class="tr-wide"> No requests are being sent.</span>':" Something went wrong."}
+function busyText(){var b=["sarvam","claude"].filter(function(k){var x=job.o.lanes[k];return x&&x.busyFrom&&Date.now()-x.busyFrom>4000&&x.open})[0];return b?". "+svc[b].n+" is busy, trying again.":slowText()}
+/* nothing has come back for a while */
+function slowText(){var b=["sarvam","claude"].filter(function(k){var x=job.o.lanes[k];return x&&x.open&&Date.now()-x.okAt>45000})[0];return b?". "+svc[b].n+" is slow to answer, still trying.":""}
 function bar(){var L=running()&&job.o.lanes.claude;if(L&&!L.dead&&!svc.claude.key)L.dead="key";if(running()&&(!ready("sarvam")||L&&!L.dead&&!ready("claude")))job.stop();var on=view==="tr"||view==="set"&&st.phase==="work"&&!picked().every(fin);$("trBar").hidden=!on;topBtn();if(!on){barWas="";return}var P=picked(),n=P.length,c,s,a;
- if(st.phase==="load"){var need=!st.bot?"Add a prompt":!n?"Pick a language":toneOn&&!call?"Choose a call type":!ready("sarvam")?(svc.sarvam.key?"Sarvam is off":"Add your Sarvam key"):"";
+ if(st.phase==="load"){var torn=st.bot?st.files.filter(function(f){return f.bad}).length:0,need=!st.bot?"Add a prompt":torn?torn+(torn>1?" files":" file")+" couldn’t be read":!n?"Pick a language":toneOn&&!call?"Choose a call type":!ready("sarvam")?(svc.sarvam.key?"Sarvam is off":"Add your Sarvam key"):"";
   c=need?"todo":"ok";s=tic(need?"alert":"check")+(need||"Everything’s ready");
-  a=st.bot&&n&&need&&!(toneOn&&!call)?'<button class="btn" data-b="set">Open settings</button>':'<button class="btn" data-b="go"'+(need?' aria-disabled="true"':'')+'>'+(n?"Translate<span class=\"tr-n\"> into "+n+" language"+(n>1?"s":"")+"</span>":"Translate")+'</button>'}
+  a=st.bot&&!torn&&n&&need&&!(toneOn&&!call)?'<button class="btn" data-b="set">Open settings</button>':'<button class="btn" data-b="go"'+(need?' aria-disabled="true"':'')+'>'+(n?"Translate<span class=\"tr-n\"> into "+n+" language"+(n>1?"s":"")+"</span>":"Translate")+'</button>'}
  else{var done=P.filter(fin),o=P.reduce(function(t,x){return t+open_(x).length},0);
   if(done.length<n){if(job.state==="stopped"){c="todo";s=tic("stop")+"<span>Stopped."+stopText()+"</span>";a='<button class="btn quiet" data-b="over">'+(st.sure?"Discard and start over":"Start over")+'</button><button class="btn" data-b="cont">Continue</button>'}
    else{c="";s="<span>"+done.length+" of "+n+" language"+(n>1?"s":"")+" done"+busyText()+"</span>";a='<button class="btn tr-stop" data-b="stop">'+tic("stop")+'Stop translation</button>'}}
-  else{c=o?"todo":"ok";s=tic(o?"alert":"check")+(o?o+" line"+(o>1?"s need":" needs")+" you":"Everything’s ready");a='<button class="btn quiet" data-b="over">'+(st.sure?"Discard and start over":"Start over")+'</button><button class="btn" data-b="all"'+(o?' aria-disabled="true"':"")+'>'+tic("down")+(n>1?"Download all":"Download")+'<span class="tr-zx"> (.zip)</span></button>'}}
+  else{c=o?"todo":"ok";s=tic(o?"alert":"check")+(o?o+" line"+(o>1?"s need":" needs")+" you"+(Object.keys(st.busy).length?busyText():""):"Everything’s ready");a='<button class="btn quiet" data-b="over">'+(st.sure?"Discard and start over":"Start over")+'</button><button class="btn" data-b="all"'+(o?' aria-disabled="true"':"")+'>'+tic("down")+(n>1?"Download all":"Download")+'<span class="tr-zx"> (.zip)</span></button>'}}
  /* only touched when it really changes, so a click on Stop is never lost */
- if(barWas===c+s+a)return;barWas=c+s+a;$("trStat").className="ab-status "+c;$("trStat").innerHTML=s;$("trAct").innerHTML=a}
+ if(barWas===c+s+a)return;
+ /* Continue comes up right where Stop was */
+ if(/"cont"/.test(a)&&!/"cont"/.test(barWas))st.contAt=Date.now();
+ barWas=c+s+a;$("trStat").className="ab-status "+c;$("trStat").innerHTML=s;$("trAct").innerHTML=a}
 var topWas="";
 function topBtn(){var t="Translate";if(view!=="tr"&&running()){var P=picked();t="<i>Translating </i>"+Math.floor(P.reduce(function(x,c){return x+job.pct(c)},0)/P.length)+"%"}else if(view!=="tr"&&job&&job.state==="stopped"&&job.why!=="you")t="Stopped";if(t!==topWas){topWas=t;$("trBtn").querySelector("span").innerHTML=t}}
 $("trBar").addEventListener("click",function(e){var b=e.target.closest("[data-b]");if(!b||b.getAttribute("aria-disabled"))return;var k=b.dataset.b;
- if(k==="set")openSet();if(k==="stop"&&Date.now()-st.began>700){job.stop();render()}
+ if(k==="set")openSet();if(k==="stop"&&Date.now()-st.began>700){job.stop();st.contAt=Date.now();render()}
  if(k==="over"){/* the second half of a double-click, or a key held down, is not a yes */if(st.sure&&(e.detail>1||Date.now()-st.sureAt<700)){st.sureAt=Date.now();return}if(!st.sure&&picked().some(function(c){return !st.got[c]&&Object.keys(job.S[c].done).length})){st.sure=true;st.sureAt=Date.now();bar();clearTimeout(st.sureT);st.sureT=setTimeout(function(){if(st.sure){st.sure=false;bar();var o=$("trAct").querySelector("[data-b=over]");if(o&&document.activeElement===document.body)o.focus()}},6000);var ov=$("trAct").querySelector("[data-b=over]");if(ov)ov.focus();return}job=null;st.sure=false;st.phase="load";st.got={};st.typed={};if(view!=="tr")open();else render();window.scrollTo(0,0)}
+ /* the second half of a double-click on Stop is not a Continue */
+ if(k==="cont"&&Date.now()-st.contAt<600)return;
  if(k==="cont"){resume();if(view==="tr")navFocus()}if(k==="go")start();
  if(k==="all"){if(st.saving)return;st.saving=true;var P=picked(),i=0,J=job;(function next(){if(job!==J){st.saving=false;return}if(i>=P.length){st.saving=false;toast(P.length>1?P.length+" ZIPs downloaded":"Downloaded","check");return}if(download(P[i++])===false){st.saving=false;return}setTimeout(next,450)})()}});
 
@@ -213,15 +222,32 @@ function loadFiles(l){var a=[].slice.call(l),z=a.filter(function(f){return /\.zi
  Promise.all(a.map(function(f){return f.text()})).then(function(T){var F=a.map(function(f,i){return {n:f.name,text:T[i],miss:!T[i].replace(/<!--[\s\S]*?-->/g,"").trim()}});
   if(F.every(function(f){return f.miss}))return fail(F.length>1?"These files are empty":"This file is empty");
   F.sort(function(x,y){return at(x.n)-at(y.n)||x.n.localeCompare(y.n)});var nf=F.filter(function(f){return !f.miss}).length;st.files=F;st.kind="";st.bot=nf+" file"+(nf>1?"s":"");render()}).catch(function(){fail("The files couldn’t be read. Try again.")})}
+/* What is in the ZIP besides the good files. torn: parts of the prompt that couldn't be read (0 to 4, 5 = main prompt); rest: files that are left out, by name; clash: the same part twice, so nothing is loaded */
+var TORN={encrypted:"Password-protected","too large":"Too large","name too long":"Name too long","not a text file":"Not a text file","unsupported compression":"Can’t be read","not a prompt file":"Not used"};
+function bare(t){return t.replace(/<!--[\s\S]*?-->/g,"").replace(/\s+/g," ").trim()}
+function zipParts(E){var at={},torn={},rest=[],Q=function(a){var n={};a.forEach(function(x){n[x]=(n[x]||0)+1});return Object.keys(n).map(function(x){return "“"+x+"”"+(n[x]>1?" ("+n[x]+" copies)":"")}).join(" and ")},
+ part=function(p){var n=p.split("/").pop().replace(/\.[^.]+$/,""),k=MD.which(n);return k>=0?k:/^\s*\d*[\s_.-]*(main|system)[\s_-]*prompt$/i.test(n)?5:-1},all=E.map(function(e){return {n:e.name}}).concat(E.skipped||[]);
+ all.forEach(function(e){e.n=e.n||e.name;e.k=part(e.n);e.other=e.why==="not a prompt file"||!/\.(md|markdown|txt)$/i.test(e.n)&&e.why!=="name too long";if(e.k>=0&&!e.other)(at[e.k]=at[e.k]||[]).push(e.n)});
+ all.forEach(function(e){var w=e.why?TORN[e.why]||"Damaged":"",b=e.n.split("/").pop();if(/^(magicport\.json|README-magicport\.txt)$/i.test(b)&&(!w||w==="Not used"))return;
+  if(e.k>=0&&!e.other){if(w)torn[e.k]={n:b,why:w}}else if(e.k>=0&&!at[e.k]&&!(e.k!==5&&at[5])&&!(e.k===5&&(at[1]||at[2]||at[3]||at[4])))torn[e.k]={n:b,why:"Not a .md file"};else rest.push({n:e.n,text:"",miss:true,why:w||"Not used",bad:e.why==="name too long"})});
+ var two=Object.keys(at).filter(function(k){return at[k].length>1}),sec=[1,2,3,4].filter(function(k){return at[k]}),clash=two.length?"This ZIP has more than one copy of the same part: "+two.map(function(k){return Q(at[k])}).join("; ")+". Keep one of each and add the ZIP again.":at[5]&&sec.length?"This ZIP has the prompt twice: in “"+at[5][0]+"” and in "+sec.map(function(k){return "“"+at[k][0]+"”"}).join(", ")+". Keep one and add the ZIP again.":"";
+ return {at:Object.keys(at).reduce(function(o,k){o[k]=at[k][0];return o},{}),torn:torn,rest:rest,clash:clash}}
 /* 5-bucket, 2-bucket and Magic Port ZIPs, read with the plugin's own reader. Only the prompt files are used. */
 function loadZip(f){var fail=function(m){var p=$("mdErr");if(p)err(p,esc(m))};if(!/\.zip$/i.test(f.name))return fail("Choose a .zip file");
  f.arrayBuffer().then(function(b){return window.PPUnzip.read(b)}).then(function(E){var has=[],p=[null,null,null,null,null],main=null,mp=false,any=false;
+  if(E.broken)return fail("This ZIP couldn’t be read. Export it again.");
+  var Z=zipParts(E);if(Z.clash)return fail(Z.clash);
   E.forEach(function(e){var b=e.name.split("/").pop();if(/^magicport\.json$/i.test(b))mp=true;if(!/\.(md|markdown|txt)$/i.test(b))return;
    var n=b.replace(/\.[^.]+$/,""),t=e.text.replace(/<!--[\s\S]*?-->/g,"").trim(),k=MD.which(n);
    if(k>=0){any=true;has[k]=1;p[k]=p[k]||(t&&e.text)}else if(/^\s*\d*[\s_.-]*(main|system)[\s_-]*prompt$/i.test(n)){any=true;main=t&&e.text}});
+  /* a part that is there but can't be read keeps its place in the list */
+  Object.keys(Z.torn).forEach(function(k){any=true;if(k==="5")main=main||""});
   if(!any)return fail("No prompt files in this ZIP. Choose a 5-bucket, 2-bucket or Magic Port ZIP, or add the .md files.");
-  var files,two=main!==null;if(two){var x=MD.split(main);if(clean(x)){if(p[0])x.parts[0]=p[0];files=five(x.parts)}else files=[{n:MD.F[0],text:p[0]||"",miss:!p[0]},{n:"2_Main_Prompt.md",text:main,miss:!main}]}else files=five(p).filter(function(f,i){return has[i]});
-  if(files.every(function(f){return f.miss}))return fail("The prompt files in this ZIP are empty");
+  var m0=main&&p[0]&&MD.split(main);if(m0&&clean(m0)&&m0.parts[0]&&bare(m0.parts[0])!==bare(p[0]))return fail("Two files in this ZIP hold a different first message: “"+Z.at[0]+"” and “"+Z.at[5]+"”. Keep one and add the ZIP again.");
+  var files,two=main!==null;if(two){var x=MD.split(main);if(clean(x)){if(p[0])x.parts[0]=p[0];files=five(x.parts)}else files=[{n:MD.F[0],text:p[0]||"",miss:!p[0]},{n:"2_Main_Prompt.md",text:main,miss:!main}]}else files=five(p).filter(function(f,i){return has[i]||Z.torn[i]});
+  files.forEach(function(f,i){var t=Z.torn[f.n==="2_Main_Prompt.md"?5:MD.F.indexOf(f.n)];if(t&&f.miss){f.n=t.n;f.why=t.why;f.bad=true}});
+  if(files.every(function(f){return f.miss}))return fail(Object.keys(Z.torn).length?"The prompt files in this ZIP couldn’t be read. Export it again.":"The prompt files in this ZIP are empty");
+  files=files.concat(Z.rest);
   st.files=files;st.kind=mp?"Magic Port":two?"2-bucket":"5-bucket";st.bot=f.name.replace(/\.zip$/i,"").replace(/\s*\((2-bucket|Magic Port)\)/i,"");render()}).catch(function(e){var m=e&&e.message||"";fail(!m||/central-directory/.test(m)?"This ZIP couldn’t be read. Export it again.":m)})}
 $("trBody").addEventListener("change",function(e){if(e.target.id==="trFile"&&e.target.files[0]){loadFiles(e.target.files);e.target.value=""}});
 /* Untouched text goes out exactly as it came in. Only after an edit is it read back from the box, and then checked. */
@@ -240,7 +266,7 @@ TB.addEventListener("dragover",function(e){if(inBox(e)&&[].indexOf.call(e.dataTr
 TB.addEventListener("drop",function(e){var b=inBox(e);if(!b)return;e.preventDefault();if(e.dataTransfer.files.length){loadFiles(e.dataTransfer.files);return}
  var r=document.caretRangeFromPoint&&document.caretRangeFromPoint(e.clientX,e.clientY);if(r){var s=getSelection();s.removeAllRanges();s.addRange(r)}pasteIn(b,e.dataTransfer)});function err(p,m){p.innerHTML=tic("alert")+"<span>"+m+"</span>";p.hidden=false}
 function put(c,k,text,p){var bad=function(m){err(p,m);return false},v=inner(c,k,text.trim());if(!text.trim())return bad("Type the "+lang(c)[0]+" wording first");if(v===null)return bad("Keep the quoted words as they are. They can be edited in their own line.");
- var r=job.fix(c,k,v);if(!r){st.got[c]=false;return true}return bad(r==="tokens"?"Keep the variables and tools exactly as they were: "+esc(tooks(src(k))||"none"):r==="quotes"?"Keep the same number of quote marks":r==="line"?"Keep it on one line":"This can’t be used")}
+ var r=job.fix(c,k,v);if(!r){st.got[c]=false;return true}return bad(r==="tokens"?"Keep the variables and tools exactly as they were: "+esc(tooks(src(k))||"none"):r==="quotes"?"Keep the same number of quote marks":r==="line"?"Keep it on one line":r==="bar"?(/\|/.test(src(k))?"Keep the same number of “|” signs":"Take out the “|” sign"):r==="start"?"Don’t start the line with a list, heading or quote sign (-, #, &gt; or 1.)":"This can’t be used")}
 $("trBody").addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||b.getAttribute("aria-disabled"))return;var k=b.dataset.a,v=b.dataset.v,c=st.cur;
  if(k==="tone"){toneOn=!toneOn;if(!toneOn){call="";tone="same";toneMoved=false}render();var sw=document.querySelector("[data-a=tone]");sw.focus({preventScroll:true});if(toneOn)sw.closest("section").scrollIntoView({block:"nearest"});return}
  if(k==="mode"){st.mode=v;render()}if(k==="load")$("trFile").click();if(k==="use")useText();if(k==="unload"){st.bot=null;render()}
@@ -248,11 +274,18 @@ $("trBody").addEventListener("click",function(e){var b=e.target.closest("[data-a
  if(k==="lang"){keepTyped();st.cur=v;render();var nb=$("trNav").querySelector('[data-v="'+v+'"]');if(nb)nb.focus({preventScroll:true})}
  if(k==="dl"){var n=download(c);if(n)toast("Downloaded "+n,"check")}
  var row=b.closest("[data-i]"),i=row&&+row.dataset.i,q=row&&job.R.order[i];if(!row)return;
- if(k==="edit"){st.edit[c]=i;repanel();$("trEd"+i).focus()}
- if(k==="cancel"){delete st.edit[c];repanel();delete st.typed[c+"trEd"+i];toRow(i)}
- if(k==="save"&&put(c,q,$("trEd"+i).value,row.querySelector(".help.err"))){delete st.edit[c];repanel();delete st.typed[c+"trEd"+i];toRow(i);toast("Saved","check")}
- if(k==="replace"){var t=row.querySelector("textarea"),p=row.querySelector(".help.err");if(t.value.trim()===src(q).trim())return err(p,"This is still the original line");if(put(c,q,t.value,p)){repanel();delete st.typed[c+"op"+i];toNext(i);toast("Replaced","check")}}
- if(k==="keep"){job.keep(c,q);st.got[c]=false;repanel();delete st.typed[c+"op"+i];toNext(i);toast("Kept as is","check")}
+ /* the list has just moved up: the second half of a double-click lands on a line nobody looked at */
+ if(Date.now()-st.doneAt<600)return;
+ if(k==="edit"){keepTyped();var ed0=st.edit[c]||{},ed1={};Object.keys(ed0).forEach(function(j){if(st.typed[c+"trEd"+j]!==undefined)ed1[j]=1});ed1[i]=1;st.edit[c]=ed1;repanel();$("trEd"+i).focus()}
+ if(k==="cancel"){delete st.edit[c][i];repanel();delete st.typed[c+"trEd"+i];toRow(i)}
+ if(k==="save"&&put(c,q,$("trEd"+i).value,row.querySelector(".help.err"))){delete st.edit[c][i];repanel();delete st.typed[c+"trEd"+i];toRow(i);toast("Saved","check")}
+ if(k==="replace"){var t=row.querySelector("textarea"),p=row.querySelector(".help.err");if(t.value.trim()===src(q).trim())return err(p,"This is still the original line");if(put(c,q,t.value,p)){st.doneAt=Date.now();repanel();delete st.typed[c+"op"+i];toNext(i);toast("Replaced","check")}}
+ if(k==="keep"){st.doneAt=Date.now();job.keep(c,q);st.got[c]=false;repanel();delete st.typed[c+"op"+i];toNext(i);toast("Kept as is","check")}
  if(k==="retry"){if(!ready("sarvam"))return err(row.querySelector(".help.err"),"Sarvam is off. Turn it on in Settings.");var J=job;st.busy[c+i]=true;row.querySelector(".help.err").hidden=true;b.textContent="Retrying…";b.setAttribute("aria-disabled","true");if(J.state!=="running")J.o.lanes=lanes();
-  J.retry(c,q).then(function(ok){return ok?"":"No better translation came back. Type it here."},function(x){return x&&x.fail==="key"?"The Sarvam key isn’t valid.":x&&x.fail==="credit"?"The Sarvam account has no credit left.":x&&x.stop?"Stopped":"Sarvam couldn’t be reached. Try again."}).then(function(m){delete st.busy[c+i];if(job!==J)return;if(view!=="tr"||st.cur!==c){paint();return}if(J.S[c].kept[q])return;if(!m){st.got[c]=false;keepTyped();var mine=st.typed[c+"op"+i];if(mine!==undefined){st.edit[c]=i;st.typed[c+"trEd"+i]=mine}delete st.typed[c+"op"+i];var bx=$("op"+i);if(bx)bx.value=bx.defaultValue}repanel();if(!m)toast("Translated","check");else{var r=$("trPanel").querySelector('[data-i="'+i+'"] .help.err');if(r)err(r,esc(m))}})}});
+  /* the bar says so while the service is slow or busy */
+  (function look(){if(job!==J||!st.busy[c+i])return;paint();setTimeout(look,2000)})();
+  J.retry(c,q).then(function(ok){return ok?"":"No better translation came back. Type it here."},function(x){return x&&x.fail==="key"?"The Sarvam key isn’t valid.":x&&x.fail==="credit"?"The Sarvam account has no credit left.":x&&x.stop?"Stopped":x&&x.fail==="limit"?"Sarvam is too busy. Try again later.":x&&x.fail==="bad"?"Sarvam keeps sending answers that can’t be used. Try again later.":"Sarvam couldn’t be reached. Try again."}).then(function(m){delete st.busy[c+i];if(job!==J)return;
+   /* what the person had typed goes along to the line's own place, open and ready to save */
+   var own=!m&&!J.S[c].kept[q]&&typedOn(c,i,q);if(!m)st.got[c]=false;
+   if(view!=="tr"||st.cur!==c){paint();return}if(J.S[c].kept[q])return;var af=document.activeElement,at=!af||af===document.body||!!(af.closest&&af.closest('[data-i="'+i+'"]'));if(!m)st.doneAt=Date.now();repanel();if(own&&at&&$("trEd"+i))$("trEd"+i).focus();if(!m)toast("Translated","check");else{var r=$("trPanel").querySelector('[data-i="'+i+'"] .help.err');if(r)err(r,esc(m))}})}});
 })();

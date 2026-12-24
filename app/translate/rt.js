@@ -54,7 +54,8 @@ if(e.key!=="Tab"||e.metaKey||e.ctrlKey||e.altKey)return;var s=getSelection(),n=s
   else if(li){e.preventDefault();if(e.shiftKey?li.parentNode.closest("li")||li.parentNode.parentNode.matches("ul,ol"):li.previousElementSibling)cmd(e.shiftKey?"outdent":"indent")}}
  /* back to Markdown. Chrome puts an indented list beside its item, not inside it: move it in first. */
  function md(b,src){var c=b.cloneNode(true);c.querySelectorAll("ul>ul,ul>ol,ol>ul,ol>ol").forEach(function(l){var p=l.previousElementSibling;if(p&&p.tagName==="LI")p.appendChild(l)});
-  c.querySelectorAll("[contenteditable]").forEach(function(x){x.removeAttribute("contenteditable")});return keep(plain(MD.fromBox(c.innerHTML)),src)}
+  c.querySelectorAll("[contenteditable]").forEach(function(x){x.removeAttribute("contenteditable")});var m=plain(MD.fromBox(c.innerHTML)),same=src&&MD.weave(m,src,function(h){return plain(MD.fromBox(h))});if(same)return same;
+  return keep(m,src)}
  /* a line nobody edited goes back exactly as it was pasted */
  function keep(m,src){if(!src)return m;var P=/^(\s*(?:(?:[-*+]|\d+\.)\s+)?)(.*?)\s*$/,K=function(x){return x.replace(/\\([!-\/:-@\[-`{-~])/g,"$1")},M={};src.split("\n").forEach(function(l){var x=P.exec(l)[2];if(x)(M[K(x)]=M[K(x)]||[]).push(x)});
   return m.split("\n").map(function(l){var x=P.exec(l),o=x[2]&&M[K(x[2])],y=o&&(o.length>1?o.shift():o[0]);return y&&y!==x[2]&&RICH(y)===RICH(x[2])?x[1]+y:l}).join("\n")}

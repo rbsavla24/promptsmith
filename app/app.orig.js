@@ -88,7 +88,20 @@ var NICE={link_enabled:"Payment link",ch_app:"Client app",app_pay:"Client app",c
  field_visit:"Field-visit lever",legal_threat:"Legal lever",accept_ptp:"Deferral handling",cash_at_home:"Cash at home",vehicle:"Vehicle",esc_branch:"Nearest branch",esc_tollfree:"Toll-free",esc_supervisor:"Supervisor",
  say_product_label:"Say product label",high_risk:"High risk",nach_active:"NACH active",weekend_due:"Weekend note",say_bank_branch:"Bank branch",say_bank_last4:"Account last-4",custom_journey:"Client journey"};
 function niceOf(f){return NICE[f]||(f.charAt(0).toUpperCase()+f.slice(1)).replace(/_/g," ")}
-function ecfg(){var c={};for(var k in S)if(k!=="signoff"&&k!=="trail"&&k!=="v")c[k]=S[k];c.client_local=S.clocal;return c}
+/* one check for every phone number a customer is told to call (all bots): Hindi digits become 0-9; spaces, dashes, dots, brackets and a leading + are fine;
+   anything else is an error with a message, never silently a different number */
+function numClean(v){return String(v==null?"":v).replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,"").replace(/[\u0966-\u096f]/g,function(c){return String(c.charCodeAt(0)-0x966)}).replace(/[\u2010-\u2015\u2212]/g,"-").trim()}
+function numErr(v){var s=numClean(v),d=s.replace(/\D/g,""),g;if(!s)return"";
+ if(!/^\(?\+?[\d\s().-]*$/.test(s))return"Enter one number, using digits only. No words, extension or second number.";
+ g=s.replace(/^\(?(?:\+|00)91\)?[\s.-]*/,"").replace(/^(?:91|0)[\s.-]+/,"").split(/[^\d]+/).filter(Boolean);
+ if(d.length>(/^\(?(?:\+|00)/.test(s)?15:13)||/\d.*\(\d+\)$/.test(s)||(g.length>1&&g.some(function(x){return x.length>=10})))return"Enter only one number, without an extension.";
+ /* a complete number with a short piece after it (an extension, or the other line of a pair), two short codes, a date */
+ var z=g.length-1,n=g.slice(0,z).join("").length;if(z>0&&n>=10&&g[z].length<=5||z===1&&g.every(function(x){return/^1\d{2,4}$/.test(x)})&&!/^18[06]0/.test(g[0])||/^(19|20)\d\d\D(0?[1-9]|1[0-2])\D([0-2]?\d|3[01])$/.test(s)||/^\d{1,2}\D\d{1,2}\D(19|20)\d\d$/.test(s))return"Enter only one number, without an extension.";
+ return d.length<3?"Enter the full number.":""}
+function numUse(v){return numErr(v)?"":numClean(v)}
+function trimAll(o){for(var k in o)if(typeof o[k]==="string")o[k]=o[k].trim();return o}
+function ecfg(){var c={};for(var k in S)if(k!=="signoff"&&k!=="trail"&&k!=="v")c[k]=S[k];c.client_local=S.clocal;
+ c.sup=numUse(S.sup).replace(/\D/g,"");return trimAll(c)}
 var ACACHE={k:null,r:null},BCACHE={};
 function asm(){var c=ecfg(),k=S.v+"\u0000"+JSON.stringify(c);if(ACACHE.k!==k){ACACHE.k=k;ACACHE.r=PB_ENGINE[S.v].assemble(c);BCACHE={}}return ACACHE.r}
 var VALK={entity_name:"entity",agent_name:"agent",entity_name_en:"entity_en",product_desc:"pdesc",app_name:"appname",support_number:"sup"};
@@ -177,9 +190,59 @@ $("themeBtn").onclick=function(){theme=theme==="dark"?"light":"dark";try{localSt
 function onOsTheme(e){if(savedTheme())return;theme=e.matches?"dark":"light";applyTheme()}
 applyTheme();
 
+/* ================= Leaving a setup, Back and Forward, double-clicks: shared by every screen ================= */
+/* One click, one action. The second click of a double-click is dropped, before any handler sees it, when another control has
+   come under the pointer or the screen has changed since the first. The same control (also after its part was redrawn),
+   text selection and the keyboard (detail 0) go through. */
+var CK={t:0};
+function ctlOf(t){t=t&&t.closest?t.closest("a,button,label,input,select,textarea,summary,[role=button],[role=tab],[role=radio]"):null;return t&&t.tagName==="LABEL"&&t.control||t}
+function ctlKey(c){if(!c)return"";var a=[c.tagName,c.id,c.name||"",/^(radio|checkbox)$/.test(c.type)?c.value:""];for(var k in c.dataset)a.push(k+"="+c.dataset[k]);
+ if(!c.id){var p=c.parentElement&&c.parentElement.closest("[id],[data-i]");a.push(p?p.id+"/"+(p.dataset.i||""):"",c.textContent.trim())}return a.join("|")}
+function oneClick(e){if(!e.detail)return;var c=ctlOf(e.target),now=Date.now(),s=JSON.stringify(scr());
+ if(!(CK.t&&(e.detail>1||e.isTrusted&&now-CK.t<400&&Math.abs(e.clientX-CK.x)<8&&Math.abs(e.clientY-CK.y)<8))){if(e.type==="click")CK={n:c,k:ctlKey(c),s:s,t:now,x:e.clientX,y:e.clientY};return}
+ if(s===CK.s&&(c===CK.n||c&&CK.n&&ctlKey(c)===CK.k)){if(e.type==="click")CK.t=now;return}
+ e.preventDefault();e.stopImmediatePropagation()}
+["mousedown","click"].forEach(function(t){window.addEventListener(t,oneClick,true)});
+/* The browser's Back and Forward move between PromptSmith's own screens. An entry holds only which screen it is, never a typed value */
+var GEN=Date.now(),WZ=GEN,HX=(function(){var h=null;try{h=history.state}catch(e){}return{n:h&&h.ps?h.n:0,l:[],busy:0,late:0,t:0}})();
+function scr(){return view==="nb"?{v:"nb",w:WZ,a:A}:view==="cfg"?{v:"cfg",g:GEN,p:phase}:{v:view}}
+function hist(){if(HX.busy){HX.late=1;return}var s=JSON.parse(JSON.stringify(scr())),k=JSON.stringify(s),i=HX.n;if(JSON.stringify(HX.l[i])===k)return;
+ while(--i>=0)if(HX.l[i]&&JSON.stringify(HX.l[i])===k){hgo(i);return}   /* a step back on the page is a step back in the browser too */
+ HX.l.length=HX.n+1;HX.l[++HX.n]=s;try{history.pushState({ps:1,n:HX.n,s:s},"")}catch(e){}}
+function hgo(i){var d=i-HX.n;HX.n=i;HX.busy=1;HX.t=setTimeout(hdone,600);try{history.go(d)}catch(e){}}
+function hdone(){clearTimeout(HX.t);HX.busy=0;if(HX.late){HX.late=0;hist()}}
+window.addEventListener("popstate",function(e){var h=e.state;if(!h||!h.ps)return;var was=HX.n,own=HX.busy,s=h.s;HX.n=h.n;HX.l[h.n]=s;
+ if(own||JSON.stringify(s)===JSON.stringify(scr())){hdone();return}
+ if(s.v==="cfg"){var gone=!S||s.g!==GEN;   /* that setup was discarded or replaced: step over it */
+  if(gone&&h.n<was){if(h.n>0){history.back();return}s={v:"home"}}
+  else if(gone){var j=h.n+1,x;while((x=HX.l[j])&&x.v==="cfg"&&(!S||x.g!==GEN))j++;if(x)history.go(j-h.n);else hgo(was);return}
+  else if(s.p===2&&blockers().length){hgo(was);if(view==="cfg")goReview();return}}
+ navigate(function(){var f;
+  if(s.v==="nb"){A=JSON.parse(JSON.stringify(s.a));WZ=s.w;show("nb");drawNB();return $("v-nb")}
+  if(s.v==="cfg"){var p=phase;phase=s.p;if(view!=="cfg")show("cfg");if(p!==s.p)setPhase(s.p);f=$(s.p===2?"rvH":"cfgH")}
+  else{show(s.v);f=$({home:"homeH",tr:"trH",set:"setT"}[s.v])}
+  if(f)f.focus({preventScroll:true});return $("v-"+view)},"back")});
+/* Typed or changed since the setup was opened, loaded or saved as a Bot-Config */
+var BASE="",BASE0=null;
+function snap(){var o={};for(var k in S)if(k!=="trail"&&k!=="_adv")o[k]=S[k];return JSON.stringify(o)}
+function dirty(){return !!S&&snap()!==BASE}
+function saved(){BASE0=BASE;BASE=snap()}
+function unsaved(){if(BASE0!==null){BASE=BASE0;BASE0=null}}
+window.addEventListener("beforeunload",function(e){if(dirty()){e.preventDefault();e.returnValue=""}});
+/* two-step button: the first click asks, a separate second click does it; the second half of a double-click, or a key held down, is not a yes */
+var ASKED=null;
+function unask(){if(!ASKED)return;clearTimeout(ASKED.t);if(ASKED.el)ASKED.el.innerHTML=ASKED.h;if(ASKED.note)$("toast").classList.remove("on");ASKED=null}
+function ask(b,el,html,note,fn){if(!dirty()){fn();return}
+ if(ASKED&&ASKED.b===b){if(Date.now()-ASKED.at<700||window.event&&window.event.detail>1){ASKED.at=Date.now();return}unask();fn();return}
+ unask();ASKED={b:b,el:el,h:el?el.innerHTML:"",note:note,at:Date.now(),t:setTimeout(unask,6000)};if(el)el.innerHTML=html;if(note)toast(note,"alert")}
+function askNote(){return S?"“"+PLAIN[S.v]+"” isn’t saved. Download its Bot-Config to keep it":""}
+function dropSetup(){if(dirty())S=null}
+function change(){var b=$("chg");ask(b,b,"Discard and change","",function(){dropSetup();startWizard("back")})}
+
 /* ================= State & navigation ================= */
 var S=null,doc="bot",prevKept=null,phase=1,view="home",showDel=false;
-function show(v){view=v;clearTimeout(nbT);["home","nb","cfg"].forEach(function(x){$("v-"+x).classList.toggle("on",x===v)});
+function show(v){if(v==="cfg"&&!S)v="home";
+ view=v;hist();unask();clearTimeout(nbT);["home","nb","cfg"].forEach(function(x){$("v-"+x).classList.toggle("on",x===v)});
  abarShow(v==="cfg"&&phase===1);closeDrawer(true);crumbs();window.scrollTo({top:0,behavior:"instant"})}
 /* action bar rises in when it arrives (40%, so its buttons stay on screen and clickable from the first frame);
    leaving is instant (the next view fades in over it) */
@@ -190,13 +253,14 @@ function crumbs(){var it=[["Your bots","home"]];
  $("crumbs").innerHTML=it.map(function(x,i){var last=i===it.length-1;return '<li>'+(last?'<span aria-current="page">'+esc(x[0])+'</span>':x[1]?'<button data-crumb="'+x[1]+'">'+esc(x[0])+'</button>':'<span>'+esc(x[0])+'</span>')+'</li>'}).join("")}
 $("crumbs").addEventListener("click",function(e){var b=e.target.closest("[data-crumb]");if(!b)return;if(b.dataset.crumb==="home")goHome();else backToSetup()});
 function goHome(){navigate(function(){show("home");$("homeH").focus({preventScroll:true});return $("v-home")},"back")}
-$("homeLink").onclick=goHome;
+$("homeLink").onclick=function(){if(view==="home"||view==="nb"){goHome();return}
+ ask(this,null,"",askNote()+". Click the logo again to discard it.",function(){dropSetup();goHome()})};
 $("skip").onclick=function(e){e.preventDefault();var h=view==="home"?$("homeH"):view==="nb"?$("nbQ"):phase===2?$("rvH"):$("cfgH");if(h)h.focus()};
 
 /* ================= Home ================= */
 $("qIc").outerHTML=ic("search");
 $("nbBtn").innerHTML=ic("plus")+"Start a new bot";
-$("ldBtn").innerHTML=ic("file")+"Load a saved setup";$("ldBtn").onclick=function(){$("ldFile").click()};
+$("ldBtn").innerHTML=ic("file")+"Load a saved setup";$("ldBtn").onclick=function(){ask(this,this,ic("file")+"Discard and load",askNote(),function(){$("ldFile").click()})};
 $("ldFile").addEventListener("change",function(){var f=this.files&&this.files[0];if(f)loadSetup(f);this.value=""});
 /* lower-case and fold every dash (hyphen, en dash, minus…) to "-", so "31-60" finds "31–60" */
 function norm(s){return String(s).toLowerCase().replace(/[\u2010-\u2015\u2212]/g,"-")}
@@ -218,11 +282,12 @@ function drawReg(){var raw=$("q").value,q=norm(raw.trim()),h="",total=0;$("qX").
 $("q").addEventListener("input",drawReg);
 $("qX").innerHTML=ic("close","sm");$("qX").onclick=function(){$("q").value="";drawReg();$("q").focus()};
 $("reg").addEventListener("click",function(e){if(e.target.id==="qClear"){$("q").value="";drawReg();$("q").focus();return}
- var r=e.target.closest("[data-open]");if(r)openCfg(r.dataset.open,null)});
+ var r=e.target.closest("[data-open]");if(r)ask(r,r.querySelector(".vc-go"),"Discard and set up"+ic("arrowR","sm"),askNote(),function(){openCfg(r.dataset.open,null)})});
 
 /* ================= New bot wizard ================= */
-var A={},nbT;
-function drawNB(focusSel,dir){var k=nextStep(A),keys=Object.keys(A),h="";
+var A={},nbT,WFOR="";
+function drawNB(focusSel,dir){if(view==="nb")hist();
+ var k=nextStep(A),keys=Object.keys(A),h="";
  h+='<ol class="wsteps" aria-label="Your answers"><li class="lbl">Your answers</li>';
  keys.forEach(function(x){h+='<li><button class="ws" data-goto="'+x+'"><span class="dot">'+ic("check","sm")+'</span><span><small>'+STEPLBL[x]+'</small><span class="v">'+esc(TRAIL[x][A[x]])+'</span></span><span class="edit">Change</span></button></li>'});
  h+='<li><div class="ws cur" aria-current="step"><span class="dot">'+(k?keys.length+1:ic("check","sm"))+'</span><span><small>'+(k?"Now":"Done")+'</small><span class="v">'+(k?STEPLBL[k]:"Your starting point")+'</span></span></div></li></ol>';
@@ -255,25 +320,32 @@ $("nb").addEventListener("click",function(e){var o=e.target.closest(".choice");
  if(e.target.closest("#nbBack")){clearTimeout(nbT);var ks2=Object.keys(A);delete A[ks2[ks2.length-1]];drawNB(null,"back");return}
  if(e.target.id==="restart"){clearTimeout(nbT);A={};drawNB(null,"back");return}
  if(e.target.id==="nbCancel"){goHome();return}
- var r=e.target.closest("#openRes");if(r)openCfg(r.dataset.id,Object.keys(A).map(function(x){return TRAIL[x][A[x]]}).join(" › "))});
+ var r=e.target.closest("#openRes");if(!r)return;
+ var wk=WZ+JSON.stringify(A);if(S&&WFOR===GEN+wk){backToSetup();return}   /* came back from this very setup: carry on with it */
+ ask(r,r,"Discard and continue"+ic("arrowR"),askNote(),function(){openCfg(r.dataset.id,Object.keys(A).map(function(x){return TRAIL[x][A[x]]}).join(" › "));WFOR=GEN+wk})});
 $("nb").addEventListener("keydown",function(e){var c=e.target.closest(".choice");if(!c)return;var all=[].slice.call($("nb").querySelectorAll(".choice")),i=all.indexOf(c),n=null;
  if(e.key==="ArrowDown"||e.key==="ArrowRight")n=all[(i+1)%all.length];else if(e.key==="ArrowUp"||e.key==="ArrowLeft")n=all[(i-1+all.length)%all.length];
  if(n){e.preventDefault();all.forEach(function(x){x.tabIndex=-1});n.tabIndex=0;n.focus();checkChoice(n)}});
-function startWizard(dir){clearTimeout(nbT);A={};navigate(function(){show("nb");drawNB();return $("v-nb")},dir)}
+function startWizard(dir){clearTimeout(nbT);A={};WZ++;navigate(function(){show("nb");drawNB();return $("v-nb")},dir)}
 $("nbBtn").onclick=function(){startWizard("forward")};
 
 /* ================= Configure ================= */
-function openCfg(id,trail,preset){navigate(function(){S=preset||fresh(id);ACACHE={k:null,r:null};BCACHE={};S.trail=trail||TR0[id];prevKept=null;phase=1;doc="bot";
+function openCfg(id,trail,preset){navigate(function(){GEN++;
+ S=preset||fresh(id);ACACHE={k:null,r:null};BCACHE={};S.trail=trail||TR0[id];prevKept=null;phase=1;doc="bot";
  lastSec={};lastCount=null;FLASH={bot:{},analyzer:{}};PENDING=null;lastDocHTML="";$("doc").scrollTop=0;
- selTab();show("cfg");setPhase(1);drawScope();drawForm();render();$("cfgH").focus({preventScroll:true});return $("v-cfg")},"forward")}
-function setPhase(p){phase=p;$("phase1").hidden=p!==1;$("phase2").hidden=p!==2;abarShow(view==="cfg"&&p===1);closePop();
+ selTab();show("cfg");setPhase(1);drawScope();drawForm();
+ BASE=snap();BASE0=null;
+ render();$("cfgH").focus({preventScroll:true});return $("v-cfg")},"forward")}
+function setPhase(p){phase=p;hist();unask();
+ $("phase1").hidden=p!==1;$("phase2").hidden=p!==2;abarShow(view==="cfg"&&p===1);closePop();
  if(p===2)drawOut();crumbs();window.scrollTo({top:0,behavior:"instant"});if(p===2)$("rvH").focus({preventScroll:true})}
-function backToSetup(){navigate(function(){setPhase(1);$("cfgH").focus({preventScroll:true});return $("phase1")},"back")}
+function backToSetup(){navigate(function(){if(view!=="cfg"){phase=1;show("cfg")}
+ setPhase(1);$("cfgH").focus({preventScroll:true});return $("phase1")},"back")}
 function drawScope(){var v=V[S.v],fx=[];
  if(v.fam!=="PDM"){fx.push(v.field?"Field visits can be mentioned in this bucket.":"Field visits aren’t part of this bucket.");fx.push(v.legal?"Legal proceedings can be mentioned in this bucket.":"Legal proceedings aren’t part of this bucket.")}
  else(v.scoped||[]).forEach(function(k){fx.push(k==="hr"?(S.hr?"High-risk posture is on":"High-risk posture is off")+" — set by your starting point.":(S.nach?"Auto-debit (NACH) is active":"No auto-debit (NACH) on this account")+" — set by your starting point.")});
  $("scope").innerHTML='<div class="scope-row"><div class="t"><p class="eyebrow">Starting point</p><h1 id="cfgH" tabindex="-1">'+nw(PLAIN[S.v])+'</h1><p class="sub">'+nw(v.name)+' · '+nw(S.trail)+'</p></div><button class="btn quiet sm" id="chg">Change</button></div><ul class="fixed">'+fx.map(function(x){return'<li>'+ic("lock","sm")+'<span>'+x+'</span></li>'}).join("")+'</ul>';
- $("chg").onclick=function(){startWizard("back")}}
+ $("chg").onclick=change}
 
 /* ---- form building blocks ---- */
 var EN_HELP_RT=function(s){return s.replace(/@\{\{(\w+)\}\}/g,'<code>@{{$1}}</code>')};
@@ -419,6 +491,7 @@ $("sdOff").onclick=function(){var k=signK;S[k]=false;delete S.signoff[k];FX.push
 
 /* ---- readiness ---- */
 function blockers(){var r=asm(),b=(r.blockers||[]).map(function(m){return[blockKey(m),m]});
+ var ne=S.escT&&numErr(S.sup);if(ne)b=b.filter(function(x){return x[0]!=="sup"}).concat([["sup","Support number: "+ne.charAt(0).toLowerCase()+ne.slice(1),null,"num"]]);
  if(r.error&&!b.length)b.push(["sec-esc",r.error]);
  /* the client's own steps may never ask for a secret: the same rule as the settlement bots */
  if(S.journey==="custom"&&(S.link||V[S.v].fam==="PDM")&&window.PB_JOURNEY)PB_JOURNEY.steps(S.jsteps||"").forEach(function(x,i){if(PB_JOURNEY.issues(x).indexOf("secret")>=0)b.push(["jsteps","Steps in the client’s journey, step "+(i+1)+" asks for a PIN, OTP, CVV or password. The bot must never ask for these."])});
@@ -440,7 +513,23 @@ function focusField(key){closeDrawer(true);closePop();
 /* write only when the markup changed: typing re-renders on every key, and rewriting would cut animations short */
 function setHTML(el,h){if(!el||el.__h===h)return false;el.innerHTML=h;el.__h=h;return true}
 var lastSec={},lastCount=null;
+/* the reason under the field itself, in every bot: a wrong value at once, an empty one after it was typed in or Review was pressed */
+var TCH={},TCHS=null;
+function touch(k,n){if(TCHS!==S){TCHS=S;TCH={}}TCH[k]=Math.max(n,TCH[k]||0)}
+var INLINE={entity:"Add the client name.",agent:"Add the agent’s name.",entity_en:"Add the client name in English.",pdesc:"Add the product.",appname:"Add the app name.",sup:"Add the support number.",jsteps:"Add at least one step."};
+function fieldOf(key){var el=$("f_"+key)||$(key);return el&&/^f_/.test(el.id)&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&$("form").contains(el)?el:null}
+function markFields(b){var on={},t=TCHS===S?TCH:{};
+ b.forEach(function(x){var el=fieldOf(x[0]);if(!el)return;var k=el.id.slice(2),none=!el.value.trim();if(on[k]||(none&&!t[k]))return;
+  if(x[3]==="num"&&t[k]!==2&&document.activeElement===el&&numErr(el.value)==="Enter the full number.")return;   /* still typing the first digits */
+  on[k]=none&&INLINE[k]||x[1]});
+ [].forEach.call($("form").querySelectorAll("[id^=hh_]"),function(h){var k=h.id.slice(3),el=$("f_"+k),p=$("er_"+k),m=on[k];if(!el||(!m&&!p))return;
+  if(m&&!p){p=document.createElement("p");p.id="er_"+k;p.className="help err";p.setAttribute("aria-live","polite");h.parentNode.insertBefore(p,h.nextSibling)}
+  if(m)setHTML(p,ic("alert","sm")+"<span>"+esc(m)+"</span>");else p.remove();
+  h.hidden=!!m;[el,$("f_"+k+"m")].forEach(function(e){if(!e)return;e.setAttribute("aria-invalid",m?"true":"false");e.setAttribute("aria-describedby",(m?"er_":"hh_")+k)})})}
+$("form").addEventListener("input",function(ev){if(S&&/^f_/.test(ev.target.id))touch(ev.target.id.slice(2),1)},true);
+$("form").addEventListener("focusout",function(e){if(/^f_(sup|toll_free|helpline_number)$/.test(e.target.id))setTimeout(function(){if(S)markFields(blockers())},0)});
 function drawProgress(){var b=blockers(),sg=signs(),cnt={},done=[];b.forEach(function(x){var s=SECOF[x[0]];cnt[s]=(cnt[s]||0)+1});
+ markFields(b);
  var h=SECS.map(function(s){var n=cnt[s[0]]||0,sgn=s[0]==="beh"?sg.length:0,state=n?"todo":sgn?"sign":"ok",
    sgw=sgn+(sgn>1?" sign-offs":" sign-off"),
    st=n?'<span class="nst todo">'+n+' left</span>':sgn?'<span class="nst todo sign" title="'+sgw+' to add">'+ic("shield","sm")+sgw+'</span>':'<span class="nst ok" aria-label="done">'+ic("check","sm")+'</span>';
@@ -466,7 +555,9 @@ $("abStatus").onclick=function(){if(!blockers().length)return;var p=$("abPop");p
  if(!p.hidden){enter(p,[{opacity:0,transform:"translateY(4px) scale(.98)"},{opacity:1,transform:"none"}]);p.querySelector("button").focus()}};
 $("abPop").addEventListener("click",function(e){var b=e.target.closest("[data-focus]");if(b)focusField(b.dataset.focus)});
 document.addEventListener("click",function(e){if(!$("abPop").hidden&&!e.target.closest("#abPop,#abStatus"))closePop()});
-function goReview(){var b=blockers();if(b.length){toast(b.length===1?"One detail left: "+b[0][1].toLowerCase():b.length+" details left — taking you to the first one","alert");focusField(b[0][0]);return}
+function goReview(){var b=blockers();if(b.length){
+ b.forEach(function(x){var el=fieldOf(x[0]);if(el)touch(el.id.slice(2),2)});markFields(b);
+ toast(b.length===1?"One detail left: "+b[0][1].toLowerCase():b.length+" details left — taking you to the first one","alert");focusField(b[0][0]);return}
  navigate(function(){setPhase(2);return $("phase2")},"forward")}
 $("asm").onclick=goReview;
 $("secnav").addEventListener("click",function(e){if(e.target.closest("#navRv")){goReview();return}var a=e.target.closest("[data-nav]");if(a){e.preventDefault();var s=$("sec-"+a.dataset.nav);s.scrollIntoView({block:"start",behavior:(nearScroll(s.getBoundingClientRect())&&!calm())?"smooth":"instant"});$("sh-"+a.dataset.nav).focus({preventScroll:true})}});
@@ -556,7 +647,7 @@ function makeZip(files){var enc=new TextEncoder(),parts=[],central=[],off=0;
  var eo=[0x50,0x4b,5,6].concat(u16(0),u16(0),u16(files.length),u16(files.length),u32(cd),u32(off),u16(0));
  return new Blob(parts.concat(central,[new Uint8Array(eo)]),{type:"application/zip"})}
 var DL=null;try{if(window.claude&&window.claude.use)window.claude.use("downloads").then(function(d){DL=d}).catch(function(){})}catch(e){}
-function saveBlob(blob,name){if(DL){DL.save({filename:name,data:blob}).catch(function(){toast&&toast("Download cancelled")});return}plainSave(blob,name)}
+function saveBlob(blob,name){if(DL){DL.save({filename:name,data:blob}).then(function(){BASE0=null},function(){unsaved();toast&&toast("Download cancelled")});return}plainSave(blob,name)}
 function plainSave(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
 function zipName(){return((S.entity_en.trim()||S.entity.trim()||S.v)).replace(/\s+/g,"_")+"_ringg.zip"}
 function drawOut(){var v=V[S.v],c=slug(S.entity_en),fam=v.fam==="PDM"?"PDM":v.fam,pend=signs(),G=[],R=asm(),FL=R.files||{},fnames=Object.keys(FL);
@@ -591,6 +682,7 @@ function drawOut(){var v=V[S.v],c=slug(S.entity_en),fam=v.fam==="PDM"?"PDM":v.fa
  $("phase2").innerHTML=h;
  $("backEdit").onclick=backToSetup;
  $("phase2").onclick=function(e){var bt=e.target.closest("button");if(!bt)return;var R2=asm();
+  if(bt.dataset.dl==="json")saved();   /* only this file can be loaded again */
   function copied(tx,what){var done=function(){
     if(bt._t)clearTimeout(bt._t);else{bt._o=bt.innerHTML;bt.style.minWidth=bt.offsetWidth+"px"}
     bt.innerHTML=(bt.classList.contains("link")?"":ic("check","sm"))+"Copied";pop(bt.querySelector(".ic"));
@@ -602,6 +694,7 @@ function drawOut(){var v=V[S.v],c=slug(S.entity_en),fam=v.fam==="PDM"?"PDM":v.fa
   if(bt.dataset.cpf)copied(R2.files[bt.dataset.cpf],bt.dataset.cpf);
   if(bt.dataset.dl==="bot"||bt.dataset.dl==="analyzer"){var isB=bt.dataset.dl==="bot";saveBlob(new Blob([isB?R2.bot:R2.analyzer],{type:"text/markdown;charset=utf-8"}),isB?botN:anN);toast("Downloaded "+(isB?botN:anN),"check")}
   if(bt.dataset.dl==="json"){var st={};for(var k in S)if(k!=="trail")st[k]=S[k];
+   trimAll(st);
    saveBlob(new Blob([JSON.stringify({pb_setup:1,variant:S.v,scope:S.trail,settings:st,built:new Date().toISOString()},null,2)],{type:"application/json"}),c+"_"+S.v+"_setup.json");toast("Settings saved","check")}
   if(bt.dataset.dl==="zip"){saveBlob(makeZip(Object.keys(R2.files).map(function(n){return{name:n,content:R2.files[n]}})),zipName());toast("Downloaded "+zipName(),"check")}}}
 /* ---- load a saved setup ---- */
@@ -610,9 +703,12 @@ function loadSetup(file){var fr=new FileReader();fr.onload=function(){var j;try{
   var base=fresh(j.variant);for(var k in base)if(k!=="v"&&k in j.settings&&typeof j.settings[k]===typeof base[k])base[k]=j.settings[k];
   if(j.settings.signoff&&typeof j.settings.signoff==="object")base.signoff=j.settings.signoff;
   if(V[j.variant].scope)for(var s2 in V[j.variant].scope)base[s2]=V[j.variant].scope[s2];
-  openCfg(j.variant,typeof j.scope==="string"?j.scope:null,base);toast("Loaded the setup for "+(base.entity_en||PLAIN[j.variant]),"check")};
+  var left=V[j.variant].fam==="NPA"?npaLoaded(j.variant,base,j.settings):[];
+  openCfg(j.variant,typeof j.scope==="string"?j.scope:null,base);toast("Loaded the setup for "+(base.entity_en||PLAIN[j.variant]),"check");
+  if(left.length)toast($("toast").textContent+". Not carried over from this older file: "+left.join(", ")+".","alert")};
  fr.readAsText(file)}
 function frow(icn,name,desc,btn){return'<div class="frow"><span class="fi">'+ic(icn)+'</span><div class="t"><code>'+esc(name).replace(/_/g,"_<wbr>")+'</code><small>'+desc+'</small></div>'+btn+'</div>'}
 
+try{HX.l[HX.n]={v:"home"};history.replaceState({ps:1,n:HX.n,s:{v:"home"}},"")}catch(e){}
 drawReg();
 })();

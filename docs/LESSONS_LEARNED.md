@@ -264,3 +264,7 @@ The same prompt had both @{{emi_amount}} and the variable wrapped in backticks: 
 - Show a status only where it was asked for. SKIPPED belongs in the step list during the run; an extra row on the finished screen was not wanted and had to be removed.
 - The writer's own test set always looks perfect. Lines by another tester found 39 wrong answers accepted where the writer's set found none.
 - Changing one rule is not enough: search the whole bot for every other line with the same idea. The four approved Recover overdue EMIs lines needed ten more edits in examples, FAQs and the "may say" list.
+- An easy test line that works does not prove the service works: count failures of the real lines too, or a run sends thousands of requests for nothing (group 3, 24 Dec 2026).
+- Loading an older file must never switch on something the old bot did not do. Carrying over branch hours made the bot start saying them.
+- A timer of 0.7 s is not enough against double-clicks on a slow computer: also look at the browser's click count.
+- Fixing agents add small things nobody asked for (a "Back to setup" link). Read every changed line for additions before merging.

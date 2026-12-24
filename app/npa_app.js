@@ -34,12 +34,17 @@ var NAPPR={trigger_mode:"cibil_lanes_approval"};
 function nmods(){return PB_ENGINE[S.v].modules||[]}
 function nApprovalOf(k){if(NAPPR[k])return NAPPR[k];var m=nmods().filter(function(x){return x.field===k})[0];return m&&m.approval_field||null}
 function npaPreset(){if(narch()!=="settlement")return 0;return S.trigger_mode==="per_call"?2:S.payment_structure==="two_shot"?1:0}
+var NNUM=["toll_free","helpline_number"];
 function npaCfg(){var c={_preset:npaPreset()},d=PB_ENGINE[S.v].defaults;
  for(var k in d)c[k]=S[k];
+ for(var kj in d)if((ndef(kj)||{}).type==="journey")c[kj]=njval(kj);
  nmods().forEach(function(m){if(m.approval_field)c[m.approval_field]=S.signoff[m.field]?S.signoff[m.field].ref:""});
  if("cibil_lanes_approval" in d)c.cibil_lanes_approval=S.signoff.trigger_mode?S.signoff.trigger_mode.ref:"";
  if(window.__pbNow)c._now=window.__pbNow;
+ trimAll(c);NNUM.forEach(function(k){if(k in c)c[k]=numUse(S[k])});
  return c}
+/* the client’s own steps: typed numbers come off, as in every other bot */
+function njval(k){var j=S[k];return j&&j.mode==="custom"?{mode:"custom",steps:PB_JOURNEY.steps(S["_j_"+k]||(j.steps||[]).join("\n"))}:j}
 function nvals(){var o={};for(var k in S)o[k]=S[k];var fx=NE.fixedFor(NSCH,narch());for(var f in fx)o[f]=fx[f];return o}
 function nvis(k){if(/_approval$/.test(k))return false;return !!ndef(k)&&NE.isVisible(NSCH,k,nvals())}
 function non(k){return k==="trigger_mode"?S[k]==="per_call":!!S[k]}
@@ -65,12 +70,12 @@ function team(k){return NTEAM[k]?' <span class="opt">· '+esc(NTEAM[k])+'</span>
 /* ---- form building blocks (same components and classes as the other families; NPA data attributes) ---- */
 function nhid(k){return "hh_"+k}
 /* helpline: same box as the customer-care number; the words below are the engine's own spoken_digits_hi / _en */
-function nHelplineHelp(){var v=String(S.helpline_number==null?"":S.helpline_number).trim(),base=esc(nhelp("helpline_number")),HI=["शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ"],EN=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];
+function nHelplineHelp(){var v=numUse(S.helpline_number),base=esc(nhelp("helpline_number")),HI=["शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ"],EN=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];
  if(v.replace(/\D/g,"").length<3||/[^\d\s\-\/,.+()]/.test(v))return base;
  var say=function(x,W){return x.split(/[\s\-\/,.]+/).map(function(g){return g.replace(/\D/g,"").split("").map(function(c){return W[+c]}).join(" ")}).filter(Boolean).join(", ")},h=v;
  if(/^\d{7,}$/.test(h)){var G=[h.slice(0,4)];for(var i=4;i<h.length;i+=3)G.push(h.slice(i,i+3));if(G[G.length-1].length===1){var z=G.pop();G[G.length-1]+=z}h=G.join(" ")}
  return base+'<span class="sup-pv"><span class="sup-h">In the prompt</span><span class="sup-k">Number</span><b class="sup-v">'+esc(v)+'</b><span class="sup-k">Bot says (Hindi)</span><b class="sup-v">'+esc(say(h,HI))+'</b><span class="sup-k">Bot says (English)</span><b class="sup-v">'+esc(say(v,EN))+'</b></span>'}
-function nSupHelp(){var v=S.toll_free==null?"":String(S.toll_free),D={spoken_digits_en_groups:function(v){var EN=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];return String(v).trim().split(/[\s\-\/,.]+/).map(function(x){var g=x.replace(/\D/g,""),o=[],i=0;while(i<g.length){var j=i;while(j<g.length&&g[j]===g[i])j++;var n=j-i,w=EN[+g[i]];while(n>0){if(n===1){o.push(w);n=0}else if(n===3){o.push("triple "+w);n=0}else{o.push("double "+w);n-=2}}i=j}return o.join(" ")}).filter(Boolean).join(", ")},spoken_digits_hi_groups:function(v){var HI=["शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ"],g=String(v).trim().split(/[\s\-\/,.]+/).map(function(x){return x.replace(/\D/g,"").split("").map(function(c){return HI[+c]}).join(", ")}).filter(Boolean);return g.length?g.join("। ")+"।":""}},/* same rules as the engine's derivers */base=esc(nhelp("toll_free"));if(v.replace(/\D/g,"").length<3)return base;var hi="",en="";try{hi=D.spoken_digits_hi_groups(v);en=D.spoken_digits_en_groups(v)}catch(e){}if(!hi&&!en)return base;return base+'<span class="sup-pv"><span class="sup-h">In the prompt</span><span class="sup-k">Number</span><b class="sup-v">'+esc(v)+'</b><span class="sup-k">Bot says (Hindi)</span><b class="sup-v">'+esc(hi)+'</b><span class="sup-k">Bot says (English)</span><b class="sup-v">'+esc(en)+'</b></span>'}
+function nSupHelp(){var v=numUse(S.toll_free),D={spoken_digits_en_groups:function(v){var EN=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];return String(v).trim().split(/[\s\-\/,.]+/).map(function(x){var g=x.replace(/\D/g,""),o=[],i=0;while(i<g.length){var j=i;while(j<g.length&&g[j]===g[i])j++;var n=j-i,w=EN[+g[i]];while(n>0){if(n===1){o.push(w);n=0}else if(n===3){o.push("triple "+w);n=0}else{o.push("double "+w);n-=2}}i=j}return o.join(" ")}).filter(Boolean).join(", ")},spoken_digits_hi_groups:function(v){var HI=["शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ"],g=String(v).trim().split(/[\s\-\/,.]+/).map(function(x){return x.replace(/\D/g,"").split("").map(function(c){return HI[+c]}).join(", ")}).filter(Boolean);return g.length?g.join("। ")+"।":""}},/* same rules as the engine's derivers */base=esc(nhelp("toll_free"));if(v.replace(/\D/g,"").length<3)return base;var hi="",en="";try{hi=D.spoken_digits_hi_groups(v);en=D.spoken_digits_en_groups(v)}catch(e){}if(!hi&&!en)return base;return base+'<span class="sup-pv"><span class="sup-h">In the prompt</span><span class="sup-k">Number</span><b class="sup-v">'+esc(v)+'</b><span class="sup-k">Bot says (Hindi)</span><b class="sup-v">'+esc(hi)+'</b><span class="sup-k">Bot says (English)</span><b class="sup-v">'+esc(en)+'</b></span>'}
 function ntp(k,lab){var v=String(S[k]||ndef(k).default||"10:00").match(/^(\d{1,2}):(\d{2})$/)||[0,10,0],H=+v[1],M=+v[2],h12=H%12||12,ap=H<12?"AM":"PM",id="f_"+k;
  var ho="";for(var i=1;i<=12;i++)ho+='<option value="'+i+'"'+(i===h12?' selected':'')+'>'+i+'</option>';
  var mo=[0,15,30,45].map(function(m){return '<option value="'+m+'"'+(m===M?' selected':'')+'>:'+(m<10?"0":"")+m+'</option>'}).join("");
@@ -197,17 +202,18 @@ function npaForm(){var a=narch(),h="",b;REV={};NSECOF={};
  own("add",["trigger_mode","lane_repaying","lane_stress","lane_newcredit_applied","lane_newcredit_taken","cibil_lanes_approval","style_pack_r2r4","loan_digits_source","keys_include_other_text","runtime_aliases"].concat(nmods().map(function(m){return m.field}),nmods().map(function(m){return m.approval_field}).filter(Boolean)));
  $("form").innerHTML=h;
  var ab=$("advBox");if(ab)ab.addEventListener("toggle",function(){S._adv=ab.open})}
-function nOrd(){var w=[+S.waiver_step_pct,+S.waiver_capture_max_pct,+S.waiver_far_pct];return w[0]<w[1]&&w[1]<w[2]?"":'<div class="note att">'+ic("alert")+'<span class="txt">These need to go up: extra discount, then highest request, then reference point.</span></div>'}
+function nOrd(){return""}   /* the order problem now shows under the field itself (markFields) */
 function npaSet(k,v,what){S[k]=v;redraw(what)}
 $("form").addEventListener("input",function(e){if(!isN())return;var t=e.target;
+  if(/^f_waiver_(step|capture_max|far)_pct$/.test(t.id))NORD=t.id.slice(2);
  if(t.dataset.nt){var k=t.dataset.nt,d=ndef(k),v=t.value;if(d&&d.type==="number"&&/^\s*\d+(\.\d+)?\s*$/.test(v))v=+v;S[k]=v;
   var hp=$(nhid(k));if(hp&&d&&d.type==="time")hp.innerHTML=nTimeHelp(k);if(hp&&k==="toll_free")hp.innerHTML=nSupHelp();if(hp&&k==="helpline_number")hp.innerHTML=nHelplineHelp();if($("nOrd")&&/^waiver_/.test(k))$("nOrd").innerHTML=nOrd();render()}
- else if(t.dataset.njt){var j=t.dataset.njt;S["_j_"+j]=t.value;S[j]={mode:"custom",steps:t.value.split("\n").map(function(x){return x.trim()}).filter(Boolean)};render()}});
+ else if(t.dataset.njt){var j=t.dataset.njt;S["_j_"+j]=t.value;S[j]={mode:"custom",steps:PB_JOURNEY.steps(t.value)};render()}});
 $("form").addEventListener("change",function(e){if(!isN())return;var t=e.target;if(t.dataset&&t.dataset.ntp){ntpSet(t.dataset.ntp);render();return}
  if(t.dataset.nseg){var k=t.dataset.nseg,d=ndef(k),o=d.options.filter(function(x){return String(x.value)===t.value})[0];npaSet(k,o?o.value:t.value,nlabel(k)+" → "+(o?noptLabel(k,o):t.value))}
  else if(t.dataset.ns){var k2=t.dataset.ns,d2=ndef(k2),o2=d2.options.filter(function(x){return String(x.value)===t.value})[0];npaSet(k2,o2?o2.value:t.value,nlabel(k2)+" → "+(o2?noptLabel(k2,o2):t.value))}
  else if(t.dataset.nm){FX.push({t:"tile",k:t.dataset.nm});npaSet(t.dataset.nm,t.checked,nlabel(t.dataset.nm)+(t.checked?" on":" off"))}
- else if(t.dataset.nj){var j=t.dataset.nj;S[j]={mode:t.value,steps:t.value==="custom"?(S["_j_"+j]||"").split("\n").map(function(x){return x.trim()}).filter(Boolean):[]};redraw(nlabel(j)+" → "+(t.value==="custom"?"your own steps":"standard steps"))}
+ else if(t.dataset.nj){var j=t.dataset.nj;S[j]={mode:t.value,steps:t.value==="custom"?PB_JOURNEY.steps(S["_j_"+j]||""):[]};redraw(nlabel(j)+" → "+(t.value==="custom"?"your own steps":"standard steps"))}
  else if(t.dataset.nal){S.runtime_aliases=t.value==="alt"?NALT():{};redraw(nlabel("runtime_aliases")+" → "+(t.value==="alt"?"alternate dialler names":"our names"))}});
 $("form").addEventListener("click",function(e){if(!isN())return;var b=e.target.closest("button[data-nsw]");if(!b)return;var k=b.dataset.nsw,on=!non(k);
  if(k==="trigger_mode")S[k]=on?"per_call":"off";else S[k]=on;if(!on)delete S.signoff[k];FX.push({t:"sw",k:k});
@@ -217,7 +223,7 @@ $("form").addEventListener("click",function(e){if(!isN())return;var b=e.target.c
 function npaScope(){var v=V[S.v],a=narch(),fx=[];
  Object.keys(NSCH.fields).forEach(function(id){var f=NSCH.fields[id];if(NE.isFixed(f,a)&&f.fixed_note&&f.fixed_note[a])fx.push(f.fixed_note[a]+".")});
  $("scope").innerHTML='<div class="scope-row"><div class="t"><p class="eyebrow">Starting point</p><h1 id="cfgH" tabindex="-1">'+nw(PLAIN[S.v])+'</h1><p class="sub">'+nw(v.name)+' · '+nw(S.trail)+'</p></div><button class="btn quiet sm" id="chg">Change</button></div><ul class="fixed">'+fx.map(function(x){return'<li>'+ic("lock","sm")+'<span>Set for this call type — '+esc(x.charAt(0).toLowerCase()+x.slice(1))+'</span></li>'}).join("")+'</ul>';
- $("chg").onclick=function(){startWizard("back")}}
+ $("chg").onclick=change}
 
 /* ---- preview: the engine's real text, typed values highlighted ---- */
 var NVALK=["bank_name","agent_name","toll_free","care_hours","cash_partner","link_channels","bbps_biller_name","bbps_biller_alt","app_name","helpline_number"];
@@ -241,6 +247,7 @@ function ldiff(a,b){var m={},add=0,rm=0;a.forEach(function(x){m[x]=(m[x]||0)+1})
 function npaStat(r){var R=asm(),n=(R.runtime_vars||[]).length;return "<b>"+r.lines.length+"</b> lines · <b>"+n+"</b> Ringg variable"+(n===1?"":"s")}
 
 /* ---- blockers: the engine's export blockers, in calm words, pointing at the field ---- */
+var NOPT={bbps_biller_alt:1},NEMPTY={bbps_apps:"Add the apps the bot may name",care_hours:"Add the customer-care days and hours",ptp_window_days:"Add the latest promise date"};
 function npaAddOn(f){return f==="trigger_mode"||f==="cibil_lanes_approval"?"Tailor the call to the credit report":nmodName(f.replace(/_approval$/,""))}
 function npaCalm(x){var f=x.field||"",m=x.msg||"",lab=f?npaLabel(f):"";
  switch(x.rule){
@@ -256,10 +263,16 @@ function npaCalm(x){var f=x.field||"",m=x.msg||"",lab=f?npaLabel(f):"";
   case"module_requires":var q=(m.match(/needs “?"?([^"”]+)"?”? on/)||[])[1];return npaAddOn(f)+" needs "+(q?q.charAt(0).toLowerCase()+q.slice(1):"another setting")+" switched on.";
   case"module_conflict":return npaAddOn(f)+" can’t be on with "+(/credit report/.test(m)?"the credit-report option":/settlement/.test(m)&&/team/.test(m)?"passing settlement requests to your team":"another setting")+". Turn one off.";
  }return m}
-function npaKey(x){var f=x.field||"";if(f==="cibil_lanes_approval")return"sw_trigger_mode";if(/_approval$/.test(f))return"sw_"+f.replace(/_approval$/,"");
+/* the discount field changed last: a wrong order is shown there */
+var NORD="";
+function npaKey(x){var f=x.field||"";if(x.rule==="order"&&NORD&&TCHS===S)f=NORD;if(f==="cibil_lanes_approval")return"sw_trigger_mode";if(/_approval$/.test(f))return"sw_"+f.replace(/_approval$/,"");
  if(x.rule==="at_least_one_of")return /pay/.test(x.msg)?"sec-npay":"sec-say";if(x.rule==="forbid_combo"||x.rule==="module_requires"||x.rule==="module_conflict"||x.rule==="locked")return $("sw_"+f)?"sw_"+f:"f_"+f;
  var d=f&&ndef(f);if(d&&d.type==="checkbox")return"sw_"+f;if(d&&(d.type==="journey"))return $("f_"+f)?f:"row_"+f;return f||"sec-co"}
-function npaBlockers(){var r=asm(),b=(r.blocked||[]).map(function(x){return[npaKey(x),npaCalm(x),x.field]});
+function npaBlockers(){var r=asm(),b=(r.blocked||[]).map(function(x){return[npaKey(x),npaCalm(x),x.rule==="order"&&TCHS===S&&NORD||x.field]});
+ /* a shown text field that the bot's lines use may not be empty (NOPT: really optional); a number that isn't one number is named, not dropped */
+ PB_ENGINE[S.v].schema.forEach(function(f){var k=f.key;if(!/^(text|number)$/.test(f.type)||NOPT[k]||!nvis(k)||String(S[k]==null?"":S[k]).trim()||b.some(function(x){return x[2]===k}))return;
+  var x={rule:"required",field:k,msg:""};b.push([npaKey(x),NEMPTY[k]||npaCalm(x),k])});
+ NNUM.forEach(function(k){var e=nvis(k)&&numErr(S[k]);if(e)b=b.filter(function(x){return x[2]!==k}).concat([[k,(k==="toll_free"?"Customer-care number: ":"Helpline number: ")+e.charAt(0).toLowerCase()+e.slice(1),k,"num"]])});
  if(r.error&&!b.length)b.push(["sec-co",r.error]);return b}
 function npaSecOf(key,field){var f=field||String(key).replace(/^(sw_|f_|row_|m_)/,"");if(/^sec-/.test(key))return key.slice(4);return NSECOF[f]||NSECOF[f.replace(/_approval$/,"")]||"co"}
 function npaLint(){var r=asm();return(r.lint||[]).filter(function(l){return l.severity!=="error"||l.file})}
@@ -299,6 +312,7 @@ function npaOut(){var v=V[S.v],R=asm(),FL=R.files||{},fn=Object.keys(FL),c=slug(
   '</section></div></div>';
  $("phase2").innerHTML=h;$("backEdit").onclick=backToSetup;
  $("phase2").onclick=function(e){var bt=e.target.closest("button");if(!bt)return;var R2=asm();
+  if(bt.dataset.dl==="json")saved();
   function copied(tx,what){var done=function(){if(bt._t)clearTimeout(bt._t);else{bt._o=bt.innerHTML;bt.style.minWidth=bt.offsetWidth+"px"}
     bt.innerHTML=ic("check","sm")+"Copied";pop(bt.querySelector(".ic"));toast("Copied "+what,"check");bt._t=setTimeout(function(){bt.innerHTML=bt._o;bt.style.minWidth="";bt._t=null},1600)};
    window.__pbLastCopy=tx;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(done,done);else done()}
@@ -308,6 +322,20 @@ function npaOut(){var v=V[S.v],R=asm(),FL=R.files||{},fn=Object.keys(FL),c=slug(
   if(bt.dataset.cpf)copied(R2.files[bt.dataset.cpf],bt.dataset.cpf);
   if(bt.dataset.dlf){var n=bt.dataset.dlf;saveBlob(new Blob([R2.files[n]],{type:typ(n)}),n);toast("Downloaded "+n,"check")}
   if(bt.dataset.dl==="json"){var st={};for(var k in S)if(k!=="trail")st[k]=S[k];
+   trimAll(st);
    saveBlob(new Blob([JSON.stringify({pb_setup:1,variant:S.v,scope:S.trail,settings:st,built:new Date().toISOString()},null,2)],{type:"application/json"}),c+"_"+S.v+"_setup.json");toast("Settings saved","check")}
   if(bt.dataset.dl==="zip"){saveBlob(new Blob([R2.zip()],{type:"application/zip"}),R2.zipName);toast("Downloaded "+R2.zipName,"check")}}}
+/* after a saved setup is read: own steps lose their typed numbers, and a "Recover overdue EMIs" file from before its rebuild keeps
+   every choice whose meaning is clear. Returns the names of the choices that have no place in the bot any more. */
+function npaLoaded(id,b,o){var left=[];PB_ENGINE[id].schema.forEach(function(f){var k=f.key,j=b[k];if(f.type==="journey"&&j&&j.mode==="custom"){if(!b["_j_"+k])b["_j_"+k]=(j.steps||[]).join("\n");j.steps=PB_JOURNEY.steps(b["_j_"+k])}});
+ if(id!=="npa_stabilize"||"stab_settlement" in o)return left;
+ var tm=function(v){var m=String(v||"").match(/^(\d{1,2}):(\d{2})$/);return m&&+m[1]<24&&+m[2]<60&&+m[2]%15===0?(m[1].length<2?"0":"")+m[1]+":"+m[2]:""},no=function(c,n){if(c)left.push(n)},has=function(k){return typeof o[k]==="string"&&!!o[k].trim()};
+ if(has("link_channels")){var w=/whats\s*app/i.test(o.link_channels),s=/sms|text message/i.test(o.link_channels),x=o.link_channels.replace(/whats\s*app|sms|text message|\b(only|and|or|both)\b|[\s,&+\/.]/gi,"");if((w||s)&&!x)b.stab_link_channels=w&&s?"both":w?"whatsapp":"sms";else no(true,"where the link is sent")}
+ if(o.bureau_word==="CIBIL"){b.stab_bureau_word="CIBIL";b.stab_bureau_script="other"}else no(has("bureau_word")&&o.bureau_word!=="सिबिल","word for the credit record");
+ if(o.mod_stab_settlement_offer===true)b.stab_settlement="offer";else if(o.settlement_request_reply==="team_callback"){b.stab_settlement="team";b.team_callback_time="24_48"}
+ if(o.operating_model==="branchless"){b.pay_branch=false;b.help_target="care"}
+ else if(has("branch_open")||has("branch_close")){var a=tm(o.branch_open),z=tm(o.branch_close);if(a&&z&&a<z){b.stab_branch_open=a;b.stab_branch_close=z}}   /* that bot never said its branch timings: kept for when someone turns them on */
+ no(o.pay_bbps===true,"Bill Payments");no(o.pay_app===true,"your own app");no(o.link_journey&&o.link_journey.mode==="custom","your payment-page steps");
+ no(o.language_switch==="auto_detect","switching to English on its own");no(o.path_e_death_cert===false,"death certificate choice");no(o.loan_digits_source==="variable","loan digits sent by the dialler");
+ no(o.keys_include_other_text===true,"free-text reason field");no(o.runtime_aliases&&Object.keys(o.runtime_aliases).length,"dialler variable names");return left}
 window.__pbCfg=function(){return isN()?npaCfg():ecfg()};

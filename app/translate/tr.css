@@ -189,3 +189,6 @@ details.tr-grp[open] .psec-chev{transform:rotate(-90deg)}
 #trBtn i{font-style:normal}
 @media(max-width:360px){#trBtn i{display:none}#trBar .btn{white-space:normal;height:auto;min-height:42px;line-height:18px}}
 .set-key .kb{display:block;flex:none}.set-key .kb .btn{min-width:98px}@media(max-width:600px){.set-key .kb,.set-key .kb .btn{width:100%}}
+
+/* a long message about a service wraps; the buttons are never pushed off the screen */
+#trBar .ab-status{white-space:normal;min-width:0}#trBar .ab-status .ic{flex:none}#trBar .ab-right{flex:none}@media(max-width:600px){#trBar .ab-right{flex:0 1 auto}}

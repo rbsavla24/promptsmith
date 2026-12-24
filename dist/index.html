@@ -793,6 +793,9 @@ details.tr-grp[open] .psec-chev{transform:rotate(-90deg)}
 #trBtn i{font-style:normal}
 @media(max-width:360px){#trBtn i{display:none}#trBar .btn{white-space:normal;height:auto;min-height:42px;line-height:18px}}
 .set-key .kb{display:block;flex:none}.set-key .kb .btn{min-width:98px}@media(max-width:600px){.set-key .kb,.set-key .kb .btn{width:100%}}
+
+/* a long message about a service wraps; the buttons are never pushed off the screen */
+#trBar .ab-status{white-space:normal;min-width:0}#trBar .ab-status .ic{flex:none}#trBar .ab-right{flex:none}@media(max-width:600px){#trBar .ab-right{flex:0 1 auto}}
 </style>
 </head>
 <body>
@@ -906,12 +909,8 @@ function computeCashFallback(d){var appbit=d.ch_app?" या app":"";var tail;if
 function parseJourneySteps(raw){raw=(raw||"").replace(/\r/g,"").trim();if(!raw)return [];
   var lines=raw.split(/\n/),one=lines.length===1,out=[];
   lines.forEach(function(l){l=l.trim();if(!l)return;
-    if((l.match(/(?:^|\s)\d+[.)]\s+\S/g)||[]).length>=2){out=out.concat(l.split(/(?:^|\s)\d+[.)]\s+/));return;}
-    var q=l.match(/["“”][^"“”]+["“”]/g)||[];
-    if(q.length>=2&&!/[^\s,;.।|\/>→–—-]/.test(l.replace(/["“”][^"“”]+["“”]/g,""))){out=out.concat(q);return;}
-    if(one&&(l.match(/।/g)||[]).length>=2){out=out.concat(l.split("।").map(function(s){return s.trim();}).filter(Boolean).map(function(s){return s+"।";}));return;}
     out.push(l);});
-  return out.map(function(s){s=(s||"").trim().replace(/^\d+[.)]\s*/,"").trim();
+  return out.map(function(s){s=(s||"").trim().replace(/^[\d०-९]+[.)](?![\d०-९])\s*/,"").trim();
     var m=/^["“”']([^"“”]*)["“”']$/.exec(s);if(m)s=m[1];
     return s.replace(/["“”]([^"“”]*)["“”]/g,"‘$1’").replace(/["“”]/g,"").trim();}).filter(Boolean);}
 function derive(c){
@@ -1102,12 +1101,8 @@ function computeCashFallback(d){var appbit=d.ch_app?" या app":"";var tail;if
 function parseJourneySteps(raw){raw=(raw||"").replace(/\r/g,"").trim();if(!raw)return [];
   var lines=raw.split(/\n/),one=lines.length===1,out=[];
   lines.forEach(function(l){l=l.trim();if(!l)return;
-    if((l.match(/(?:^|\s)\d+[.)]\s+\S/g)||[]).length>=2){out=out.concat(l.split(/(?:^|\s)\d+[.)]\s+/));return;}
-    var q=l.match(/["“”][^"“”]+["“”]/g)||[];
-    if(q.length>=2&&!/[^\s,;.।|\/>→–—-]/.test(l.replace(/["“”][^"“”]+["“”]/g,""))){out=out.concat(q);return;}
-    if(one&&(l.match(/।/g)||[]).length>=2){out=out.concat(l.split("।").map(function(s){return s.trim();}).filter(Boolean).map(function(s){return s+"।";}));return;}
     out.push(l);});
-  return out.map(function(s){s=(s||"").trim().replace(/^\d+[.)]\s*/,"").trim();
+  return out.map(function(s){s=(s||"").trim().replace(/^[\d०-९]+[.)](?![\d०-९])\s*/,"").trim();
     var m=/^["“”']([^"“”]*)["“”']$/.exec(s);if(m)s=m[1];
     return s.replace(/["“”]([^"“”]*)["“”]/g,"‘$1’").replace(/["“”]/g,"").trim();}).filter(Boolean);}
 function resolveBlocks(text,d){
@@ -1345,12 +1340,8 @@ var ATPL_P="<!-- ============================================================\nG
 function parseJourneySteps(raw){raw=(raw||"").replace(/\r/g,"").trim();if(!raw)return [];
   var lines=raw.split(/\n/),one=lines.length===1,out=[];
   lines.forEach(function(l){l=l.trim();if(!l)return;
-    if((l.match(/(?:^|\s)\d+[.)]\s+\S/g)||[]).length>=2){out=out.concat(l.split(/(?:^|\s)\d+[.)]\s+/));return;}
-    var q=l.match(/["“”][^"“”]+["“”]/g)||[];
-    if(q.length>=2&&!/[^\s,;.।|\/>→–—-]/.test(l.replace(/["“”][^"“”]+["“”]/g,""))){out=out.concat(q);return;}
-    if(one&&(l.match(/।/g)||[]).length>=2){out=out.concat(l.split("।").map(function(s){return s.trim();}).filter(Boolean).map(function(s){return s+"।";}));return;}
     out.push(l);});
-  return out.map(function(s){s=(s||"").trim().replace(/^\d+[.)]\s*/,"").trim();
+  return out.map(function(s){s=(s||"").trim().replace(/^[\d०-९]+[.)](?![\d०-९])\s*/,"").trim();
     var m=/^["“”']([^"“”]*)["“”']$/.exec(s);if(m)s=m[1];
     return s.replace(/["“”]([^"“”]*)["“”]/g,"‘$1’").replace(/["“”]/g,"").trim();}).filter(Boolean);}
 function resolveBlocks(text,d){
@@ -1919,12 +1910,8 @@ var E = (function () { var module = { exports: {} }; var self;
   function parseJourneySteps(raw){raw=(raw||"").replace(/\r/g,"").trim();if(!raw)return [];
   var lines=raw.split(/\n/),one=lines.length===1,out=[];
   lines.forEach(function(l){l=l.trim();if(!l)return;
-    if((l.match(/(?:^|\s)\d+[.)]\s+\S/g)||[]).length>=2){out=out.concat(l.split(/(?:^|\s)\d+[.)]\s+/));return;}
-    var q=l.match(/["“”][^"“”]+["“”]/g)||[];
-    if(q.length>=2&&!/[^\s,;.।|\/>→–—-]/.test(l.replace(/["“”][^"“”]+["“”]/g,""))){out=out.concat(q);return;}
-    if(one&&(l.match(/।/g)||[]).length>=2){out=out.concat(l.split("।").map(function(s){return s.trim();}).filter(Boolean).map(function(s){return s+"।";}));return;}
     out.push(l);});
-  return out.map(function(s){s=(s||"").trim().replace(/^\d+[.)]\s*/,"").trim();
+  return out.map(function(s){s=(s||"").trim().replace(/^[\d०-९]+[.)](?![\d०-९])\s*/,"").trim();
     var m=/^["“”']([^"“”]*)["“”']$/.exec(s);if(m)s=m[1];
     return s.replace(/["“”]([^"“”]*)["“”]/g,"‘$1’").replace(/["“”]/g,"").trim();}).filter(Boolean);}
   // journey value: {mode:"standard"|"custom", steps:[...]}; also accepts "standard", "custom:a|b|c", or raw pasted text
@@ -5378,6 +5365,7 @@ return exports;
         : "The zip looks damaged — its files couldn't be read. Re-export or re-zip it and try again.");
     }
     out.skipped = skipped;
+    out.broken = e < count;   // the file list ends early: some files have no name to show
     return out;
   }
 
@@ -5507,7 +5495,20 @@ var NICE={link_enabled:"Payment link",ch_app:"Client app",app_pay:"Client app",c
  field_visit:"Field-visit lever",legal_threat:"Legal lever",accept_ptp:"Deferral handling",cash_at_home:"Cash at home",vehicle:"Vehicle",esc_branch:"Nearest branch",esc_tollfree:"Toll-free",esc_supervisor:"Supervisor",
  say_product_label:"Say product label",high_risk:"High risk",nach_active:"NACH active",weekend_due:"Weekend note",say_bank_branch:"Bank branch",say_bank_last4:"Account last-4",custom_journey:"Client journey"};
 function niceOf(f){return NICE[f]||(f.charAt(0).toUpperCase()+f.slice(1)).replace(/_/g," ")}
-function ecfg(){if(isN())return npaCfg();var c={};for(var k in S)if(k!=="signoff"&&k!=="trail"&&k!=="v")c[k]=S[k];c.client_local=S.clocal;return c}
+/* one check for every phone number a customer is told to call (all bots): Hindi digits become 0-9; spaces, dashes, dots, brackets and a leading + are fine;
+   anything else is an error with a message, never silently a different number */
+function numClean(v){return String(v==null?"":v).replace(/[\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g,"").replace(/[\u0966-\u096f]/g,function(c){return String(c.charCodeAt(0)-0x966)}).replace(/[\u2010-\u2015\u2212]/g,"-").trim()}
+function numErr(v){var s=numClean(v),d=s.replace(/\D/g,""),g;if(!s)return"";
+ if(!/^\(?\+?[\d\s().-]*$/.test(s))return"Enter one number, using digits only. No words, extension or second number.";
+ g=s.replace(/^\(?(?:\+|00)91\)?[\s.-]*/,"").replace(/^(?:91|0)[\s.-]+/,"").split(/[^\d]+/).filter(Boolean);
+ if(d.length>(/^\(?(?:\+|00)/.test(s)?15:13)||/\d.*\(\d+\)$/.test(s)||(g.length>1&&g.some(function(x){return x.length>=10})))return"Enter only one number, without an extension.";
+ /* a complete number with a short piece after it (an extension, or the other line of a pair), two short codes, a date */
+ var z=g.length-1,n=g.slice(0,z).join("").length;if(z>0&&n>=10&&g[z].length<=5||z===1&&g.every(function(x){return/^1\d{2,4}$/.test(x)})&&!/^18[06]0/.test(g[0])||/^(19|20)\d\d\D(0?[1-9]|1[0-2])\D([0-2]?\d|3[01])$/.test(s)||/^\d{1,2}\D\d{1,2}\D(19|20)\d\d$/.test(s))return"Enter only one number, without an extension.";
+ return d.length<3?"Enter the full number.":""}
+function numUse(v){return numErr(v)?"":numClean(v)}
+function trimAll(o){for(var k in o)if(typeof o[k]==="string")o[k]=o[k].trim();return o}
+function ecfg(){if(isN())return npaCfg();var c={};for(var k in S)if(k!=="signoff"&&k!=="trail"&&k!=="v")c[k]=S[k];c.client_local=S.clocal;
+ c.sup=numUse(S.sup).replace(/\D/g,"");return trimAll(c)}
 var ACACHE={k:null,r:null},BCACHE={};
 function asm(){var c=ecfg(),k=S.v+"\u0000"+JSON.stringify(c);if(ACACHE.k!==k){ACACHE.k=k;ACACHE.r=PB_ENGINE[S.v].assemble(c);BCACHE={}}return ACACHE.r}
 var VALK={entity_name:"entity",agent_name:"agent",entity_name_en:"entity_en",product_desc:"pdesc",app_name:"appname",support_number:"sup"};
@@ -5597,9 +5598,59 @@ var trShow=null;
 function onOsTheme(e){if(savedTheme())return;theme=e.matches?"dark":"light";applyTheme()}
 applyTheme();
 
+/* ================= Leaving a setup, Back and Forward, double-clicks: shared by every screen ================= */
+/* One click, one action. The second click of a double-click is dropped, before any handler sees it, when another control has
+   come under the pointer or the screen has changed since the first. The same control (also after its part was redrawn),
+   text selection and the keyboard (detail 0) go through. */
+var CK={t:0};
+function ctlOf(t){t=t&&t.closest?t.closest("a,button,label,input,select,textarea,summary,[role=button],[role=tab],[role=radio]"):null;return t&&t.tagName==="LABEL"&&t.control||t}
+function ctlKey(c){if(!c)return"";var a=[c.tagName,c.id,c.name||"",/^(radio|checkbox)$/.test(c.type)?c.value:""];for(var k in c.dataset)a.push(k+"="+c.dataset[k]);
+ if(!c.id){var p=c.parentElement&&c.parentElement.closest("[id],[data-i]");a.push(p?p.id+"/"+(p.dataset.i||""):"",c.textContent.trim())}return a.join("|")}
+function oneClick(e){if(!e.detail)return;var c=ctlOf(e.target),now=Date.now(),s=JSON.stringify(scr());
+ if(!(CK.t&&(e.detail>1||e.isTrusted&&now-CK.t<400&&Math.abs(e.clientX-CK.x)<8&&Math.abs(e.clientY-CK.y)<8))){if(e.type==="click")CK={n:c,k:ctlKey(c),s:s,t:now,x:e.clientX,y:e.clientY};return}
+ if(s===CK.s&&(c===CK.n||c&&CK.n&&ctlKey(c)===CK.k)){if(e.type==="click")CK.t=now;return}
+ e.preventDefault();e.stopImmediatePropagation()}
+["mousedown","click"].forEach(function(t){window.addEventListener(t,oneClick,true)});
+/* The browser's Back and Forward move between PromptSmith's own screens. An entry holds only which screen it is, never a typed value */
+var GEN=Date.now(),WZ=GEN,HX=(function(){var h=null;try{h=history.state}catch(e){}return{n:h&&h.ps?h.n:0,l:[],busy:0,late:0,t:0}})();
+function scr(){return view==="nb"?{v:"nb",w:WZ,a:A}:view==="cfg"?{v:"cfg",g:GEN,p:phase}:{v:view}}
+function hist(){if(HX.busy){HX.late=1;return}var s=JSON.parse(JSON.stringify(scr())),k=JSON.stringify(s),i=HX.n;if(JSON.stringify(HX.l[i])===k)return;
+ while(--i>=0)if(HX.l[i]&&JSON.stringify(HX.l[i])===k){hgo(i);return}   /* a step back on the page is a step back in the browser too */
+ HX.l.length=HX.n+1;HX.l[++HX.n]=s;try{history.pushState({ps:1,n:HX.n,s:s},"")}catch(e){}}
+function hgo(i){var d=i-HX.n;HX.n=i;HX.busy=1;HX.t=setTimeout(hdone,600);try{history.go(d)}catch(e){}}
+function hdone(){clearTimeout(HX.t);HX.busy=0;if(HX.late){HX.late=0;hist()}}
+window.addEventListener("popstate",function(e){var h=e.state;if(!h||!h.ps)return;var was=HX.n,own=HX.busy,s=h.s;HX.n=h.n;HX.l[h.n]=s;
+ if(own||JSON.stringify(s)===JSON.stringify(scr())){hdone();return}
+ if(s.v==="cfg"){var gone=!S||s.g!==GEN;   /* that setup was discarded or replaced: step over it */
+  if(gone&&h.n<was){if(h.n>0){history.back();return}s={v:"home"}}
+  else if(gone){var j=h.n+1,x;while((x=HX.l[j])&&x.v==="cfg"&&(!S||x.g!==GEN))j++;if(x)history.go(j-h.n);else hgo(was);return}
+  else if(s.p===2&&blockers().length){hgo(was);if(view==="cfg")goReview();return}}
+ navigate(function(){var f;
+  if(s.v==="nb"){A=JSON.parse(JSON.stringify(s.a));WZ=s.w;show("nb");drawNB();return $("v-nb")}
+  if(s.v==="cfg"){var p=phase;phase=s.p;if(view!=="cfg")show("cfg");if(p!==s.p)setPhase(s.p);f=$(s.p===2?"rvH":"cfgH")}
+  else{show(s.v);f=$({home:"homeH",tr:"trH",set:"setT"}[s.v])}
+  if(f)f.focus({preventScroll:true});return $("v-"+view)},"back")});
+/* Typed or changed since the setup was opened, loaded or saved as a Bot-Config */
+var BASE="",BASE0=null;
+function snap(){var o={};for(var k in S)if(k!=="trail"&&k!=="_adv")o[k]=S[k];return JSON.stringify(o)}
+function dirty(){return !!S&&snap()!==BASE}
+function saved(){BASE0=BASE;BASE=snap()}
+function unsaved(){if(BASE0!==null){BASE=BASE0;BASE0=null}}
+window.addEventListener("beforeunload",function(e){if(dirty()){e.preventDefault();e.returnValue=""}});
+/* two-step button: the first click asks, a separate second click does it; the second half of a double-click, or a key held down, is not a yes */
+var ASKED=null;
+function unask(){if(!ASKED)return;clearTimeout(ASKED.t);if(ASKED.el)ASKED.el.innerHTML=ASKED.h;if(ASKED.note)$("toast").classList.remove("on");ASKED=null}
+function ask(b,el,html,note,fn){if(!dirty()){fn();return}
+ if(ASKED&&ASKED.b===b){if(Date.now()-ASKED.at<700||window.event&&window.event.detail>1){ASKED.at=Date.now();return}unask();fn();return}
+ unask();ASKED={b:b,el:el,h:el?el.innerHTML:"",note:note,at:Date.now(),t:setTimeout(unask,6000)};if(el)el.innerHTML=html;if(note)toast(note,"alert")}
+function askNote(){return S?"“"+PLAIN[S.v]+"” isn’t saved. Download its Bot-Config to keep it":""}
+function dropSetup(){if(dirty())S=null}
+function change(){var b=$("chg");ask(b,b,"Discard and change","",function(){dropSetup();startWizard("back")})}
+
 /* ================= State & navigation ================= */
 var S=null,doc="bot",prevKept=null,phase=1,view="home",showDel=false;
-function show(v){view=v;clearTimeout(nbT);["home","nb","cfg","tr","set"].forEach(function(x){$("v-"+x).classList.toggle("on",x===v)});
+function show(v){if(v==="cfg"&&!S)v="home";
+ view=v;hist();unask();clearTimeout(nbT);["home","nb","cfg","tr","set"].forEach(function(x){$("v-"+x).classList.toggle("on",x===v)});
  abarShow(v==="cfg"&&phase===1);closeDrawer(true);crumbs();if(trShow)trShow(v);window.scrollTo({top:0,behavior:"instant"})}
 /* action bar rises in when it arrives (40%, so its buttons stay on screen and clickable from the first frame);
    leaving is instant (the next view fades in over it) */
@@ -5611,13 +5662,14 @@ function crumbs(){var it=[];
  $("crumbs").innerHTML=!it.length?"":it.map(function(x,i){var last=i===it.length-1;return '<li>'+(last?'<span aria-current="page">'+esc(x[0])+'</span>':x[1]?'<button data-crumb="'+x[1]+'">'+esc(x[0])+'</button>':'<span>'+esc(x[0])+'</span>')+'</li>'}).join("")}
 $("crumbs").addEventListener("click",function(e){var b=e.target.closest("[data-crumb]");if(!b)return;if(b.dataset.crumb==="home")goHome();else backToSetup()});
 function goHome(){navigate(function(){show("home");$("homeH").focus({preventScroll:true});return $("v-home")},"back")}
-$("homeLink").onclick=goHome;
+$("homeLink").onclick=function(){if(view==="home"||view==="nb"){goHome();return}
+ ask(this,null,"",askNote()+". Click the logo again to discard it.",function(){dropSetup();goHome()})};
 $("skip").onclick=function(e){e.preventDefault();var h=view==="tr"?$("trH"):view==="set"?$("setT"):view==="home"?$("homeH"):view==="nb"?$("nbQ"):phase===2?$("rvH"):$("cfgH");if(h)h.focus()};
 
 /* ================= Home ================= */
 $("qIc").outerHTML=ic("search");
 $("nbBtn").innerHTML=ic("plus")+"Start a new bot";
-$("ldBtn").innerHTML=ic("file")+"Load a saved setup";$("ldBtn").onclick=function(){$("ldFile").click()};
+$("ldBtn").innerHTML=ic("file")+"Load a saved setup";$("ldBtn").onclick=function(){ask(this,this,ic("file")+"Discard and load",askNote(),function(){$("ldFile").click()})};
 $("ldFile").addEventListener("change",function(){var f=this.files&&this.files[0];if(f)loadSetup(f);this.value=""});
 /* lower-case and fold every dash (hyphen, en dash, minus…) to "-", so "31-60" finds "31–60" */
 function norm(s){return String(s).toLowerCase().replace(/[\u2010-\u2015\u2212]/g,"-")}
@@ -5639,11 +5691,12 @@ function drawReg(){var raw=$("q").value,q=norm(raw.trim()),h="",total=0;$("qX").
 $("q").addEventListener("input",drawReg);
 $("qX").innerHTML=ic("close","sm");$("qX").onclick=function(){$("q").value="";drawReg();$("q").focus()};
 $("reg").addEventListener("click",function(e){if(e.target.id==="qClear"){$("q").value="";drawReg();$("q").focus();return}
- var r=e.target.closest("[data-open]");if(r)openCfg(r.dataset.open,null)});
+ var r=e.target.closest("[data-open]");if(r)ask(r,r.querySelector(".vc-go"),"Discard and set up"+ic("arrowR","sm"),askNote(),function(){openCfg(r.dataset.open,null)})});
 
 /* ================= New bot wizard ================= */
-var A={},nbT;
-function drawNB(focusSel,dir){var k=nextStep(A),keys=Object.keys(A),h="";
+var A={},nbT,WFOR="";
+function drawNB(focusSel,dir){if(view==="nb")hist();
+ var k=nextStep(A),keys=Object.keys(A),h="";
  h+='<ol class="wsteps" aria-label="Your answers"><li class="lbl">Your answers</li>';
  keys.forEach(function(x){h+='<li><button class="ws" data-goto="'+x+'"><span class="dot">'+ic("check","sm")+'</span><span><small>'+STEPLBL[x]+'</small><span class="v">'+esc(TRAIL[x][A[x]])+'</span></span><span class="edit">Change</span></button></li>'});
  h+='<li><div class="ws cur" aria-current="step"><span class="dot">'+(k?keys.length+1:ic("check","sm"))+'</span><span><small>'+(k?"Now":"Done")+'</small><span class="v">'+(k?STEPLBL[k]:"Your starting point")+'</span></span></div></li></ol>';
@@ -5676,25 +5729,32 @@ $("nb").addEventListener("click",function(e){var o=e.target.closest(".choice");
  if(e.target.closest("#nbBack")){clearTimeout(nbT);var ks2=Object.keys(A);delete A[ks2[ks2.length-1]];drawNB(null,"back");return}
  if(e.target.id==="restart"){clearTimeout(nbT);A={};drawNB(null,"back");return}
  if(e.target.id==="nbCancel"){goHome();return}
- var r=e.target.closest("#openRes");if(r)openCfg(r.dataset.id,Object.keys(A).map(function(x){return TRAIL[x][A[x]]}).join(" › "))});
+ var r=e.target.closest("#openRes");if(!r)return;
+ var wk=WZ+JSON.stringify(A);if(S&&WFOR===GEN+wk){backToSetup();return}   /* came back from this very setup: carry on with it */
+ ask(r,r,"Discard and continue"+ic("arrowR"),askNote(),function(){openCfg(r.dataset.id,Object.keys(A).map(function(x){return TRAIL[x][A[x]]}).join(" › "));WFOR=GEN+wk})});
 $("nb").addEventListener("keydown",function(e){var c=e.target.closest(".choice");if(!c)return;var all=[].slice.call($("nb").querySelectorAll(".choice")),i=all.indexOf(c),n=null;
  if(e.key==="ArrowDown"||e.key==="ArrowRight")n=all[(i+1)%all.length];else if(e.key==="ArrowUp"||e.key==="ArrowLeft")n=all[(i-1+all.length)%all.length];
  if(n){e.preventDefault();all.forEach(function(x){x.tabIndex=-1});n.tabIndex=0;n.focus();checkChoice(n)}});
-function startWizard(dir){clearTimeout(nbT);A={};navigate(function(){show("nb");drawNB();return $("v-nb")},dir)}
+function startWizard(dir){clearTimeout(nbT);A={};WZ++;navigate(function(){show("nb");drawNB();return $("v-nb")},dir)}
 $("nbBtn").onclick=function(){startWizard("forward")};
 
 /* ================= Configure ================= */
-function openCfg(id,trail,preset){navigate(function(){S=preset||fresh(id);SECS=isN()?(narch()==="stabilize"?NSECS_STAB:NSECS):SECS0;$("showDel").hidden=isN();ACACHE={k:null,r:null};BCACHE={};S.trail=trail||TR0[id];prevKept=null;phase=1;doc="bot";
+function openCfg(id,trail,preset){navigate(function(){GEN++;
+ S=preset||fresh(id);SECS=isN()?(narch()==="stabilize"?NSECS_STAB:NSECS):SECS0;$("showDel").hidden=isN();ACACHE={k:null,r:null};BCACHE={};S.trail=trail||TR0[id];prevKept=null;phase=1;doc="bot";
  lastSec={};lastCount=null;FLASH={bot:{},analyzer:{}};PENDING=null;lastDocHTML="";$("doc").scrollTop=0;
- selTab();show("cfg");setPhase(1);drawScope();drawForm();render();$("cfgH").focus({preventScroll:true});return $("v-cfg")},"forward")}
-function setPhase(p){phase=p;$("phase1").hidden=p!==1;$("phase2").hidden=p!==2;abarShow(view==="cfg"&&p===1);closePop();
+ selTab();show("cfg");setPhase(1);drawScope();drawForm();
+ BASE=snap();BASE0=null;
+ render();$("cfgH").focus({preventScroll:true});return $("v-cfg")},"forward")}
+function setPhase(p){phase=p;hist();unask();
+ $("phase1").hidden=p!==1;$("phase2").hidden=p!==2;abarShow(view==="cfg"&&p===1);closePop();
  if(p===2)drawOut();crumbs();window.scrollTo({top:0,behavior:"instant"});if(p===2)$("rvH").focus({preventScroll:true})}
-function backToSetup(){navigate(function(){setPhase(1);$("cfgH").focus({preventScroll:true});return $("phase1")},"back")}
+function backToSetup(){navigate(function(){if(view!=="cfg"){phase=1;show("cfg")}
+ setPhase(1);$("cfgH").focus({preventScroll:true});return $("phase1")},"back")}
 function drawScope(){if(isN())return npaScope();var v=V[S.v],fx=[];
  if(v.fam!=="PDM"){fx.push(v.field?"Field visits can be mentioned in this bucket.":"Field visits aren’t part of this bucket.");fx.push(v.legal?"Legal proceedings can be mentioned in this bucket.":"Legal proceedings aren’t part of this bucket.")}
  else(v.scoped||[]).forEach(function(k){fx.push(k==="hr"?(S.hr?"High-risk posture is on":"High-risk posture is off")+" — set by your starting point.":(S.nach?"Auto-debit (NACH) is active":"No auto-debit (NACH) on this account")+" — set by your starting point.")});
  $("scope").innerHTML='<div class="scope-row"><div class="t"><p class="eyebrow">Starting point</p><h1 id="cfgH" tabindex="-1">'+nw(PLAIN[S.v])+'</h1><p class="sub">'+nw(v.row)+'</p></div><button class="btn quiet sm" id="chg">Change</button></div>';
- $("chg").onclick=function(){startWizard("back")}}
+ $("chg").onclick=change}
 
 /* ---- form building blocks ---- */
 var EN_HELP_RT=function(s){return s.replace(/@\{\{(\w+)\}\}/g,'<code>@{{$1}}</code>')};
@@ -5770,12 +5830,12 @@ function supBox(d){var HI={"0":"शून्य","1":"एक","2":"दो","3":"
   var C=[["Bot says (Hindi)",g.map(function(x){return w(x,hi)}).join(", ")],["Bot says (Hindi)",w(d,hi)],["Bot says (English)",g.map(function(x){return R(x,en)}).join(", ")],["Bot says (English)",g.map(function(x){return R(x,lo)}).join(", ")],["Bot says (English)",w(d,en)],["Bot says (English)",g.map(function(x){return w(x,lo)}).join(", ")],["Bot says (English)",g.map(function(x){return w(x,en)}).join(", ")],["Bot says (English)",w(d,lo)]],r=[["Number",esc(d)]],seen={};
  C.forEach(function(c){if(!seen[c[0]]&&(d.length>=3?bot.indexOf(c[1])>-1:(bot.indexOf('"'+c[1])>-1||bot.indexOf("“"+c[1])>-1))){seen[c[0]]=1;r.push(c)}});if(r.length<2)r=[["Bot says","This bot doesn’t say the number out loud, so it isn’t in the prompt."]];
  return'<span class="sup-pv"><span class="sup-h">In the prompt</span>'+r.map(function(x){return'<span class="sup-k">'+x[0]+'</span><b class="sup-v">'+x[1]+'</b>'}).join("")+'</span>'}
-function liveHints(){var s=$("hh_sup");if(s){var d=S.sup.replace(/\D/g,""),bad=false;s.className="help"+(bad?" err":"");$("f_sup").setAttribute("aria-invalid",bad?"true":"false");
+function liveHints(){var s=$("hh_sup");if(s){var d=numUse(S.sup).replace(/\D/g,""),bad=false;s.className="help"+(bad?" err":"");$("f_sup").setAttribute("aria-invalid",bad?"true":"false");
   if($("f_sup"))$("f_sup").setAttribute("inputmode","numeric");s.innerHTML=!d?"Type the number — you’ll see exactly how the bot says it.":supBox(d);if(0)s.innerHTML=bad?ic("alert","sm")+"<span>That’s "+d.length+" digit"+(d.length>1?"s":"")+" — support numbers have 10 to 13.</span>":"The bot will say: <b>"+spoken(S.sup)+"</b>"}
  var hs=$("hrsSpk");if(hs){(function(){var cf=$("bc").closest(".field"),fs=cf.parentNode,bad=!(tMin(S.bo)<tMin(S.bc));if(bad&&hs.parentNode!==cf)cf.appendChild(hs);if(!bad&&hs.parentNode===cf)fs.parentNode.insertBefore(hs,fs.nextSibling)})();var qo=tMin(S.bo),qc=tMin(S.bc),bad2=!(qo<qc)||qo%15||qc%15;hs.className="help"+(bad2?" err":"");$("bc").setAttribute("aria-invalid",bad2?"true":"false");hs.innerHTML=bad2?ic("alert","sm")+(isNaN(qo)||isNaN(qc)?"<span>Enter both times.</span>":qo%15||qc%15?"<span>Use a time on the quarter hour, like 9:30 or 9:45.</span>":"<span>Closing time needs to be after opening time.</span>"):"The bot will say: <b>"+hHi(S.bo).replace(/ बजे$/,"")+" से "+hHi(S.bc)+"</b>"}}
 
 $("form").addEventListener("change",function(e){var k=e.target.dataset&&e.target.dataset.hm;if(!k)return;var h=+$(k).value%12+($(k+"ap_PM").checked?12:0),m=+$(k+"m").value;S[k]=(h<10?"0":"")+h+":"+(m<10?"0":"")+m;liveHints();render()});
-$("form").addEventListener("input",function(e){var k=e.target.dataset.t;if(k==="sup"&&/\D/.test(e.target.value))e.target.value=e.target.value.replace(/\D/g,"");if(k){S[k]=e.target.value;liveHints();render()}});
+$("form").addEventListener("input",function(e){var k=e.target.dataset.t;if(k){S[k]=e.target.value;liveHints();render()}});
 /* FX: what changed, collected by the handlers, so redraw() can let the rebuilt controls transition from their old state */
 var FX=[];
 $("form").addEventListener("change",function(e){var t=e.target;
@@ -5849,6 +5909,7 @@ function blockers(){var bb=blockers0(),TL={entity:"client name",agent:"agent’s
  for(var k in S)if(typeof S[k]==="string"&&/\{\{|\}\}|\[\[|\]\]|@\(\(|@\|\|/.test(S[k])&&(isN()?!/journey|steps|local|alias/.test(k):(k in TL)))bb.unshift([k,"Remove {{ }} or [[ ]] from the "+(isN()?nlabel(k).toLowerCase():TL[k])]);
  return bb}
 function blockers0(){if(isN())return npaBlockers();var r=asm(),b=(r.blockers||[]).map(function(m){return[blockKey(m),m]});
+ var ne=S.escT&&numErr(S.sup);if(ne)b=b.filter(function(x){return x[0]!=="sup"}).concat([["sup","Support number: "+ne.charAt(0).toLowerCase()+ne.slice(1),null,"num"]]);
  if(r.error&&!b.length)b.push(["sec-esc",r.error]);
  /* the client's own steps may never ask for a secret: the same rule as the settlement bots */
  if(S.journey==="custom"&&(S.link||V[S.v].fam==="PDM")&&window.PB_JOURNEY)PB_JOURNEY.steps(S.jsteps||"").forEach(function(x,i){if(PB_JOURNEY.issues(x).indexOf("secret")>=0)b.push(["jsteps","Steps in the client’s journey, step "+(i+1)+" asks for a PIN, OTP, CVV or password. The bot must never ask for these."])});
@@ -5870,7 +5931,23 @@ function focusField(key){closeDrawer(true);closePop();
 /* write only when the markup changed: typing re-renders on every key, and rewriting would cut animations short */
 function setHTML(el,h){if(!el||el.__h===h)return false;el.innerHTML=h;el.__h=h;return true}
 var lastSec={},lastCount=null;
+/* the reason under the field itself, in every bot: a wrong value at once, an empty one after it was typed in or Review was pressed */
+var TCH={},TCHS=null;
+function touch(k,n){if(TCHS!==S){TCHS=S;TCH={}}TCH[k]=Math.max(n,TCH[k]||0)}
+var INLINE={entity:"Add the client name.",agent:"Add the agent’s name.",entity_en:"Add the client name in English.",pdesc:"Add the product.",appname:"Add the app name.",sup:"Add the support number.",jsteps:"Add at least one step."};
+function fieldOf(key){var el=$("f_"+key)||$(key);return el&&/^f_/.test(el.id)&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&$("form").contains(el)?el:null}
+function markFields(b){var on={},t=TCHS===S?TCH:{};
+ b.forEach(function(x){var el=fieldOf(x[0]);if(!el)return;var k=el.id.slice(2),none=!el.value.trim();if(on[k]||(none&&!t[k]))return;
+  if(x[3]==="num"&&t[k]!==2&&document.activeElement===el&&numErr(el.value)==="Enter the full number.")return;   /* still typing the first digits */
+  on[k]=none&&INLINE[k]||x[1]});
+ [].forEach.call($("form").querySelectorAll("[id^=hh_]"),function(h){var k=h.id.slice(3),el=$("f_"+k),p=$("er_"+k),m=on[k];if(!el||(!m&&!p))return;
+  if(m&&!p){p=document.createElement("p");p.id="er_"+k;p.className="help err";p.setAttribute("aria-live","polite");h.parentNode.insertBefore(p,h.nextSibling)}
+  if(m)setHTML(p,ic("alert","sm")+"<span>"+esc(m)+"</span>");else p.remove();
+  h.hidden=!!m;[el,$("f_"+k+"m")].forEach(function(e){if(!e)return;e.setAttribute("aria-invalid",m?"true":"false");e.setAttribute("aria-describedby",(m?"er_":"hh_")+k)})})}
+$("form").addEventListener("input",function(ev){if(S&&/^f_/.test(ev.target.id))touch(ev.target.id.slice(2),1)},true);
+$("form").addEventListener("focusout",function(e){if(/^f_(sup|toll_free|helpline_number)$/.test(e.target.id))setTimeout(function(){if(S)markFields(blockers())},0)});
 function drawProgress(){var b=blockers(),sg=signs(),cnt={},done=[];b.forEach(function(x){var s=isN()?npaSecOf(x[0],x[2]):SECOF[x[0]];cnt[s]=(cnt[s]||0)+1});
+ markFields(b);
  var h=SECS.map(function(s){var n=cnt[s[0]]||0,sgn=s[0]==="beh"?sg.length:0,state=n?"todo":sgn?"sign":"ok",
    sgw=sgn+(sgn>1?" sign-offs":" sign-off"),
    st=n?'<span class="nst todo">'+n+' left</span>':sgn?'<span class="nst todo sign" title="'+sgw+' to add">'+ic("shield","sm")+sgw+'</span>':'<span class="nst ok" aria-label="done">'+ic("check","sm")+'</span>';
@@ -5896,7 +5973,9 @@ $("abStatus").onclick=function(){if(!blockers().length)return;var p=$("abPop");p
  if(!p.hidden){enter(p,[{opacity:0,transform:"translateY(4px) scale(.98)"},{opacity:1,transform:"none"}]);p.querySelector("button").focus()}};
 $("abPop").addEventListener("click",function(e){var b=e.target.closest("[data-focus]");if(b)focusField(b.dataset.focus)});
 document.addEventListener("click",function(e){if(!$("abPop").hidden&&!e.target.closest("#abPop,#abStatus"))closePop()});
-function goReview(){var b=blockers();if(b.length){toast(b.length===1?"One detail left: "+b[0][1]:b.length+" details left — taking you to the first one","alert");focusField(b[0][0]);return}
+function goReview(){var b=blockers();if(b.length){
+ b.forEach(function(x){var el=fieldOf(x[0]);if(el)touch(el.id.slice(2),2)});markFields(b);
+ toast(b.length===1?"One detail left: "+b[0][1]:b.length+" details left — taking you to the first one","alert");focusField(b[0][0]);return}
  navigate(function(){setPhase(2);return $("phase2")},"forward")}
 $("asm").onclick=goReview;
 $("secnav").addEventListener("click",function(e){if(e.target.closest("#navRv")){goReview();return}var a=e.target.closest("[data-nav]");if(a){e.preventDefault();var s=$("sec-"+a.dataset.nav);s.scrollIntoView({block:"start",behavior:(nearScroll(s.getBoundingClientRect())&&!calm())?"smooth":"instant"});$("sh-"+a.dataset.nav).focus({preventScroll:true})}});
@@ -6149,7 +6228,7 @@ window.mpName=function(base){var b=String(base||"Bot").replace(/\.zip$/i,"").rep
 function psByName(n){var p=PSEC.filter(function(x){return psName(x[0])===n})[0];return p?psFile(p[0]).text:""}
 function mpBase(){var v=V[S.v]||{},c=String(S.entity_en||S.entity||S.bank_name||"").trim();return [c,String(v.name||"").replace(/\s*\/\s*/g," – ")].filter(Boolean).join(" · ")}
 function mpGo(R2){if(blockers().length){goReview();return}var L=mpBuild(R2,mpBase(),PSEC.map(function(p){return psFile(p[0])}));if(!L){toast("Fix the setup first — the prompt couldn’t be built.");return}saveBlob(makeZip(L),mpName(mpBase()));toast("Downloaded "+mpName(mpBase()),"check")}
-function saveBlob(blob,name){if(DL){DL.save({filename:name,data:blob}).catch(function(){toast&&toast("Download cancelled")});return}plainSave(blob,name)}
+function saveBlob(blob,name){if(DL){DL.save({filename:name,data:blob}).then(function(){BASE0=null},function(){unsaved();toast&&toast("Download cancelled")});return}plainSave(blob,name)}
 function plainSave(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000)}
 function zipName(){return mpName(mpBase())}
 function drawOut(){if(isN())return npaOut();var v=V[S.v],c=slug(S.entity_en),fam=v.fam==="PDM"?"PDM":v.fam,pend=signs(),G=[],R=asm(),FL=R.files||{},fnames=Object.keys(FL).filter(function(n){return /^[1-5]_/.test(n)});
@@ -6184,6 +6263,7 @@ function drawOut(){if(isN())return npaOut();var v=V[S.v],c=slug(S.entity_en),fam
  $("phase2").innerHTML=h;
  $("backEdit").onclick=backToSetup;
  $("phase2").onclick=function(e){var bt=e.target.closest("button");if(!bt)return;var R2=asm();
+  if(bt.dataset.dl==="json")saved();   /* only this file can be loaded again */
   function copied(tx,what){var done=function(){
     if(bt._t)clearTimeout(bt._t);else{bt._o=bt.innerHTML;bt.style.minWidth=bt.offsetWidth+"px"}
     bt.innerHTML=(bt.classList.contains("link")?"":ic("check","sm"))+"Copied";pop(bt.querySelector(".ic"));
@@ -6196,6 +6276,7 @@ function drawOut(){if(isN())return npaOut();var v=V[S.v],c=slug(S.entity_en),fam
   if(bt.dataset.dl==="bot"){saveBlob(psZip(PSEC.map(function(p){return psFile(p[0])})),botN);toast("Downloaded "+botN,"check");return}
   if(bt.dataset.dl==="bot"||bt.dataset.dl==="analyzer"){var isB=bt.dataset.dl==="bot";saveBlob(new Blob([isB?R2.bot:R2.analyzer],{type:"text/markdown;charset=utf-8"}),isB?botN:anN);toast("Downloaded "+(isB?botN:anN),"check")}
   if(bt.dataset.dl==="json"){var st={};for(var k in S)if(k!=="trail")st[k]=S[k];
+   trimAll(st);
    saveBlob(new Blob([JSON.stringify({pb_setup:1,variant:S.v,scope:S.trail,settings:st,built:new Date().toISOString()},null,2)],{type:"application/json"}),psBase(mpBase())+" · PromptSmith Bot-Config.json");toast("Downloaded "+psBase(mpBase())+" · PromptSmith Bot-Config.json","check")}
   if(bt.dataset.dl==="zip"){mpGo(R2)}}}
 /* ---- load a saved setup ---- */
@@ -6205,10 +6286,13 @@ function loadSetup(file){var fr=new FileReader();fr.onload=function(){var j;try{
   if(j.settings.signoff&&typeof j.settings.signoff==="object")base.signoff=j.settings.signoff;
   var OKV={pm:V[j.variant].fam==="PDM"?["none","any"]:["none","emi","any"],lc:["SMS","WhatsApp","BOTH"],accept:["on","off"],journey:["default","custom"],namevar:["callee_name","customer_name"]};for(var k3 in OKV)if(k3 in base&&OKV[k3].indexOf(base[k3])<0)base[k3]=fresh(j.variant)[k3];if("ceil" in base&&!/^[1-3]$/.test(String(base.ceil)))base.ceil=fresh(j.variant).ceil;if(V[j.variant].fam==="NPA")for(var k4 in base){var d4=NSCH.fields[k4];if(d4&&d4.type==="select"&&d4.options&&!d4.options.some(function(o){return String(o.value)===String(base[k4])}))base[k4]=fresh(j.variant)[k4]}
   if(V[j.variant].scope)for(var s2 in V[j.variant].scope)base[s2]=V[j.variant].scope[s2];
-  openCfg(j.variant,typeof j.scope==="string"?j.scope:null,base);toast("Loaded the setup for "+(base.entity_en||base.bank_name||PLAIN[j.variant]),"check")};
+  var left=V[j.variant].fam==="NPA"?npaLoaded(j.variant,base,j.settings):[];
+  openCfg(j.variant,typeof j.scope==="string"?j.scope:null,base);toast("Loaded the setup for "+(base.entity_en||base.bank_name||PLAIN[j.variant]),"check");
+  if(left.length)toast($("toast").textContent+". Not carried over from this older file: "+left.join(", ")+".","alert")};
  fr.readAsText(file)}
 function frow(icn,name,desc,btn){return'<div class="frow"><span class="fi">'+ic(icn)+'</span><div class="t"><code>'+esc(name).replace(/_/g,"_<wbr>")+'</code><small title="'+String(desc).replace(/<[^>]*>/g,'').replace(/"/g,'&quot;')+'">'+desc+'</small></div>'+btn+'</div>'}
 
+try{HX.l[HX.n]={v:"home"};history.replaceState({ps:1,n:HX.n,s:{v:"home"}},"")}catch(e){}
 /* ================= NPA family (engine: npa.js, parity-proven vs the NPA team's builder) ================= */
 var NM=window.PB_ENGINE_NPA_META,NE=NM.engine,NSCH=NM.data.schema,NIDS=["npa_settlement","npa_waiver","npa_stabilize","npa_legal"];
 function isN(){return !!(S&&V[S.v]&&V[S.v].fam==="NPA")}
@@ -6245,12 +6329,17 @@ var NAPPR={trigger_mode:"cibil_lanes_approval"};
 function nmods(){return PB_ENGINE[S.v].modules||[]}
 function nApprovalOf(k){if(NAPPR[k])return NAPPR[k];var m=nmods().filter(function(x){return x.field===k})[0];return m&&m.approval_field||null}
 function npaPreset(){if(narch()!=="settlement")return 0;return S.trigger_mode==="per_call"?2:S.payment_structure==="two_shot"?1:0}
+var NNUM=["toll_free","helpline_number"];
 function npaCfg(){var c={_preset:npaPreset()},d=PB_ENGINE[S.v].defaults;
  for(var k in d)c[k]=S[k];
+ for(var kj in d)if((ndef(kj)||{}).type==="journey")c[kj]=njval(kj);
  nmods().forEach(function(m){if(m.approval_field)c[m.approval_field]=S.signoff[m.field]?S.signoff[m.field].ref:""});
  if("cibil_lanes_approval" in d)c.cibil_lanes_approval=S.signoff.trigger_mode?S.signoff.trigger_mode.ref:"";
  if(window.__pbNow)c._now=window.__pbNow;
+ trimAll(c);NNUM.forEach(function(k){if(k in c)c[k]=numUse(S[k])});
  return c}
+/* the client’s own steps: typed numbers come off, as in every other bot */
+function njval(k){var j=S[k];return j&&j.mode==="custom"?{mode:"custom",steps:PB_JOURNEY.steps(S["_j_"+k]||(j.steps||[]).join("\n"))}:j}
 function nvals(){var o={};for(var k in S)o[k]=S[k];var fx=NE.fixedFor(NSCH,narch());for(var f in fx)o[f]=fx[f];return o}
 function nvis(k){if(/_approval$/.test(k)||(k==="loan_digits_source"&&narch()==="legal"))return false;return !!ndef(k)&&NE.isVisible(NSCH,k,nvals())}
 function non(k){return k==="trigger_mode"?S[k]==="per_call":!!S[k]}
@@ -6276,12 +6365,12 @@ function team(k){return""}
 /* ---- form building blocks (same components and classes as the other families; NPA data attributes) ---- */
 function nhid(k){return "hh_"+k}
 /* helpline: same box as the customer-care number; the words below are the engine's own spoken_digits_hi / _en */
-function nHelplineHelp(){var v=String(S.helpline_number==null?"":S.helpline_number).trim(),base=esc(nhelp("helpline_number")),HI=["शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ"],EN=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];
+function nHelplineHelp(){var v=numUse(S.helpline_number),base=esc(nhelp("helpline_number")),HI=["शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ"],EN=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];
  if(v.replace(/\D/g,"").length<3||/[^\d\s\-\/,.+()]/.test(v))return base;
  var say=function(x,W){return x.split(/[\s\-\/,.]+/).map(function(g){return g.replace(/\D/g,"").split("").map(function(c){return W[+c]}).join(" ")}).filter(Boolean).join(", ")},h=v;
  if(/^\d{7,}$/.test(h)){var G=[h.slice(0,4)];for(var i=4;i<h.length;i+=3)G.push(h.slice(i,i+3));if(G[G.length-1].length===1){var z=G.pop();G[G.length-1]+=z}h=G.join(" ")}
  return base+'<span class="sup-pv"><span class="sup-h">In the prompt</span><span class="sup-k">Number</span><b class="sup-v">'+esc(v)+'</b><span class="sup-k">Bot says (Hindi)</span><b class="sup-v">'+esc(say(h,HI))+'</b><span class="sup-k">Bot says (English)</span><b class="sup-v">'+esc(say(v,EN))+'</b></span>'}
-function nSupHelp(){var v=S.toll_free==null?"":String(S.toll_free),D={spoken_digits_en_groups:function(v){var EN=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];return String(v).trim().split(/[\s\-\/,.]+/).map(function(x){var g=x.replace(/\D/g,""),o=[],i=0;while(i<g.length){var j=i;while(j<g.length&&g[j]===g[i])j++;var n=j-i,w=EN[+g[i]];while(n>0){if(n===1){o.push(w);n=0}else if(n===3){o.push("triple "+w);n=0}else{o.push("double "+w);n-=2}}i=j}return o.join(" ")}).filter(Boolean).join(", ")},spoken_digits_hi_groups:function(v){var HI=["शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ"],g=String(v).trim().split(/[\s\-\/,.]+/).map(function(x){return x.replace(/\D/g,"").split("").map(function(c){return HI[+c]}).join(", ")}).filter(Boolean);return g.length?g.join("। ")+"।":""}},/* same rules as the engine's derivers */base=esc(nhelp("toll_free"));if(v.replace(/\D/g,"").length<3)return base;var hi="",en="";try{hi=D.spoken_digits_hi_groups(v);en=D.spoken_digits_en_groups(v);if(narch()!=="stabilize"){var t0=v.trim();if(/^\d{7,}$/.test(t0)){var g0=[t0.slice(0,4)],i0=4;for(;i0<t0.length;i0+=3)g0.push(t0.slice(i0,i0+3));if(g0[g0.length-1].length===1){var z0=g0.pop();g0[g0.length-1]+=z0}t0=g0.join(" ")}hi=t0.split(/[\s\-\/,.]+/).map(function(x){return D.spoken_digits_hi_groups(x).replace(/[,।]/g,"")}).filter(Boolean).join(", ");en=v.trim().split(/[\s\-\/,.]+/).map(function(x){return x.replace(/\D/g,"").split("").map(function(c){return ["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"][+c]}).join(" ")}).filter(Boolean).join(", ")}}catch(e){}if(!hi&&!en)return base;return base+'<span class="sup-pv"><span class="sup-h">In the prompt</span><span class="sup-k">Number</span><b class="sup-v">'+esc(v)+'</b><span class="sup-k">Bot says (Hindi)</span><b class="sup-v">'+esc(hi)+'</b><span class="sup-k">Bot says (English)</span><b class="sup-v">'+esc(en)+'</b></span>'}
+function nSupHelp(){var v=numUse(S.toll_free),D={spoken_digits_en_groups:function(v){var EN=["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"];return String(v).trim().split(/[\s\-\/,.]+/).map(function(x){var g=x.replace(/\D/g,""),o=[],i=0;while(i<g.length){var j=i;while(j<g.length&&g[j]===g[i])j++;var n=j-i,w=EN[+g[i]];while(n>0){if(n===1){o.push(w);n=0}else if(n===3){o.push("triple "+w);n=0}else{o.push("double "+w);n-=2}}i=j}return o.join(" ")}).filter(Boolean).join(", ")},spoken_digits_hi_groups:function(v){var HI=["शून्य","एक","दो","तीन","चार","पाँच","छह","सात","आठ","नौ"],g=String(v).trim().split(/[\s\-\/,.]+/).map(function(x){return x.replace(/\D/g,"").split("").map(function(c){return HI[+c]}).join(", ")}).filter(Boolean);return g.length?g.join("। ")+"।":""}},/* same rules as the engine's derivers */base=esc(nhelp("toll_free"));if(v.replace(/\D/g,"").length<3)return base;var hi="",en="";try{hi=D.spoken_digits_hi_groups(v);en=D.spoken_digits_en_groups(v);if(narch()!=="stabilize"){var t0=v.trim();if(/^\d{7,}$/.test(t0)){var g0=[t0.slice(0,4)],i0=4;for(;i0<t0.length;i0+=3)g0.push(t0.slice(i0,i0+3));if(g0[g0.length-1].length===1){var z0=g0.pop();g0[g0.length-1]+=z0}t0=g0.join(" ")}hi=t0.split(/[\s\-\/,.]+/).map(function(x){return D.spoken_digits_hi_groups(x).replace(/[,।]/g,"")}).filter(Boolean).join(", ");en=v.trim().split(/[\s\-\/,.]+/).map(function(x){return x.replace(/\D/g,"").split("").map(function(c){return ["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine"][+c]}).join(" ")}).filter(Boolean).join(", ")}}catch(e){}if(!hi&&!en)return base;return base+'<span class="sup-pv"><span class="sup-h">In the prompt</span><span class="sup-k">Number</span><b class="sup-v">'+esc(v)+'</b><span class="sup-k">Bot says (Hindi)</span><b class="sup-v">'+esc(hi)+'</b><span class="sup-k">Bot says (English)</span><b class="sup-v">'+esc(en)+'</b></span>'}
 function ntp(k,lab){var v=String(S[k]||ndef(k).default||"10:00").match(/^(\d{1,2}):(\d{2})$/)||[0,10,0],H=+v[1],M=+v[2],h12=H%12||12,ap=H<12?"AM":"PM",id="f_"+k;
  var ho="";for(var i=1;i<=12;i++)ho+='<option value="'+i+'"'+(i===h12?' selected':'')+'>'+i+'</option>';
  var mo=[0,15,30,45].map(function(m){return '<option value="'+m+'"'+(m===M?' selected':'')+'>:'+(m<10?"0":"")+m+'</option>'}).join("");
@@ -6408,17 +6497,18 @@ function npaForm(){var a=narch(),h="",b;REV={};NSECOF={};
  own("add",["trigger_mode","lane_repaying","lane_stress","lane_newcredit_applied","lane_newcredit_taken","cibil_lanes_approval","style_pack_r2r4","loan_digits_source","keys_include_other_text","runtime_aliases"].concat(nmods().map(function(m){return m.field}),nmods().map(function(m){return m.approval_field}).filter(Boolean)));
  $("form").innerHTML=h;
  var ab=$("advBox");if(ab)ab.addEventListener("toggle",function(){S._adv=ab.open})}
-function nOrd(){var w=[+S.waiver_step_pct,+S.waiver_capture_max_pct,+S.waiver_far_pct];return w[0]<w[1]&&w[1]<w[2]?"":'<div class="note att">'+ic("alert")+'<span class="txt">These need to go up: extra discount, then highest request, then reference point.</span></div>'}
+function nOrd(){return""}   /* the order problem now shows under the field itself (markFields) */
 function npaSet(k,v,what){S[k]=v;redraw(what)}
 $("form").addEventListener("input",function(e){if(!isN())return;var t=e.target;
+  if(/^f_waiver_(step|capture_max|far)_pct$/.test(t.id))NORD=t.id.slice(2);
  if(t.dataset.nt){var k=t.dataset.nt,d=ndef(k),v=t.value;if(d&&d.type==="number"&&/^\s*\d+(\.\d+)?\s*$/.test(v))v=+v;S[k]=v;
   var hp=$(nhid(k));if(hp&&d&&d.type==="time")hp.innerHTML=nTimeHelp(k);if(hp&&k==="toll_free")hp.innerHTML=nSupHelp();if(hp&&k==="helpline_number")hp.innerHTML=nHelplineHelp();if($("nOrd")&&/^waiver_/.test(k))$("nOrd").innerHTML=nOrd();render()}
- else if(t.dataset.njt){var j=t.dataset.njt;S["_j_"+j]=t.value;S[j]={mode:"custom",steps:t.value.split("\n").map(function(x){return x.trim()}).filter(Boolean)};render()}});
+ else if(t.dataset.njt){var j=t.dataset.njt;S["_j_"+j]=t.value;S[j]={mode:"custom",steps:PB_JOURNEY.steps(t.value)};render()}});
 $("form").addEventListener("change",function(e){if(!isN())return;var t=e.target;if(t.dataset&&t.dataset.ntp){ntpSet(t.dataset.ntp);render();return}
  if(t.dataset.nseg){var k=t.dataset.nseg,d=ndef(k),o=d.options.filter(function(x){return String(x.value)===t.value})[0];npaSet(k,o?o.value:t.value,nlabel(k)+" → "+(o?noptLabel(k,o):t.value))}
  else if(t.dataset.ns){var k2=t.dataset.ns,d2=ndef(k2),o2=d2.options.filter(function(x){return String(x.value)===t.value})[0];npaSet(k2,o2?o2.value:t.value,nlabel(k2)+" → "+(o2?noptLabel(k2,o2):t.value))}
  else if(t.dataset.nm){FX.push({t:"tile",k:t.dataset.nm});npaSet(t.dataset.nm,t.checked,nlabel(t.dataset.nm)+(t.checked?" on":" off"))}
- else if(t.dataset.nj){var j=t.dataset.nj;S[j]={mode:t.value,steps:t.value==="custom"?(S["_j_"+j]||"").split("\n").map(function(x){return x.trim()}).filter(Boolean):[]};redraw(nlabel(j)+" → "+(t.value==="custom"?"your own steps":"standard steps"))}
+ else if(t.dataset.nj){var j=t.dataset.nj;S[j]={mode:t.value,steps:t.value==="custom"?PB_JOURNEY.steps(S["_j_"+j]||""):[]};redraw(nlabel(j)+" → "+(t.value==="custom"?"your own steps":"standard steps"))}
  else if(t.dataset.nal){S.runtime_aliases=t.value==="alt"?NALT():{};redraw(nlabel("runtime_aliases")+" → "+(t.value==="alt"?"alternate dialler names":"our names"))}});
 $("form").addEventListener("click",function(e){if(!isN())return;var b=e.target.closest("button[data-nsw]");if(!b)return;var k=b.dataset.nsw,on=!non(k);
  if(k==="trigger_mode")S[k]=on?"per_call":"off";else S[k]=on;if(!on)delete S.signoff[k];FX.push({t:"sw",k:k});
@@ -6428,7 +6518,7 @@ $("form").addEventListener("click",function(e){if(!isN())return;var b=e.target.c
 function npaScope(){var v=V[S.v],a=narch(),fx=[];
  Object.keys(NSCH.fields).forEach(function(id){var f=NSCH.fields[id];if(NE.isFixed(f,a)&&f.fixed_note&&f.fixed_note[a])fx.push(f.fixed_note[a]+".")});
  $("scope").innerHTML='<div class="scope-row"><div class="t"><p class="eyebrow">Starting point</p><h1 id="cfgH" tabindex="-1">'+nw(PLAIN[S.v])+'</h1><p class="sub">'+nw(v.row)+'</p></div><button class="btn quiet sm" id="chg">Change</button></div>';
- $("chg").onclick=function(){startWizard("back")}}
+ $("chg").onclick=change}
 
 /* ---- preview: the engine's real text, typed values highlighted ---- */
 var NVALK=["bank_name","agent_name","toll_free","care_hours","cash_partner","link_channels","bbps_biller_name","bbps_biller_alt","app_name","helpline_number"];
@@ -6453,6 +6543,7 @@ function pvStat(){var dd=document.getElementById("pvDl");if(dd&&!dd.dataset.i){d
 function npaStat(r){var R=asm(),n=(R.runtime_vars||[]).length;return "<b>"+r.lines.length+"</b> lines · <b>"+n+"</b> custom variable"+(n===1?"":"s")}
 
 /* ---- blockers: the engine's export blockers, in calm words, pointing at the field ---- */
+var NOPT={bbps_biller_alt:1},NEMPTY={bbps_apps:"Add the apps the bot may name",care_hours:"Add the customer-care days and hours",ptp_window_days:"Add the latest promise date"};
 function npaAddOn(f){return f==="trigger_mode"||f==="cibil_lanes_approval"?"Tailor the call to the credit report":nmodName(f.replace(/_approval$/,""))}
 function npaCalm(x){var f=x.field||"",m=x.msg||"",lab=f?npaLabel(f):"";
  switch(x.rule){
@@ -6471,10 +6562,16 @@ function npaCalm(x){var f=x.field||"",m=x.msg||"",lab=f?npaLabel(f):"";
   case"module_requires":var q=(m.match(/needs “?"?([^"”]+)"?”? on/)||[])[1];return npaAddOn(f)+" needs "+(q?q.charAt(0).toLowerCase()+q.slice(1):"another setting")+" switched on.";
   case"module_conflict":return npaAddOn(f)+" can’t be on with "+(/credit report/.test(m)?"the credit-report option":/settlement/.test(m)&&/team/.test(m)?"passing settlement requests to your team":"another setting")+". Turn one off.";
  }return m}
-function npaKey(x){var f=x.field||"";if(f==="cibil_lanes_approval")return"sw_trigger_mode";if(/_approval$/.test(f))return"sw_"+f.replace(/_approval$/,"");
+/* the discount field changed last: a wrong order is shown there */
+var NORD="";
+function npaKey(x){var f=x.field||"";if(x.rule==="order"&&NORD&&TCHS===S)f=NORD;if(f==="cibil_lanes_approval")return"sw_trigger_mode";if(/_approval$/.test(f))return"sw_"+f.replace(/_approval$/,"");
  if(x.rule==="at_least_one_of")return /pay/.test(x.msg)?"sec-npay":"sec-say";if(x.rule==="forbid_combo"||x.rule==="module_requires"||x.rule==="module_conflict"||x.rule==="locked")return $("sw_"+f)?"sw_"+f:"f_"+f;
  var d=f&&ndef(f);if(d&&d.type==="checkbox")return"sw_"+f;if(d&&(d.type==="journey"))return $("f_"+f)?f:"row_"+f;return f||"sec-co"}
-function npaBlockers(){var r=asm(),b=(r.blocked||[]).map(function(x){return[npaKey(x),npaCalm(x),x.field]});
+function npaBlockers(){var r=asm(),b=(r.blocked||[]).map(function(x){return[npaKey(x),npaCalm(x),x.rule==="order"&&TCHS===S&&NORD||x.field]});
+ /* a shown text field that the bot's lines use may not be empty (NOPT: really optional); a number that isn't one number is named, not dropped */
+ PB_ENGINE[S.v].schema.forEach(function(f){var k=f.key;if(!/^(text|number)$/.test(f.type)||NOPT[k]||!nvis(k)||String(S[k]==null?"":S[k]).trim()||b.some(function(x){return x[2]===k}))return;
+  var x={rule:"required",field:k,msg:""};b.push([npaKey(x),NEMPTY[k]||npaCalm(x),k])});
+ NNUM.forEach(function(k){var e=nvis(k)&&numErr(S[k]);if(e)b=b.filter(function(x){return x[2]!==k}).concat([[k,(k==="toll_free"?"Customer-care number: ":"Helpline number: ")+e.charAt(0).toLowerCase()+e.slice(1),k,"num"]])});
  if(r.error&&!b.length)b.push(["sec-co",r.error]);return b}
 function npaSecOf(key,field){var f=field||String(key).replace(/^(sw_|f_|row_|m_)/,"");if(/^sec-/.test(key))return key.slice(4);return NSECOF[f]||NSECOF[f.replace(/_approval$/,"")]||"co"}
 function npaLint(){var r=asm();return(r.lint||[]).filter(function(l){return l.severity!=="error"||l.file})}
@@ -6514,6 +6611,7 @@ function npaOut(){var v=V[S.v],R=asm(),FL=R.files||{},fn=Object.keys(FL),c=slug(
   '</section></div></div>';
  $("phase2").innerHTML=h;$("backEdit").onclick=backToSetup;
  $("phase2").onclick=function(e){var bt=e.target.closest("button");if(!bt)return;var R2=asm();
+  if(bt.dataset.dl==="json")saved();
   function copied(tx,what){var done=function(){if(bt._t)clearTimeout(bt._t);else{bt._o=bt.innerHTML;bt.style.minWidth=bt.offsetWidth+"px"}
     bt.innerHTML=ic("check","sm")+"Copied";pop(bt.querySelector(".ic"));toast("Copied "+what,"check");bt._t=setTimeout(function(){bt.innerHTML=bt._o;bt.style.minWidth="";bt._t=null},1600)};
    window.__pbLastCopy=tx;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(tx).then(done,done);else done()}
@@ -6525,8 +6623,22 @@ function npaOut(){var v=V[S.v],R=asm(),FL=R.files||{},fn=Object.keys(FL),c=slug(
   if(bt.dataset.cpf)copied(psByName(bt.dataset.cpf),bt.dataset.cpf);
   if(bt.dataset.dlf){var n=bt.dataset.dlf;saveBlob(new Blob([R2.files[n]],{type:typ(n)}),n);toast("Downloaded "+n,"check")}
   if(bt.dataset.dl==="json"){var st={};for(var k in S)if(k!=="trail")st[k]=S[k];
+   trimAll(st);
    saveBlob(new Blob([JSON.stringify({pb_setup:1,variant:S.v,scope:S.trail,settings:st,built:new Date().toISOString()},null,2)],{type:"application/json"}),psBase(mpBase())+" · PromptSmith Bot-Config.json");toast("Downloaded "+psBase(mpBase())+" · PromptSmith Bot-Config.json","check")}
   if(bt.dataset.dl==="zip"){mpGo(R2)}}}
+/* after a saved setup is read: own steps lose their typed numbers, and a "Recover overdue EMIs" file from before its rebuild keeps
+   every choice whose meaning is clear. Returns the names of the choices that have no place in the bot any more. */
+function npaLoaded(id,b,o){var left=[];PB_ENGINE[id].schema.forEach(function(f){var k=f.key,j=b[k];if(f.type==="journey"&&j&&j.mode==="custom"){if(!b["_j_"+k])b["_j_"+k]=(j.steps||[]).join("\n");j.steps=PB_JOURNEY.steps(b["_j_"+k])}});
+ if(id!=="npa_stabilize"||"stab_settlement" in o)return left;
+ var tm=function(v){var m=String(v||"").match(/^(\d{1,2}):(\d{2})$/);return m&&+m[1]<24&&+m[2]<60&&+m[2]%15===0?(m[1].length<2?"0":"")+m[1]+":"+m[2]:""},no=function(c,n){if(c)left.push(n)},has=function(k){return typeof o[k]==="string"&&!!o[k].trim()};
+ if(has("link_channels")){var w=/whats\s*app/i.test(o.link_channels),s=/sms|text message/i.test(o.link_channels),x=o.link_channels.replace(/whats\s*app|sms|text message|\b(only|and|or|both)\b|[\s,&+\/.]/gi,"");if((w||s)&&!x)b.stab_link_channels=w&&s?"both":w?"whatsapp":"sms";else no(true,"where the link is sent")}
+ if(o.bureau_word==="CIBIL"){b.stab_bureau_word="CIBIL";b.stab_bureau_script="other"}else no(has("bureau_word")&&o.bureau_word!=="सिबिल","word for the credit record");
+ if(o.mod_stab_settlement_offer===true)b.stab_settlement="offer";else if(o.settlement_request_reply==="team_callback"){b.stab_settlement="team";b.team_callback_time="24_48"}
+ if(o.operating_model==="branchless"){b.pay_branch=false;b.help_target="care"}
+ else if(has("branch_open")||has("branch_close")){var a=tm(o.branch_open),z=tm(o.branch_close);if(a&&z&&a<z){b.stab_branch_open=a;b.stab_branch_close=z}}   /* that bot never said its branch timings: kept for when someone turns them on */
+ no(o.pay_bbps===true,"Bill Payments");no(o.pay_app===true,"your own app");no(o.link_journey&&o.link_journey.mode==="custom","your payment-page steps");
+ no(o.language_switch==="auto_detect","switching to English on its own");no(o.path_e_death_cert===false,"death certificate choice");no(o.loan_digits_source==="variable","loan digits sent by the dialler");
+ no(o.keys_include_other_text===true,"free-text reason field");no(o.runtime_aliases&&Object.keys(o.runtime_aliases).length,"dialler variable names");return left}
 window.__pbCfg=function(){if(!S)return null;return isN()?npaCfg():ecfg()};
 (function(){Object.keys(PB_ENGINE).forEach(function(id){var E=PB_ENGINE[id],f=E.assemble;if(!f||f._w)return;
  E.assemble=function(c){var R=f.apply(this,arguments),n=String((c&&(c.app_name||c.appname))||"").trim();
@@ -7526,6 +7638,56 @@ var TR=(function(){
  function speech(q){var T=tokens(q),c={N:0,S:0,K:0,U:0,F:0,X:0,KF:0,D:0,L:0};T.forEach(function(t){c[t.k]++});var f=c.F+c.KF*.5,k=c.K+c.KF*.4;
   if(c.N)return !(f>=3&&f>c.N);if(T.length===1&&/^(ji|haa?n?|pais[ae]|rupa?ye)$/i.test(T[0].w))return true;if(T.length===1&&c.K)return !english(T[0].w.toLowerCase());if(!c.S&&!c.F&&!c.X&&c.K&&T.length<=3&&T.some(function(t){return t.k==="K"&&!english(t.w.toLowerCase())}))return true;if(!c.S)return !c.F&&!c.KF&&(c.U>=1&&c.U+k>=2&&c.X<=c.U||c.K>=3&&!c.X);return c.S+c.U+k*.5>=f&&c.S*3+c.U*2+k>=f+c.X*.5}
 
+ /* Hindi in English letters that the word lists alone miss, because its words could be English ("main busy hoon", "paisa do"), or that they find only in part.
+    2 = certainly Hindi as a whole, 1 = may be Hindi (the person decides), 0 = no. One word of English grammar means English. */
+ var RH={};"a an and or but if then else when while are was were be been am does did not never of for on at by with from as it its this that these those they them their he she his her you your we our i my will would can could should must may might has have had than because which who whom what where why how there every each any says said saying don't doesn't isn't can't won't it's i'm".split(" ").forEach(function(w){RH[w]=1});
+ var RPOST=/^(ka|ki|ke|ko|se|mein|mei|tak)$/,RCHAT=/^(kb|tk|kr|krna|krne|krdo|krke|kro|kroge|krunga|krungi|krenge|nhi|nhin|hoon|hun|hu|hai|hain|hoga|hogi|honge|tha|thi|raha|rahi|rahe|rha|rhi|rhe)$/,
+  REND=/^(lein|dein|hoon|hun|hu|hai|hain|hoga|hogi|honge|tha|thi|nahi|nahin|nhi|jao|karo|kro|krdo|karna|krna|krunga|krungi|kroge|dena|lena|batao|bolo|raha|rahi|rahe|sakta|sakti|sakte)$|[a-z]{2}(unga|ungi|oonga|oongi|enge|iyega|iye|ein|ega|egi)$/,
+  RVERB=/^(de|le|kar|kr|bhej|aa|ja|bata|rakh|chhod|rok|bol|sun|mat)$/,RHELP=/^(do|lo|dena|lena|jao|jana|jaana|dijiye|lijiye|dunga|dungi|doonga|doongi|diya|liya|karo|karna)$/,RMONEY=/^(pais[ae]|rupa?ye|rupay[ae]|rupya|kharcha|jankari|jaankari|samay|waqt|mauka|mohlat)$/,RGIVE=/^(do|lo|de|dena|lena)$/,
+  RNUM=/^(ek|do|teen|char|chaar|paanch|panch|chhe|chhah|saat|aath|nau|das|bees|tees|pachas|pachaas|sau|dedh|dhai|adhai|aadha|sawa|saadhe)$/,RUNIT=/^(lakh|crore|hazaa?r|sau|minute|minat|din|mahin[ae]|hafte|hafta|baje|ghant[ae]|second|baar|saal|mahine)$/;
+ /* festivals, schemes and other names, and a greeting: Indian words that do not make an English line Hindi. Blanked out, same length. */
+ var RFEST=/\b(?:bhai (?:dooj|duj)|bhaiya dooj|raksha ?bandhan|karva? cha?uth|karwa cha?uth|chhath(?: puja)?|ganesh chaturthi|durga puja|(?:shubh |happy )?(?:diwali|deepavali|deepawali|holi|navratri|dussehra|onam|pongal|lohri|baisakhi)|akshaya tritiya|makar sankranti|ram navami|guru nanak jayanti|gandhi jayanti|eid(?: mubarak)?|jan dhan|kisan credit|mudra yojana|awas yojana)\b/gi,RGREET=/\b(?:namaste|namaskar|namaskaar|pranam|dhanyava+d|dhanyawa+d|shukriya)\b/gi,
+  RSAY=/^(abhi|kal|aaj|nahi|nahin|haan?|ji|main|mai|mera|meri|mere|aap|aapka|aapki|aapke|kya|kaun|kab|kahan|kitna|kitne|hum|hamara|hamari|hamare|yeh|ye|woh|wo|theek|thik|hai|hain|bas|phir|agar|lekin|aur|baad|pehle|kyun|kaise|paisa|paise|sirf|ab|jab|tab|sab|toh?|bhi|mat|na|karo|bolo)$/i;
+ var RJOIN=/^(agar|jab|aur|lekin|phir|pehle|bole)$/;
+ function plainer(s){var x=function(m){return "X"+"x".repeat(m.length-1)};s=s.replace(RFEST,x).replace(RGREET,x);
+  return s.replace(/\b[A-Z][a-z]+(?: [A-Z][a-z]+)+\b/g,function(m){return m.split(" ").some(function(w){return RSAY.test(w)})||m.split(" ").every(function(w){return kind(w)==="S"})&&!/[A-Za-z]/.test(s.replace(m,""))?m:x(m)})}
+ function hindiIn(s){return tokens(plainer(s)).some(function(t){return t.k==="N"||t.k==="S"||t.k==="U"&&!/^x+$/i.test(t.w)||/^[a-z]/.test(t.w)&&(RPOST.test(t.w)||RCHAT.test(t.w)||RJOIN.test(t.w))||t.k==="K"&&!english(t.w.toLowerCase())})}
+ /* an English line that only names or greets */
+ function englishLine(u){if(IN.test(u))return false;if(/^\s*(?:hello|hi|namaste)\b[\s,]+(?:the\s+)?main\s+(?:desk|branch|office|counter|reception|gate|door|number|line|menu|team|road|street|bank|account|agent|manager|floor|building|centre|center)\W*$/i.test(u))return true;if(hindiIn(u))return false;
+  return plainer(u)!==u&&(u.match(/\b[a-z]{2,}\b/g)||[]).some(function(w){return english(w)&&!/^(sir|madam|maam|hello|hi|please|ji|do|to|main)$/.test(w)&&!RGREET.test(w)&&!(RGREET.lastIndex=0)})||plainer(u)!==u&&/\b(?:Card|Payment|Account|Branch|Office|Bank|Scheme|Offer|Leave|Holiday|Loan|Sale)\b/.test(u)}
+ function roman(s,alone){if(IN.test(s)||!/[a-z]{2}/i.test(s))return 0;var caps=!/[a-z]/.test(s.replace(LK()," ")),T=tokens(s.replace(/\b(?:out of (?:station|order|stock|town)|thank (?:you|u)|thanks for calling|by (?:mistake|chance|cash|card)|at least|on (?:call|time|hold|the way)|in advance|as per|and then|for example|have a (?:nice|good) day)\b/gi,function(x){return x.replace(/ /g,"x")})),n=T.length;if(n<2)return 0;
+  var W=T.map(function(t,i){return t.k==="L"?"\u0001":t.k==="D"?"0":caps||!i||!/^[A-Z]/.test(t.w)?t.w.toLowerCase():"\u0002"+t.w}),near=function(i){return /^[\s-]+$/.test(s.slice(T[i-1].z,T[i].a))},sure=false,i,hard=0;
+  if(s.length!==T.reduce(function(x,t){return Math.max(x,t.z)},0)+s.length-T[n-1].z)return 0;
+  for(i=0;i<n;i++)if(RH[W[i].replace("\u2019","'")]&&!(/^(on|off)$/.test(W[i])&&/^(kar|kr)/.test(W[i+1]||"")))hard++;
+  var word=function(w){return !!w&&!RPOST.test(w)&&!/^(the|to|is|in|us|me|no|per|dr|mr|mrs|ms)$/.test(w.replace("\u0002","").toLowerCase())},own=0;
+  for(i=1;i<n;i++){if(!near(i))continue;var a=W[i-1],w=W[i];
+   if(RPOST.test(w)&&word(a)&&(i<n-1?/^(ko|se|mein|mei|tak)$/.test(w)||near(i+1):!/^(ka|ki|ke)$/.test(w)))sure=true;
+   if(RVERB.test(a)&&RHELP.test(w)&&!(a==="sun"||w===a)||RMONEY.test(a)&&RGIVE.test(w))sure=true;
+   if(alone&&n<=4&&RNUM.test(a)&&RUNIT.test(w)&&(a!=="do"||alone===2))sure=true}
+  var e=n-1;while(e>1&&/^(na|ji|sir|madam|please|pls|bhai|yaar|payment)$/.test(W[e]))e--;if(REND.test(W[e])&&!VOC[W[e]]&&!ENG[W[e]]&&!FN[W[e]])sure=true;var last=REND.test(W[e]);
+  /* names and greetings count for nothing */
+  var T0=tokens(plainer(s));T.forEach(function(t,j){if(T0.length===T.length&&T0[j].w!==t.w&&t.k==="S"){T[j]={a:t.a,z:t.z,w:t.w,k:"X"}}});
+  if(!hard&&sure)return 2;
+  W.forEach(function(w,j){if(RCHAT.test(w)||RJOIN.test(w)||RPOST.test(w)&&j&&W[j-1]!=="per"||T[j].k==="S"&&w[0]!=="\u0002")own++});
+  /* English grammar words among the Hindi ones ("Never bolein ki loan waive ho jayega"): more Hindi than English, and never half of it in silence */
+  if(hard)return sure&&own>=2&&own>=hard*2&&last?2:own>=hard&&(own>=3||own>=2&&last)?1:0;
+  if(own>=2&&(alone||own*2>=n))return 1;
+  if(alone&&n<=4){if(/^(do|de|lo)$/.test(W[n-1])&&near(n-1)&&(BOR[W[n-2].replace("\u0002","").toLowerCase()]||/^(link|payment|time|number|otp|receipt|discount|noc|emi|loan|cash|amount|address|offer)$/i.test(W[n-2].replace("\u0002","")))&&!RH[W[n-2]]&&!FN[W[n-2]]&&!/^(please|sorry|thanks|ok|okay)$/.test(W[n-2]))return 1;
+   if(n===3&&/^(hello|hi|namaste|namaskar)$/i.test(T[0].w)&&T[1].w==="main"&&(/^[A-Z][a-z]/.test(T[2].w)||!english(T[2].w)))return 1}
+  return alone===2&&own&&n<=8?1:0}
+ /* the parts already found, with whole Hindi lines in place of their pieces. A part: from, to, quoted, may be Hindi */
+ function wholes(b,hide,qs,P){var line=function(a,z){return P.filter(function(p){return p[0]<a||p[1]>z||IN.test(b.slice(p[0],p[1]))})};
+  qs.forEach(function(q){if(englishLine(b.slice(q[0]+1,q[1]-1)))P=line(q[0],q[1])});
+  var add=function(a,z,al){var c=b.slice(a,z),l=/^[\s,\-]*/.exec(c)[0].length;a+=l;z-=/[\s,\-]*$/.exec(c.slice(l))[0].length;if(z<=a)return;if(englishLine(b.slice(a,z))){P=line(a,z);return}var In=P.filter(function(p){return p[0]<z&&p[1]>a});if(In.some(function(p){return p[0]<a||p[1]>z||p[0]===a&&p[1]===z}))return;
+   if(/(?:^|[\s,])['\u2018]|['\u2019](?:[\s,]|$)/.test(b.slice(a,z)))return;var r=roman(b.slice(a,z),al);
+   /* part of it was found and Hindi words are left over: the person decides about the whole */
+   if(!r&&In.length&&!In.some(function(p){return IN.test(b.slice(p[0],p[1]))})){var o=b.slice(a,z);In.forEach(function(p){o=o.slice(0,p[0]-a)+", "+" ".repeat(p[1]-p[0]-2)+o.slice(p[1]-a)});if(o.length===z-a&&/[a-z]/.test(o)&&hindiIn(o.replace(/\b[A-Z][a-z]+/g,"X")))r=1}
+   if(!r||r===1&&!al&&!In.length)return false;P=P.filter(function(p){return In.indexOf(p)<0});P.push([a,z,al===2?1:0,r===1]);return true};
+  qs.forEach(function(q){add(q[0]+1,q[1]-1,2)});
+  var h=hide.replace(LK(),function(x){return "\u0004".repeat(x.length)}),re=/(?:[^.?!:;()|\u0002\u2014\u2013\u2022*"\u201C\u201D\u2192\/=+<>#\[\]]|\.(?=\d))+/g,m;
+  while((m=re.exec(h))){var x=m[0],all=!h.replace(x,"").replace(/[\s.?!]/g,"");if(add(m.index,m.index+x.length,all?1:0)===false){var y=/^[^]*\b(?:says?|said|saying|heard?|like)\s+(?=[a-z])/.exec(x);if(y&&roman(x.slice(y[0].length),2)===2)add(m.index+y[0].length,m.index+x.length,1)}}
+  return P}
+
  /* English words typed in an Indian script */
  var LOAN={};Object.keys(LEX.loan).forEach(function(c){var m=LOAN[c]={};LEX.loan[c].split("|").forEach(function(p){p=p.split("=");m[nk(p[0])]=p[1]})});
  function nk(w){return w.normalize("NFC").replace(/[\u200c\u200d\u093c]/g,"").replace(/[\u0958-\u095F]/g,function(c){return c.normalize("NFD").replace(/\u093c/g,"")}).replace(/\u0901/g,"\u0902")}
@@ -7563,9 +7725,11 @@ var TR=(function(){
     if(speech(core))parts.push([a+lead,a+lead+core.length,1]);else spans(t,true).forEach(function(q){parts.push([a+q[0],a+q[1],1])})}
    qs.forEach(function(q){hide=hide.slice(0,q[0])+hide.slice(q[0],q[1]).replace(/[^]/g,"\u0002")+hide.slice(q[1])});
    spans(hide.replace(/\u0002+/g,function(z){return "("+" ".repeat(z.length-2)+")"}),false).forEach(function(q){parts.push([q[0],q[1],0])});
+   parts=wholes(b,hide,qs,parts);
    parts.sort(function(p,q){return p[0]-q[0]});
    parts=parts.filter(function(p){var c=b.slice(p[0],p[1]),r=c.replace(LK()," ");return IN.test(r)||/[A-Za-z]/.test(r)});
    var o="",at=0;l.t=[];parts.forEach(function(p){if(p[0]<at)return;var j=jiIn(b,p[0],p[1]),c=j&&j.c||"";if(j&&j.a>=at)p[0]=j.a;var raw=b.slice(p[0],p[1]),key="T\u0001"+raw+(c?"\u0002"+c:"");l.t.push(add(key,"T",raw,fi,li,p[0]+l.pre.length+(l.lab?l.lab[0].length:0)));U[key].ctx=c;o+=b.slice(at,p[0])+MARKS[0]+(l.t.length-1)+MARKS[1];at=p[1]});o+=b.slice(at);
+   parts.forEach(function(p){var u=U["T\u0001"+b.slice(p[0],p[1])];if(u)u.doubt=!!p[3]&&u.doubt!==false});
    /* o: the line with its pieces taken out. Rules in it that name Hindi become pieces of their own. */
    var S=sentences(o);l.o=S.map(function(x){var y=x.replace(LK()," ");if(!HNAME.test(y)&&!(GEND.test(y)&&(l.t.length||/\bform|verb|speak/i.test(y))))return [0,x];
     if(!GRAM.test(y))return [1,x];
@@ -7621,6 +7785,7 @@ var TR=(function(){
    if(!GEND.test(s)){var KEY=/\b(never|not|no|don't|always|only|before|after|must|without|unless|until|first|except)\b/gi,low=function(x){return bag((x.match(KEY)||[]).map(function(y){return y.toLowerCase()}))};if(low(s)!==low(b))return "English rule changed";if(["(",")","[","]"].some(function(c){return b.split(c).length!==s.split(c).length}))return "formatting changed"}
    if(/\b(never|not|no|don't)\b/i.test(s)&&!GEND.test(s)&&!/\b(never|not|no|don't)\b/i.test(b))return "English rule changed";return ""}
   var sw=s.replace(/[^\p{L}\p{M}\s]/gu," ").trim().split(/\s+/),src1=IN.test(s)||tokens(s).some(function(t){return t.k==="S"});
+  if(mode==="T"&&!N.length&&!POLITE.test(b.trim())&&(roman(s,1)===2||b.trim()===s.trim()&&roman(s,2)))return "not translated";
   if(src1&&!N.length&&!((s.match(INW)||[]).length&&(s.match(INW)||[]).every(loan)&&!tokens(s).some(function(t){return t.k==="S"}))&&!(sw.length<=4&&POLITE.test(b.replace(/[\u0964]/g,".").trim())))return tokens(b).some(function(t){return t.k==="S"})?"left in English letters":"not translated";
   if(lang==="mr"){if(MRHI.test(b)||/[\u093C\u0958-\u095F]/.test(b.normalize("NFC")))return "Hindi left in";if(src1&&b.trim()===s.trim()&&sw.length>2&&!sw.every(function(w){return /^(एक|तीन|चार|सात|आठ|शून्य|लाख|हजार|रुपये)$/.test(w)}))return "not translated"}
   else{var X={};HF.forEach(function(h){if((" "+HSKIP[lang]+" ").indexOf(" "+h+" ")<0)X[moved(h,base)]=1});var bw=b.split(/[^\p{L}\p{M}]+/u).filter(Boolean),hh=bw.filter(function(y){return X[y]}).length;if(hh>=2&&hh/bw.length>.2)return "Hindi in "+LANG[lang][0]+" letters"}
@@ -7763,27 +7928,50 @@ var TR=(function(){
    if(w>0){t.tick=true;o.sleep(w).then(function(){t.tick=false;t.pump()});return}
    t.ord.push(t.ord.splice(t.ord.indexOf(l),1)[0]);t.live++;t.times.push(n);t.sent++;t.wait[l].shift().ok()}};
  var STOP={stop:true};
+ /* When a service counts as gone. QUIET: no answer at all (hanging, down, always busy) for this long. MORE: extra time when a small test line does get through, so that hung requests can be sent again.
+    SPAN and FEW: it answers now and then, but fewer than FEW times in SPAN, with twice as many failures: at that pace a run would take hours. A slow service without failures is never stopped by this. */
+ var QUIET=240000,MORE=90000,SPAN=1200000,FEW=10,HELLO="नमस्ते, आप कैसे हैं?";
+ Lane.prototype.ask=async function(l,rq,run){var t=this;if(!t.open){var n=t.o.now();t.open=0;t.okAt=n;t.over=null;t.scoutOk=0;t.fly=[];if(!t.oks||n-t.seen>60000){t.oks=[];t.nos=[];t.from=n}t.halt=new Promise(function(r){t.end=r});t.watch()}t.open++;try{return await t.one(l,rq,run)}finally{t.open--;t.seen=t.o.now();if(!t.open&&t.scout)t.scout.abort()}};
+ Lane.prototype.watch=async function(){var t=this,h=t.halt,was=t.o.now(),n,gap,late=function(a,d){return a.map(function(x){return x+d})};for(;;){await t.o.sleep(5000);if(!t.open||t.halt!==h)return;n=t.o.now();gap=n-was;was=n;
+   /* The computer slept: that time does not count, and there is time to reconnect. A page in the background gets its timers only once a minute: that is not sleep. */
+   if(gap>30000&&!(gap<70000&&typeof document!=="undefined"&&document.hidden)){t.okAt=Math.max(t.okAt+gap,n-QUIET+MORE);t.from+=gap;t.oks=late(t.oks,gap);t.nos=late(t.nos,gap);t.fly.forEach(function(f){f.at+=gap})}
+   var old=function(x){return n-x<SPAN};t.oks=t.oks.filter(old);t.nos=t.nos.filter(old);t.look(n);
+   if(!(n-t.okAt>=QUIET+(t.scoutOk>t.okAt?MORE:0)||n-t.from>=SPAN&&t.oks.length<FEW&&t.nos.length>2*t.oks.length))continue;
+   t.over={fail:t.full?"limit":"down"};Object.keys(t.wait).forEach(function(l){t.wait[l].splice(0).forEach(function(w){w.no(t.over)})});t.end(t.over);return}};
+ /* Requests hang and nothing comes back: one small test line at a time looks whether the service is there again. If so, requests that have waited far longer than others of their size took are sent again; the old ones are cancelled first. */
+ Lane.prototype.look=async function(n){var t=this,o=t.o,f=t.fly.filter(function(x){return n-x.at>=30000})[0],h=t.halt,ab;if(t.scout||!f||n-t.okAt<Math.max(45000,1.5*Math.max.apply(null,[0].concat((t.took||[]).map(function(y){return y.ms})))))return;ab=t.scout=new AbortController();
+   var r={status:0};try{r=await Promise.race([o.send({kind:"lines",role:"",lang:f.l,items:[{id:1,t:HELLO}]},ab.signal),o.sleep(20000).then(function(){return {status:0}}),h])}catch(e){}ab.abort();t.scout=null;if(t.halt!==h||t.over||!t.open||r.status!==200||r.refused||!parse(r.text))return;
+   n=t.scoutOk=o.now();t.fly.slice().forEach(function(x){var like=(t.took||[]).filter(function(y){return y.size*2>=x.size}).map(function(y){return y.ms});if(like.length&&n-x.at>Math.max(45000,3*Math.max.apply(null,like)))x.again()})};
  /* one request until it is answered. Returns {items,cut} or {bad:why}; a stop or a dead key throws. */
- Lane.prototype.ask=async function(l,rq,run){var t=this,o=t.o,tries=0,slow=0;for(;;){if(run.off)throw STOP;if(t.dead)throw {fail:t.dead};await t.slot(l,run);if(run.off||t.dead){t.live--;t.pump();throw run.off?STOP:{fail:t.dead}}var r,ab=new AbortController(),un=run.on(function(){ab.abort()}),over=false;
-   try{r=await Promise.race([o.send(rq,ab.signal),o.sleep(o.timeout||150000).then(function(){over=true;return {status:0}}),run.gone])}catch(e){r={status:0}}if(over)ab.abort();un();t.live--;
+ Lane.prototype.one=async function(l,rq,run){var t=this,o=t.o,tries=0,slow=0;for(;;){if(run.off)throw STOP;if(t.over)throw t.over;if(t.dead)throw {fail:t.dead};await t.slot(l,run);if(run.off||t.dead){t.live--;t.pump();throw run.off?STOP:{fail:t.dead}}var r,ab=new AbortController(),un=run.on(function(){ab.abort()}),over=false,AGAIN={status:0},me={l:l,at:o.now(),size:JSON.stringify(rq.items||"").length},back=new Promise(function(y){me.again=function(){y(AGAIN)}});t.fly.push(me);
+   try{r=await Promise.race([o.send(rq,ab.signal),o.sleep(o.timeout||150000).then(function(){over=true;return {status:0}}),run.gone,t.halt,back])}catch(e){r={status:0}}if(over||r===AGAIN)ab.abort();un();t.live--;t.fly.splice(t.fly.indexOf(me),1);
    if(run.off||r===STOP){t.pump();throw STOP}
-   if(r.status===429){var n=o.now(),k=t.times.filter(function(x){return n-x<60000}).length;t.last429=n;t.hold=Math.max(t.hold,n+(r.after?r.after*1000:Math.min(20000,1500*Math.pow(2,slow))));slow++;t.busyFrom=t.busyFrom||n;if(k>=8)t.rpm=Math.max(8,Math.min(t.rpm||1e9,k-t.live));if(slow>4&&n-(t.low||-1e9)>30000){t.low=n;t.rpm=Math.max(2,Math.floor((t.rpm||20)*.6))}t.conc=Math.max(slow>4?1:3,Math.floor(t.conc*.8));if(slow>25)throw {fail:"limit"};t.pump();continue}
+   if(t.over){ab.abort();throw t.over}
+   if(r===AGAIN){t.pump();continue}
+   if(r.status===200){(t.took=t.took||[]).push({size:me.size,ms:o.now()-me.at});if(t.took.length>40)t.took.shift();t.oks.push(o.now())}else if(!r.status||r.status===429||r.status>=500)t.nos.push(o.now());
+   t.full=r.status===429;if(r.status===200||r.status>=400&&r.status<429)t.okAt=o.now();
+   if(r.status===429){var n=o.now(),k=t.times.filter(function(x){return n-x<60000}).length;t.last429=n;t.hold=Math.max(t.hold,n+(r.after?r.after*1000:Math.min(20000,1500*Math.pow(2,slow))));slow++;t.busyFrom=t.busyFrom||n;if(k>=8)t.rpm=Math.max(8,Math.min(t.rpm||1e9,k-t.live));if(slow>4&&n-(t.low||-1e9)>30000){t.low=n;t.rpm=Math.max(2,Math.floor((t.rpm||20)*.6))}t.conc=Math.max(slow>4?1:3,Math.floor(t.conc*.8));t.pump();continue}
    if(r.status===401||r.status===403){t.pump();throw {fail:"key",msg:r.msg}}if(r.status===402){t.pump();throw {fail:"credit",msg:r.msg}}
    if(r.status===200){t.fails=0;t.busyFrom=0;t.good++;if(t.conc<(o.conc||20)&&t.good%4===0)t.conc++;t.pump();if(r.refused)return {bad:"refused"};var it=parse(r.text);return it||r.cut?{items:it||[],cut:r.cut}:{bad:"unreadable"}}
    if(r.status===400||r.status===404||r.status===413||r.status===422){t.pump();if(!t.good&&(t.odd=(t.odd||0)+1)>=3||r.status===404)throw {fail:"request",msg:r.msg};return {bad:"refused",msg:r.msg}}
-   t.fails++;if(++tries>=6&&t.fails>=6){t.pump();throw {fail:"down"}}t.pump();if(tries>12)return {bad:"no answer"};await Promise.race([o.sleep(Math.min(20000,800*Math.pow(2,tries))),run.gone])}};
+   t.fails++;if(++tries>=6&&t.fails>=6){t.pump();throw {fail:"down"}}t.pump();if(tries>12)return {bad:"no answer"};await Promise.race([o.sleep(Math.min(20000,800*Math.pow(2,tries))),run.gone,t.halt])}};
  function parse(text){if(typeof text!=="string")return null;var a=text.indexOf("{"),e=text.lastIndexOf("}");if(a<0)return null;try{var j=JSON.parse(text.slice(a,e+1));return Array.isArray(j.items)?j.items:null}catch(x){var o=[],i=text.indexOf("[",a),d=0,st=-1,q=false;if(i<0)return null;for(;i<text.length;i++){var c=text[i];if(q){if(c==="\\")i++;else if(c==='"')q=false;continue}if(c==='"')q=true;else if(c==="{"){if(!d++)st=i}else if(c==="}"&&d&&!--d)try{o.push(JSON.parse(text.slice(st,i+1)))}catch(y){}}return o.length?o:null}}
 
  /* ---------- the job ----------
   o: lanes {sarvam, claude}, names(lang)->request part, onChange(lang). Each language walks: names, translate, Sarvam review, Claude review, final check. */
  function Job(R,langs,o){var t=this;t.R=R;t.o=o;t.langs=langs;t.state="idle";t.S={};langs.forEach(function(l){t.S[l]={stage:0,round:1,done:{},need:{},tries:{},pins:{},spelt:{},left:null,changed:{},must:{},pct:0,kept:{},was:{},auto:{}};
-   R.order.forEach(function(k){if(same(R.U[k],l))t.S[l].done[k]=R.U[k].raw})})}
+   R.order.forEach(function(k){if(same(R.U[k],l))t.S[l].done[k]=R.U[k].raw});
+   /* the person says whether it is Hindi: Retry translates it, Keep as is leaves it */
+   R.order.forEach(function(k){if(R.U[k].doubt&&!(k in t.S[l].done))t.S[l].need[k]={why:MAYBE,cur:null}})})}
+ var MAYBE="Hindi in English letters? Check it";
  /* already in the language being made */
  function same(u,l){if(u.mode!=="T")return false;var x=u.raw.replace(LK()," "),N=x.match(new RegExp("["+IND+"]","g"));if(!N)return false;var b=LANG[l][2];if(l==="mr")return !MRHI.test(x)&&/(^|\s)(आहे|नाही|मी|तुम्ही|तुमच[ाीे]|आपण|होईल|आहेत)(?=$|[\s,.?!])/.test(x);if(l==="bn"&&/[\u09F0\u09F1]/.test(x)||l==="as"&&!/[\u09F0\u09F1]/.test(x))return false;return N.every(function(c){c=c.charCodeAt(0);return c>=b&&c<b+0x80})}
  /* a run can be stopped: its open requests are aborted and its waiting ones dropped */
  function Run(t){var cb=[],go,had=Object.keys(t.o.lanes).map(function(k){return t.o.lanes[k]}),run={off:false,on:function(f){cb.push(f);return function(){var i=cb.indexOf(f);if(i>=0)cb.splice(i,1)}}};run.gone=new Promise(function(r){go=r});run.stop=function(){if(run.off)return;run.off=true;go(STOP);cb.slice().forEach(function(f){f()});had.concat(Object.keys(t.o.lanes).map(function(k){return t.o.lanes[k]})).forEach(function(x){if(x)x.clear(run)})};return run}
  Job.prototype.run=async function(){var t=this;if(t.state==="running")return;var run=t.now=Run(t);
   t.state="running";t.why="";t.msg="";
+  /* tries counted while a service was failing do not count against a line */
+  t.langs.forEach(function(l){t.S[l].tries={};t.S[l].mute={}});Object.keys(t.o.lanes).forEach(function(k){if(t.o.lanes[k]){t.o.lanes[k].sick={};t.o.lanes[k].sure=undefined;t.o.lanes[k].oks=null}});
   /* two languages at a time with Sarvam: the next starts when one is through its translation and Sarvam review. Claude's review runs beside them.
      Those already begun go first, then the rest in order. */
   var Q=t.langs.filter(function(l){return !t.S[l].fin}).sort(function(a,b){return (t.S[b].on?1:0)-(t.S[a].on?1:0)}),one=function(l){t.S[l].on=true;t.o.onChange&&t.o.onChange(l);return new Promise(function(free){all.push(t.lang(l,run,free).catch(function(e){if(e===STOP||run.off)return;t.why=e.fail||"error";t.svc=e.svc||"sarvam";t.msg=e.msg||e.message||"";run.stop()}).then(free))})},all=[],next=async function(){while(Q.length&&!run.off)await one(Q.shift())},w=[];for(var i=0;i<(t.o.atOnce||2);i++)w.push(next());await Promise.all(w);await Promise.all(all);
@@ -7811,7 +7999,7 @@ var TR=(function(){
  Job.prototype.recheck=function(l){var t=this,s=t.S[l];return t.R.order.filter(function(k){return k in s.done&&!s.kept[k]&&!s.auto[k]&&!same(t.R.U[k],l)}).map(function(k){var u=t.R.U[k],x=lock(u,t.R.names,s.pins,l);return [k,u.mode==="G"?check(x.t,s.was[k],x.map,l,u.mode):whole(check(x.t,s.was[k],x.map,l,u.mode),u.raw,s.was[k],l,role(u),t.o.tone)]}).filter(function(x){return x[1]})};
  var SPELT="The name was spelled letter by letter. Check it";
  Job.prototype.names=async function(l,run,N){var t=this,pins={},spelt={},re=new RegExp("^["+String.fromCharCode(LANG[l][2])+"-"+String.fromCharCode(LANG[l][2]+0x7F)+" .\\u200c\\u200d]+$");
-  for(var i=0;i<4&&N.length;i++){var r=await t.ask("sarvam",l,{kind:"names",lang:l,items:N.map(function(n,j){return {id:j+1,t:n}})},run);(r.items||[]).forEach(function(x){var own=false,n=N[x&&x.id-1],v=x&&typeof x.t==="string"?x.t.trim().normalize("NFC"):"";/* a word that is right is kept, only the wrong one is written letter by letter */
+  for(var i=0;i<4&&N.length;i++){var r=await t.ask("sarvam",l,{kind:"names",lang:l,items:N.map(function(n,j){return {id:j+1,t:n}})},run);await t.judge("sarvam",l,"names",!!(r.items||[]).length,run,r.bad);(r.items||[]).forEach(function(x){var own=false,n=N[x&&x.id-1],v=x&&typeof x.t==="string"?x.t.trim().normalize("NFC"):"";/* a word that is right is kept, only the wrong one is written letter by letter */
     if(n&&v&&i>1){var a=n.split(" "),z=v.split(" ");if(a.length===z.length&&a.length>1)v=z.map(function(w,j){if(alike(a[j],w,l))return w;own=true;return spell(a[j],l)}).join(" ")}
     if(n&&v&&re.test(v)&&v.length<=n.length*2+6&&alike(n,v,l)&&!(l==="as"&&/\u09B0/.test(v))&&!(l==="bn"&&/[\u09F0\u09F1]/.test(v))){pins[n]=v;if(own)spelt[n]=1}});N=N.filter(function(n){return !pins[n]})}
   /* no good spelling came back: letter by letter */
@@ -7820,6 +8008,19 @@ var TR=(function(){
  Job.prototype.setName=function(l,n,v){var s=this.S[l],R=this.R,old=s.pins[n],k="N\u0001"+n,re=new RegExp("(?<![\\p{L}\\p{M}])"+esc(old)+"(?!\\p{M})","gu"),swap=function(x){return x.replace(re,function(){return v})};s.pins[n]=v;s.done[k]=v;delete s.need[k];
   R.order.forEach(function(q){var u=R.U[q],a;if(u.mode==="N")return;if(q in s.done){if(s.kept[q])s.done[q]=swap(s.done[q]);else if(s.auto[q]){a=auto(R,q,l,s.pins);if(a!==null)s.done[q]=a}else if(q in s.was)s.done[q]=unlock(s.was[q],lock(u,R.names,s.pins,l).map)}else if(s.need[q]&&s.need[q].cur)s.need[q].cur=swap(s.need[q].cur)})};
  Job.prototype.ask=function(svc,l,rq,run){return this.o.lanes[svc].ask(l,rq,run).catch(function(e){if(e!==STOP&&e&&typeof e==="object")e.svc=svc;throw e})};
+ /* A test line that works is no free pass. Per language: answers without one usable line add up, a usable answer takes 6 off. At 12, over enough different lines and once a test line has passed, the service is at fault and the job stops.
+    fresh: the lines in the answer that have not failed by themselves yet, so a few hard lines asked again and again never get here. An answer cut off or declined for a longer list says nothing yet: it is halved first.
+    A readable answer in which 8 or more new lines are all wrong counts 4. */
+ Job.prototype.sick=function(L,svc,l,good,why,fresh,cut,run){var A=L.sick=L.sick||{},a=A[l]=A[l]||{n:0,all:{},odd:{},no:0};if(good){a.n=Math.max(0,a.n-6);if(!a.n)A[l]=null;return}
+  if(!fresh.length||fresh.length>(cut?3:why==="refused"?6:1e9))return;a.n+=!why&&!cut&&fresh.length>7?4:1;fresh.forEach(function(k){a.all[k]=1;if(why!=="refused")a.odd[k]=1});if(why==="refused")a.no++;this.enough(L,svc,l,run)};
+ Job.prototype.enough=function(L,svc,l,run){var a=L.sick&&L.sick[l],size=function(o){return Object.keys(o).length};if(!a)return;
+  if(L.sure!==undefined&&!(run.probe&&run.probe[svc])&&a.n>=12&&(size(a.odd)>=12||size(a.all)>=25)){L.sick[l]=null;throw {fail:a.no>6?"request":"bad",svc:svc}}};
+ /* Three answers in a row that cannot be used: the service gets one easy line. When that fails too, the fault is the service's and the job stops, before any line is given up; else the lines are hard ones. */
+ Job.prototype.judge=async function(svc,l,kind,good,run,why,fresh,cut){var L=this.o.lanes[svc],now=L.o.now,b=LANG[l][2],hi=HELLO;this.sick(L,svc,l,good,why,fresh||[],cut,run);if(good){L.row=0;return}L.row=(L.row||0)+1;if(L.row<3||L.sure!==undefined&&now()-L.sure<30000)return;
+  var t=this,rq=kind==="review"?{kind:"review",role:"",lang:l,items:[{id:1,s:hi,t:spell("नमस्ते",l)}]}:{kind:"lines",role:"",lang:l,items:[{id:1,t:hi}]},
+   easy=async function(){for(var i=0;i<3;i++){var r=await t.ask(svc,l,rq,run);if(!r.bad&&!r.cut&&(kind==="review"||(r.items||[]).some(function(x){return x&&[].some.call(String(x.t||""),function(c){c=c.charCodeAt(0);return c>=b&&c<b+0x80})})))return ""}return r.bad||"bad"};
+  run.probe=run.probe||{};var p=run.probe[svc]=run.probe[svc]||easy().finally(function(){delete run.probe[svc]}),w=await p;if(!w){L.row=0;L.sure=now();this.enough(L,svc,l,{});return}
+  L.row=0;throw {fail:(why||w)==="refused"?"request":"bad",svc:svc}};
  function half(g){var h=Math.ceil(g.length/2);return [g.slice(0,h),g.slice(h)]}
  Job.prototype.batch=async function(l,g,run,say){var t=this,s=t.S[l],R=t.R,it=g.map(function(k,i){var x=lock(R.U[k],R.names,s.pins,l);return {id:i+1,k:k,t:x.t,map:x.map}}),mode=R.U[g[0]].mode,ro=mode==="G"?"":role(R.U[g[0]]),tone=t.o.tone;
   var r=await t.ask("sarvam",l,{kind:mode==="G"?"rules":"lines",role:ro,lang:l,items:it.map(function(x){var o={id:x.id,t:x.t},e=loans(x.t),us=mode==="G"?{}:FACTS.use(x.t.replace(MK," "),l);if(Object.keys(e).length)o.en=e;if(Object.keys(us).length)o.use=us;var f=s.tries[x.k];if(f&&f.why)o.fix=f.why;return o})},run);
@@ -7827,16 +8028,20 @@ var TR=(function(){
   /* one answer given to two different long enough lines answers neither */
   var twin={},key=function(x){return String(x||"").replace(/[^\p{L}\p{M}\d]/gu,"")};it.forEach(function(x){var a=(by[x.id]||[])[0];if(a&&key(a.t).length>18){(twin[key(a.t)]=twin[key(a.t)]||{})[key(x.t.replace(/[यई]/g,"").replace(/ये/g,"ए"))]=1}});
   it.forEach(function(x){if(s.kept[x.k])return;var a=by[x.id]||[],why="",v;if(r.bad)why=r.bad;else if(!a.length)why="missing";else if(other(a[0].s,x,it))why="answer of another line";else if(a.some(function(y){return y.t!==a[0].t}))why="two answers";else{v=typeof a[0].t==="string"?tidy(a[0].t.normalize("NFC"),x.t,l):a[0].t;why=check(x.t,v,x.map,l,mode);if(mode!=="G"){why=whole(why,R.U[x.k].raw,v,l,ro,tone,!(s.tries[x.k]&&s.tries[x.k].n>1));if(!why&&Object.keys(twin[key(a[0].t)]||{}).length>1)why="same answer for two lines"}}
+   x.why=why;x.v=v});
+  await t.judge("sarvam",l,mode,it.some(function(x){return x.why===""}),run,r.bad||((r.items||[]).length?"":"empty"),g.filter(function(k){return !(s.tries[k]&&s.tries[k].n)}),r.cut);
+  it.forEach(function(x){if(s.kept[x.k]||x.why===undefined)return;var why=x.why,v=x.v;
    if(!why){t.put(l,x.k,v,x.map);return}
    if(g.length>1&&(r.bad||why==="missing")&&!(s.tries[x.k]&&s.tries[x.k].miss>3)){var y=s.tries[x.k]=s.tries[x.k]||{n:0,miss:0};y.miss++;again.push(x.k);return}
    var f=s.tries[x.k]=s.tries[x.k]||{n:0,miss:0};f.n++;f.why=why;if(f.n>=4)s.need[x.k]={why:why,cur:cand(v,x.map,x.t)};else again.push(x.k)});
   say();if(!again.length)return;await Promise.all((r.cut||r.bad)&&again.length>1?half(again).map(function(h){return t.batch(l,h,run,say)}):groups(R,again,{size:2400,max:8}).map(function(h){return t.batch(l,h,run,say)}))};
  /* "s" repeats how the source line starts: an answer that belongs to another line gives itself away */
  function other(s,x,it){if(typeof s!=="string")return false;var f=function(t){return t.replace(/[^\p{L}\p{M}\d]/gu,"").toLowerCase()},h=f(s).slice(0,14);if(h.length<3||f(x.t).indexOf(h)===0)return false;return it.some(function(y){return y!==x&&f(y.t).indexOf(h)===0})}
- function cand(v,map,src){if(typeof v!=="string"||!v.trim()||/[\r\n]/.test(v)||count(v,/["\u201C\u201D]/g)!==count(src,/["\u201C\u201D]/g)||count(v,/\|/g)!==count(src,/\|/g))return null;var ids=(digits(v).match(/\u27E6\s*\d+/g)||[]).map(function(x){return x.replace(/\D/g,"")});if(LK().test(v.replace(MK," "))||/[\uE000\uE001]/.test(v))return null;return bag(ids)===bag(map.map(function(x){return String(x.n)}))?unlock(v,map):null}
+ function cand(v,map,src){if(typeof v!=="string"||!v.trim()||/[\r\n]/.test(v)||count(v,/["\u201C\u201D]/g)!==count(src,/["\u201C\u201D]/g)||count(v,/\|/g)!==count(src,/\|/g)||LEAD.test(v)&&!LEAD.test(src))return null;var ids=(digits(v).match(/\u27E6\s*\d+/g)||[]).map(function(x){return x.replace(/\D/g,"")});if(LK().test(v.replace(MK," "))||/[\uE000\uE001]/.test(v))return null;return bag(ids)===bag(map.map(function(x){return String(x.n)}))?unlock(v,map):null}
  Job.prototype.put=function(l,k,v,map){var s=this.S[l];map.forEach(function(m){if(m.h==="name"&&s.pins[m.x])m.to=s.pins[m.x]});s.was[k]=v;s.done[k]=unlock(v,map);delete s.need[k]};
  Job.prototype.review=async function(l,g,run,lane,say){var t=this,s=t.S[l],R=t.R,it=g.map(function(k,i){var x=lock(R.U[k],R.names,s.pins,l);return {id:i+1,k:k,t:x.t,map:x.map}});
   var ro=R.U[g[0]].mode==="G"?"":role(R.U[g[0]]),r=await t.ask(lane,l,{kind:"review",role:ro,lang:l,items:it.map(function(x){return {id:x.id,s:x.t,t:s.was[x.k]}})},run);
+  await t.judge(lane,l,"review",!r.bad&&!r.cut,run,r.bad,g.filter(function(k){return !(s.mute&&s.mute[k])}),r.cut);
   if((r.bad||r.cut)&&g.length>1){await Promise.all(half(g).map(function(h){return t.review(l,h,run,lane,say)}));return}
   if(r.bad||r.cut){var K0=g[0],nn=s.mute=s.mute||{};if((nn[K0]=(nn[K0]||0)+1)<3)return t.review(l,g,run,lane,say);nn[K0]=0;s.left=s.left.filter(function(k){return k!==K0});if(K0 in s.done){s.need[K0]={why:"The review gave no answer",cur:s.done[K0]};delete s.done[K0]}say();return}
   /* "no fault here" is not a fault */
@@ -7850,9 +8055,15 @@ var TR=(function(){
  Job.prototype.pct=function(l){var s=this.S[l],n=this.stages();if(s.fin)return 100;var f=s.prog?s.prog():0;if(s.stage>0)f=(s.round-1+f)/3;return Math.min(99,Math.round((s.stage+f)/(n-.2)*100))};
  /* one line again, on the person's request; stop() ends it too. true = fixed. A dead key or a stop throws, and the line stays in the list. */
  Job.prototype.retry=async function(l,k){var t=this,s=t.S[l],o=s.need[k],run=Run(t);if(!o||o.busy)return k in s.done;t.solo=t.solo||[];t.solo.push(run);o.busy=true;s.tries[k]={n:2,miss:0,why:o.why};try{var u=t.R.U[k];if(u.mode==="N"){var got=await t.names(l,run,[u.raw]);if(!got.spelt[u.raw]&&!s.kept[k])t.setName(l,u.raw,got.pins[u.raw])}else await t.batch(l,[k],run,function(){})}catch(e){if(!(k in s.done))s.need[k]=o;throw e}finally{delete o.busy;t.solo.splice(t.solo.indexOf(run),1)}return k in s.done};
+ /* a start like a heading, a list or a quote */
+ var LEAD=/^\s*(#{1,6} |[-*+] |\d+[.)] |>)/;
+ /* what the finished file could not hold: the download would be refused for it */
+ Job.prototype.shape=function(k,T){var R=this.R,u=R.U[k],D={},f=function(x){return (LEAD.exec(x)||[""])[0]};if(count(T,/\|/g)!==count(u.raw,/\|/g))return "bar";if(u.mode==="N")return f(T)&&!f(u.raw)?"start":"";
+  Object.keys(R.U).forEach(function(q){D[q]=R.U[q].raw});D[k]=T;return u.at.some(function(a){var l=R.doc[a[0]].L[a[1]],n=l.pre.length;return f(line(l,D).slice(n))!==f(l.s.slice(n))})?"start":""};
  /* what a person types: only the variables, tools and shape are checked, the wording is theirs */
  Job.prototype.fix=function(l,k,text){var u=this.R.U[k],T=String(text).trim(),a=u.raw.replace(/\uE000\d+\uE001/g,"").match(LK())||[];if(!T)return "empty";if(/[\r\n]/.test(T))return "line";
   if(bag(T.match(LK())||[])!==bag(a)||bag(T.match(/\uE000\d+\uE001/g)||[])!==bag(u.raw.match(/\uE000\d+\uE001/g)||[]))return "tokens";if(count(T,/"/g)!==count(u.raw,/"/g))return "quotes";
+  var sh=this.shape(k,T);if(sh)return sh;
   if(u.mode==="N")this.setName(l,u.raw,T);var s=this.S[l];s.done[k]=T;s.kept[k]=1;delete s.need[k];return ""};
  Job.prototype.keep=function(l,k){var s=this.S[l],n=s.need[k];s.done[k]=n&&n.cur||this.R.U[k].raw;s.kept[k]=1;delete s.need[k]};
  Job.prototype.ready=function(l){return !!this.S[l].fin&&!Object.keys(this.S[l].need).length};
@@ -7876,7 +8087,7 @@ var TR=(function(){
  function own(y,K){var a=y.split('"'),flat=function(t){return t.replace(TK(),"").replace(/\s+/g," ").replace(/ ,/g,",").trim()},F=null;for(var i=2;i<a.length-1;i+=2){if(a[i]!==" in place of ")continue;F=F||K.map(flat);var b=flat(a[i+1]),w=/,?\s*[^\s,]+$/.exec(a[i+1]);if(!b||!F.some(function(k){return k.indexOf(b)>=0}))continue;if(w&&a[i-1].slice(-w[0].length)===w[0])a[i-1]=a[i-1].slice(0,-w[0].length);a[i+1]=""}return a.join('"')}
  /* second opinion on the finished files, written without join: what may differ, line by line */
  function audit(src,out,g,kept){var bad=[],K=(kept||[]).map(function(x){return String(x||"").replace(TK(),"")}).filter(function(x){return x.trim()}).sort(function(a,b){return b.length-a.length});if(src.length!==out.length)return ["file count"];src.forEach(function(f,i){var a=f.text.split("\n"),b=out[i].text.split("\n");if(f.name!==out[i].name)bad.push("name");if(a.length!==b.length){bad.push(f.name+" lines "+a.length+"/"+b.length);return}
-   a.forEach(function(x,n){var y=b[n],at=f.name+":"+(n+1);if(x===y)return;if(!IN.test(x)&&!HNAME.test(x)&&!GEND.test(x)&&!/\bHI\b/.test(x)&&!tokens(x).some(function(t){return t.k==="S"}))bad.push(at+" English line changed");
+   a.forEach(function(x,n){var y=b[n],at=f.name+":"+(n+1);if(x===y)return;if(!IN.test(x)&&!HNAME.test(x)&&!GEND.test(x)&&!/\bHI\b/.test(x)&&!tokens(x).some(function(t){return t.k==="S"})&&!read([{name:"x",text:x}]).order.length)bad.push(at+" English line changed");
     if(bag(x.match(TK())||[])!==bag(y.match(TK())||[]))bad.push(at+" variables");if(/^\s*/.exec(x)[0]!==/^\s*/.exec(y)[0]||/\s*$/.exec(x)[0]!==/\s*$/.exec(y)[0])bad.push(at+" spacing");
     var lead=/^\s*(#{1,6} |[-*+] |\d+[.)] |> ?)/,p=lead.exec(x),q=lead.exec(y);if((p&&p[0])!==(q&&q[0]))bad.push(at+" bullet or number");if(count(x,/\|/g)!==count(y,/\|/g))bad.push(at+" table");
     if(count(x,/"/g)!==count(y,/"/g))bad.push(at+" quotes");if(/[\uE000\uE001]/.test(y)||count(x,/[\u27E6\u27E7]/g)!==count(y,/[\u27E6\u27E7]/g))bad.push(at+" marker left");
@@ -7895,7 +8106,10 @@ var TR=(function(){
   l=once(l);return l.replace(/\(never ([^\s\/()]+)\/\1\)/g,"(never $1)")}).join("\n")}
  /* a divider needs a blank line above it, else it is an underlined heading and stays */
  function end(t){return t.replace(/(?:\r?\n[ \t]*\r?\n[ \t]*(?:-[ \t]*){3,}|\s)+$/,"")}
- return {read:read,join:join,align:align,end:end,polish:polish,line:line,audit:audit,check:check,lock:lock,unlock:unlock,Lane:Lane,Job:Job,LANG:LANG,groups:groups,role:role,sense:sense,rule:rule,asks:asks,sounds:sounds,alike:alike,spell:spell,spans:spans,speech:speech,tokens:tokens,kind:kind,norm:norm,langOf:langOf,loans:loans,loan:loan,tidy:tidy,parse:parse,same:same,rename:rename,TK:TK,LK:LK,IN:IN,STOP:STOP}})();
+ /* "may be Hindi" is a question for the person, not a fault to tell the service about */
+ var again0=Job.prototype.retry;Job.prototype.retry=function(l,k){var o=this.S[l].need[k];if(!o||o.why!==MAYBE)return again0.call(this,l,k);o.why="";var p=again0.call(this,l,k);o.why=MAYBE;return p};
+ return {roman:roman,
+  read:read,join:join,align:align,end:end,polish:polish,line:line,audit:audit,check:check,lock:lock,unlock:unlock,Lane:Lane,Job:Job,LANG:LANG,groups:groups,role:role,sense:sense,rule:rule,asks:asks,sounds:sounds,alike:alike,spell:spell,spans:spans,speech:speech,tokens:tokens,kind:kind,norm:norm,langOf:langOf,loans:loans,loan:loan,tidy:tidy,parse:parse,same:same,rename:rename,TK:TK,LK:LK,IN:IN,STOP:STOP}})();
 
 /* What Sarvam and Claude are told. Same rules, language guide, tone and phrases for both; only the task differs. GUIDE = lang-data.js */
 var TRG=(function(){
@@ -7955,14 +8169,14 @@ var TRA=(function(){
  function after(r){var h=r.headers.get("retry-after"),n=parseFloat(h);return n>0?Math.min(n,120):0}
  async function post(svc,key,body,signal){if(/[^\x21-\x7e]/.test(key))return {status:401,msg:"",code:""};var H={"content-type":"application/json"};if(svc==="sarvam")H["api-subscription-key"]=key;else{H["x-api-key"]=key;H["anthropic-version"]="2026-10-21";H["anthropic-dangerous-direct-browser-access"]="true";H["anthropic-beta"]="server-side-fallback-2026-07-01"}
   var r=await fetch(URLS[svc],{method:"POST",headers:H,body:JSON.stringify(body),signal:signal,redirect:"error",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"}),j=null;try{j=await r.json()}catch(e){}
-  var er=j&&j.error||{},msg=String(er.message||"").split(key).join("[key]").replace(/\b(sk|key)[-_][\w*.-]{6,}/gi,"[key]").slice(0,300),code=String(er.code||er.type||"");return {status:r.status,j:j,msg:msg,code:code,after:after(r)}}
+  var er=j&&j.error||{},msg=String(er.message||"").split(key).join("[key]").replace(/\b(sk|key)[-_][\w*.-]{6,}/gi,"[key]").slice(0,300),code=String(er.code||er.type||"");return {status:r.status,j:j,msg:msg,code:code,sub:String(er.details&&er.details.error_code||""),after:after(r)}}
  var noThink="none";
  function sarvam(key,opt){return async function(rq,signal){for(var n=0;n<2;n++){var th=noThink,r=await post("sarvam",key,{model:MODEL.sarvam,messages:[{role:"system",content:TRG.system(rq,opt)},{role:"user",content:TRG.user(rq)}],reasoning_effort:th,temperature:rq.kind==="review"?0.2:0.4,max_tokens:4096,response_format:{type:"json_schema",json_schema:{name:"lines",strict:true,schema:TRG.schema(rq)}}},signal);
    if(r.status===400&&/reasoning/i.test(r.msg)&&th!==null){noThink=null;continue}break}
   if(r.status===429&&/quota|credit/i.test(r.code))return {status:402,msg:r.msg};if(r.status!==200)return {status:r.status===404?404:r.status,msg:r.msg,after:r.after};
   var c=r.j&&r.j.choices&&r.j.choices[0]||{},f=c.finish_reason;return {status:200,text:c.message&&c.message.content||"",cut:f==="length",refused:f==="content_filter"}}}
  function claude(key,opt){return async function(rq,signal){var r=await post("claude",key,{model:MODEL.claude,max_tokens:16000,fallbacks:"default",output_config:{effort:"medium",format:{type:"json_schema",schema:TRG.schema(rq)}},system:[{type:"text",text:TRG.system(rq,opt),cache_control:{type:"ephemeral"}}],messages:[{role:"user",content:TRG.user(rq)}]},signal);
-  if(r.status!==200&&(r.code==="billing_error"||/credit balance|specified (?:\w+ )*usage limits?/i.test(r.msg)))return {status:402,msg:r.msg};if(r.status===529)return {status:503};if(r.status!==200)return {status:r.status,msg:r.msg,after:r.after};
+  if(r.status!==200&&(r.code==="billing_error"||r.sub==="enforced_spend_limit_reached"||/credit balance|specified (?:\w+ )*usage limits?/i.test(r.msg)))return {status:402,msg:r.msg};if(r.status===529)return {status:503};if(r.status!==200)return {status:r.status,msg:r.msg,after:r.after};
   var s=r.j&&r.j.stop_reason,t=(r.j&&r.j.content||[]).filter(function(x){return x.type==="text"}).map(function(x){return x.text}).join("");return {status:200,text:t,cut:s==="max_tokens"||s==="schema_enforcement_failed",refused:s==="refusal"}}}
  /* Test key: one small real request with the model we use. ok only when a usable answer comes back. */
  async function test(svc,key){var rq={kind:"lines",lang:"ta",items:[{id:1,t:"नमस्ते, आप कैसे हैं?"}]},ac=new AbortController(),tm=setTimeout(function(){ac.abort()},45000),r;
@@ -8339,6 +8553,7 @@ var MD=(function(){
  /* A copied page or document, down to what a person sees: no code, no comments. Bold and italic that are only a style become real ones; a list directly inside a list goes into the line above it. */
  function plain(h){var b=new DOMParser().parseFromString(h,"text/html").body,all=function(q){return [].slice.call(b.querySelectorAll(q))},up=function(n){while(n.firstChild)n.parentNode.insertBefore(n.firstChild,n);n.parentNode.removeChild(n)},css=function(n,k){var m=new RegExp("(?:^|;)\\s*"+k+"\\s*:\\s*([^;]+)","i").exec(n.getAttribute("style")||"");return m?m[1].trim().toLowerCase():""},HEAVY=/^(bold|bolder|[6-9]\d\d)/,LEAN=/^(italic|oblique)/;
   (function bare(n){[].slice.call(n.childNodes).forEach(function(c){if(c.nodeType===8||c.nodeType===1&&(/^(style|script|noscript|template|title|meta|link|base|xml|iframe|object|embed|svg)$|^[ovm]:/i.test(c.nodeName)||/mso-element\s*:\s*comment/i.test(c.getAttribute("style")||"")))n.removeChild(c);else if(c.nodeType===1)bare(c)})})(b);
+  lists(b,all,css);breaks(b);
   /* Google Docs wraps everything in one <b> that is not bold */
   all("b,strong").forEach(function(n){var w=css(n,"font-weight");if(/^docs-internal-guid/.test(n.id||n.getAttribute("id")||"")||w&&!HEAVY.test(w))up(n)});all("i,em").forEach(function(n){if(css(n,"font-style")==="normal")up(n)});
   all("span").forEach(function(n){if(n.hasAttribute("data-type")||n.hasAttribute("data-id")||!/\S/.test(n.textContent))return;var w=HEAVY.test(css(n,"font-weight"))&&!n.closest("b,strong,h1,h2,h3,h4,h5,h6"),i=LEAN.test(css(n,"font-style"))&&!n.closest("i,em"),o=n;if(!w&&!i)return;
@@ -8347,9 +8562,78 @@ var MD=(function(){
   all("strong,em").forEach(function(n){var x;if(n.parentNode)while((x=n.nextSibling)&&x.nodeName===n.nodeName){while(x.firstChild)n.appendChild(x.firstChild);x.parentNode.removeChild(x)}});
   all("ul,ol").forEach(function(n){if(!/^[UO]L$/.test(n.parentNode.nodeName))return;var x=n.previousSibling;while(x&&x.nodeType!==1)x=x.previousSibling;if(x&&x.nodeName==="LI")x.appendChild(n);else up(n)});
   return b.innerHTML}
- function fromClip(h,t){if(!h||isMd(t)||!/<(h[1-6]|ul|ol|li|table|strong|b|em|p|br|div)\b/i.test(h))return t;try{return window.PPExtract.toMarkdown(plain(h),{html:true})||t}catch(e){return t}}
+ /* Word writes a list as plain paragraphs: the level is in the style, the bullet or number is typed text */
+ function lists(b,all,css){var at=[],last=null,D=b.ownerDocument;
+  all("p,div").forEach(function(n){var m=/^l(\d+)\s+level(\d+)/.exec(css(n,"mso-list"));if(!m||n.closest("li")||n.querySelector("p,div,table"))return;
+   var g=[].slice.call(n.querySelectorAll("span")).filter(function(x){return /^ignore/.test(css(x,"mso-list"))})[0];if(!g)return;
+   var k=g.textContent.replace(/[\s\u00a0]+/g,""),num=/^\(?(?:\d+|[a-z]{1,5})[.)]$/i.test(k)||/^(?:\d+\.)+\d+\.?$/.test(k),v=/^\d+[.)]$/.test(k)?+k.slice(0,-1):1,lv=+m[2],x=n.previousSibling;g.parentNode.removeChild(g);
+   while(x&&x.nodeType!==1&&!/\S/.test(x.nodeValue||""))x=x.previousSibling;if(!last||x!==last)at=[];
+   while(at.length&&at[at.length-1].lv>lv)at.pop();var e=at[at.length-1],T=num?"OL":"UL";
+   if(e&&e.lv===lv&&(e.l.nodeName!==T||num&&/^\d/.test(k)&&v===1&&e.id!==m[1])){at.pop();e=at[at.length-1];if(e&&e.lv===lv)e=null}
+   if(!e||e.lv<lv){var l=D.createElement(T.toLowerCase());if(num&&v!==1)l.setAttribute("start",v);if(e)e.l.lastChild.appendChild(l);else{n.parentNode.insertBefore(l,n);last=l}e={l:l,lv:lv,id:m[1]};at.push(e)}
+   var li=D.createElement("li");while(n.firstChild)li.appendChild(n.firstChild);var f=li.firstChild;while(f&&f.nodeType===3&&!/[^\s\u00a0]/.test(f.nodeValue)){li.removeChild(f);f=li.firstChild}
+   e.l.appendChild(li);n.parentNode.removeChild(n)})}
+ /* does the copied page show the spaces and line breaks of this text? 1 = line breaks, 2 = spaces too */
+ function shown(n){for(n=n.nodeType===1?n:n.parentNode;n&&n.nodeType===1;n=n.parentNode){if(n.nodeName==="PRE")return 0;var m=/(?:^|;)\s*white-space(?:-collapse)?\s*:\s*([a-z-]+)(?![^]*;\s*white-space(?:-collapse)?\s*:)/i.exec(n.getAttribute("style")||"");if(m){var v=m[1].toLowerCase();if(!/^(inherit|unset|revert)/.test(v))return /^(pre|pre-wrap|break-spaces|preserve|preserve-spaces)$/.test(v)?2:/^(pre-line|preserve-breaks)$/.test(v)?1:0}}return 0}
+ var BLK=/^(P|DIV|UL|OL|LI|TABLE|T[RDH]|THEAD|TBODY|H[1-6]|BLOCKQUOTE|PRE|HR|SECTION|ARTICLE)$/;
+ function texts(n,o){[].slice.call(n.childNodes).forEach(function(c){if(c.nodeType===3)o.push(c);else if(c.nodeType===1)texts(c,o)});return o}
+ function breaks(b){texts(b,[]).forEach(function(n){var t=n.nodeValue,p=n.previousSibling,x=n.nextSibling,P=n.parentNode;if(!/[\n\t]| {2}|^ /.test(t))return;var w=shown(n);if(!w||!/\S/.test(t)&&(!p&&!x||p&&BLK.test(p.nodeName)||x&&BLK.test(x.nodeName)))return;
+  t=t.replace(/\r\n?/g,"\n");if(!x&&BLK.test(P.nodeName))t=t.replace(/\n$/,"");
+  var first=!p&&BLK.test(P.nodeName)||p&&p.nodeName==="BR";t.split("\n").forEach(function(l,i){if(i)P.insertBefore(b.ownerDocument.createElement("br"),n);if(w===2&&(i||first))l=l.replace(/^[ \t]+/,function(s){return s.replace(/\t/g,"    ").replace(/ /g,"\u00a0")});if(l)P.insertBefore(b.ownerDocument.createTextNode(l),n)});P.removeChild(n)})}
+ /* a code editor or a page that keeps typed lines: the plain text on the clipboard already is what the person saw */
+ function typed(h,t){if(!t||!/\S/.test(t)||!/white-space/i.test(h)||/docs-internal-guid/.test(h))return false;var b=new DOMParser().parseFromString(h,"text/html").body,q=function(s){return s.replace(/[\s\u00a0\u200b]+/g,"")},o=[];
+  [].slice.call(b.querySelectorAll("style,script,title,meta,link")).forEach(function(x){x.parentNode.removeChild(x)});o=texts(b,[]).filter(function(x){return /[^\s\u00a0]/.test(x.nodeValue)});
+  if(!o.length||b.querySelector("h1,h2,h3,h4,h5,h6,ul,ol,table,pre,blockquote,hr,strong,b,em,i,a,[data-type]")||!o.every(function(x){return shown(x)===2}))return false;
+  var mono=/font-family\s*:[^;"]*(?:mono|menlo|consolas|courier|fira code)/i.test(h.replace(/&quot;|'/g,""));if(!mono&&/font-weight\s*:\s*(?:bold|[6-9]\d\d)|font-style\s*:\s*(?:italic|oblique)/i.test(h))return false;
+  return q(o.map(function(x){return x.nodeValue}).join(""))===q(t)}
+ /* After an edit: "m" is the box as Markdown, "src" what was pasted, conv = box HTML to Markdown. Lines the person did not touch come back
+    exactly as pasted, with the checkboxes, images and comments the box does not show. null = not sure, nothing is changed. */
+ var HID=/(^ {0,3}(`{3,}|~{3,})[^\n]*\n[^]*?(?:\n {0,3}\2[ \t]*$|$(?![^]))|`[^`\n]+`)|<!--[^]*?-->|!\[[^\]\n]*\]\([^)\n]*\)|<img\b[^>]*>/gm,BOX=/^(\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+)(\[[ xX]\]\s+)/,PRE=/^(\s*(?:>\s*)*)([-*+]|\d+\.)?(\s*)/;
+ function pairs(a,b){var o=[],i=0,x=a.length,y=b.length;while(i<x&&i<y&&a[i]===b[i]){o.push([i,i]);i++}var e=[];while(x>i&&y>i&&a[x-1]===b[y-1]){x--;y--;e.unshift([x,y])}
+  var n=x-i,k=y-i,s=i,T,r,c;if(n&&k&&n*k<9e6){T=new Uint16Array((n+1)*(k+1));for(r=n-1;r>=0;r--)for(c=k-1;c>=0;c--)T[r*(k+1)+c]=a[s+r]===b[s+c]?T[(r+1)*(k+1)+c+1]+1:Math.max(T[(r+1)*(k+1)+c],T[r*(k+1)+c+1]);
+   for(r=c=0;r<n&&c<k;)if(a[s+r]===b[s+c]){o.push([s+r,s+c]);r++;c++}else if(T[(r+1)*(k+1)+c]>=T[r*(k+1)+c+1])r++;else c++}
+  return o.concat(e)}
+ function weave(m,src,conv){if(!/\S/.test(src))return null;var base=conv(RICH(src)),z=function(x){return x.replace(/[ \t]+$/gm,"").trim()};if(z(base)===z(m))return src;
+  var full=function(a){var o=[];a.forEach(function(l,i){if(/\S/.test(l)&&(a===S||l.trim()!=="<!-- -->"))o.push(i)});return o},B=base.split("\n"),M=m.split("\n"),S=src.split("\n"),V=src.replace(HID,function(x,c){return c?x:x.replace(/[^\n]/g,"\u0003")}).split("\n");
+  var key=function(l){var x=l.replace(/\u0003/g,"").replace(BOX,"$1").replace(/^[\s>]*(?:(?:[-*+]|\d+\.)\s+)*(?:#{1,6}\s+)?/,"").replace(/<\/?[a-z][^>]*>/gi,"").replace(/[\s\\*_~`>#+=-]/g,"");return x&&!/^[|:]+$/.test(x)?x:/^\s*[`~]{3}/.test(l)?"f":/\|/.test(l)?"t":"h"};
+  /* pasted text and box text, side by side: g = pieces that belong together, b0-b1 in the box, s0-s1 as pasted */
+  var fb=full(B),fs=full(S).filter(function(i){return /[^\s\u0003]/.test(V[i])}),g=[],pb=0,ps=0,put=function(b0,b1,s0,s1){var q=[];for(var i=s0;i<s1;i++)if(/\S/.test(S[i]))q.push(i);var w=fb.filter(function(i){return i>=b0&&i<b1});if(!q.length&&!w.length)return;if(!w.length){q.forEach(function(i){g.push({b:[],s0:i,s1:i+1})});return}g.push({b:w,s0:q.length?q[0]:-1,s1:q.length?q[q.length-1]+1:-1})};
+  pairs(fb.map(function(i){return key(B[i])}),fs.map(function(i){return key(V[i])})).forEach(function(p){var i=fb[p[0]],j=fs[p[1]];put(pb,i,ps,j);g.push({b:[i],s0:j,s1:j+1});pb=i+1;ps=j+1});put(pb,B.length,ps,S.length);
+  /* which lines of the box are still there? A part that was moved is found in a later round. */
+  var N=function(l){return l.replace(/\s+$/,"").replace(/^(\s*(?:>\s*)*)\d+\. /,"$1#. ")},fm=full(M),of={},is={},l1=fm,l2=fb;for(var r=0;r<6;r++){var got=pairs(l1.map(function(i){return N(M[i])}),l2.map(function(i){return N(B[i])}));if(!got.length)break;got.forEach(function(p){of[l1[p[0]]]=l2[p[1]];is[l2[p[1]]]=l1[p[0]]});l1=l1.filter(function(i){return !(i in of)});l2=l2.filter(function(i){return !(i in is)})}
+  var ord={};fm.forEach(function(x,i){ord[x]=i});var first={};g.forEach(function(x,i){x.i=i;x.ok=x.s0>=0&&x.b.length>0&&x.b.every(function(b,j){return b in is&&(!j||ord[is[b]]===ord[is[x.b[j-1]]]+1)});if(x.ok)first[is[x.b[0]]]=x});
+  var out=[],free=[],i;for(i=0;i<fm.length;i++){var x=first[fm[i]];if(x){out.push({g:x,a:fm[i],z:fm[i+x.b.length-1]});i+=x.b.length-1}else out.push({a:fm[i],z:fm[i]})}
+  /* one changed line for one pasted line: its checkbox and pictures stay with it */
+  for(i=0;i<out.length;i++)if(!out[i].g){var j=i;while(j<out.length&&!out[j].g)j++;var p0=i?out[i-1].g.i:-1,q0=j<out.length?out[j].g.i:g.length,mid=g.slice(p0+1,Math.max(p0+1,q0)).filter(function(x){return x.b.length});if(q0>p0&&mid.length===j-i)mid.forEach(function(x,n){if(x.b.length===1&&x.s1-x.s0===1){out[i+n].o=x;out[i+n].n=near(B[x.b[0]],M[out[i+n].a])}});i=j}
+  /* lines the box does not show go with the line before them, or the one after */
+  var res=[],has={};out.forEach(function(x){var y=x.g||x.o;if(y)has[y.i]=1});
+  out.forEach(function(x){var y=x.g||x.o,h,k;if(y){h=[];for(k=y.i-1;k>=0&&!g[k].b.length;k--)h.unshift(g[k]);if(k<0||!has[k])h.forEach(function(v){res.push({h:v})})}res.push(x);if(y)for(k=y.i+1;k<g.length&&!g[k].b.length;k++)res.push({h:g[k]})});
+  var T=[],R=[],prev=null,gap=function(L,a,z){return L.slice(a,z)},real=null;
+  res.forEach(function(x){var y=x.g||x.o||x.h,add=[];if(!prev){if(y&&!y.i)add=gap(S,0,y.s0)}else{var q=prev.g||prev.o||prev.h,by=y&&q&&y.i===q.i+1&&y.s0>=q.s1&&q.s1>0;
+     if(!x.h&&real&&(!by||!prev.h&&y.b[0]-q.b[q.b.length-1]!==x.a-real.z))add=gap(M,real.z+1,x.a);else if(by)add=gap(S,q.s1,y.s0)}
+   R=R.concat(add);if(x.h)R=R.concat(S.slice(x.h.s0,x.h.s1));else for(var k=x.a;k<=x.z;k++){if(x.g&&k>x.a)continue;var l=M[k],p=PRE.exec(l),d=p[1].length,mark=p[2]&&p[3]?p[2]:"",e;
+     if(!d&&!mark)T=[];while(T.length&&(T[T.length-1].m>d||T[T.length-1].m===d&&!mark))T.pop();e=T[T.length-1];
+     if(x.g){var c=S.slice(y.s0,y.s1),f=PRE.exec(c[0]);if(y.b.length===1&&mark&&/^\d/.test(mark)&&PRE.exec(B[y.b[0]])[2]!==mark)c[0]=c[0].replace(/^(\s*(?:>\s*)*)\d+/,"$1"+parseInt(mark,10));
+      if(mark){if(e&&e.m===d)T.pop();T.push({m:d,s:f[1],k:f[2]})}R=R.concat(c)}
+     else{if(e){var s=e.m===d?e.s:e.s+" ".repeat(d-e.m);l=s+(mark&&e.m===d&&/^[-*+]$/.test(mark)&&/^[-*+]$/.test(e.k||"")?e.k:mark)+l.slice(d+mark.length);p=PRE.exec(l)}
+      if(mark&&!(e&&e.m===d))T.push({m:d,s:p[1],k:mark});if(y&&!/  $/.test(S[y.s0]))l=l.replace(/ {2}$/,"");R.push(x.n?back(l,S[y.s0],V[y.s0]):l)}}
+   prev=x;if(!x.h)real=x});
+  var la=prev&&(prev.g||prev.o||prev.h);if(la&&la.i===g.length-1)R=R.concat(S.slice(la.s1));
+  var t=R.join("\n"),v=function(x){return RICH(x).replace(/<\/?p>|<br>/g," ").replace(/<(\/?)(b|i|s|strike)>/g,function(_,a,b){return "<"+a+{b:"strong",i:"em",s:"del",strike:"del"}[b]+">"}).replace(/\s+/g," ").replace(/ ?(<[^>]*>) ?/g,"$1").trim()};return v(t)===v(m)?t:null}
+ function near(a,b){var n=Math.min(a.length,b.length),i=0,j=0;while(i<n&&a[i]===b[i])i++;while(j<n-i&&a[a.length-1-j]===b[b.length-1-j])j++;return (i+j)*2>=n}
+ /* l = the changed line, s = the line as pasted, v = the same with hidden parts blanked out */
+ function back(l,s,v){var m=BOX.exec(s),n=/^(\s*(?:>\s*)*(?:[-*+]|\d+[.)])\s+)/.exec(l),re=/\u0003+/g,x,q=function(t){return t.replace(/\u0003/g,"").replace(/[\s\\]+/g,"")},at=function(t,k){for(var i=0,c=0;i<t.length;i++){if(c===k)return i;if(!/[\s\\]/.test(t[i]))c++}return t.length};
+  if(m&&n&&!BOX.test(l)){l=n[0]+m[2]+l.slice(n[0].length);v=v.replace(BOX,function(_,a,b){return a+b})}
+  while((x=re.exec(v))){var pic=s.slice(x.index,x.index+x[0].length),L=q(v.slice(0,x.index)),Z=q(v.slice(x.index)),w=q(l),i=!L?(n?n[0].length+(m?m[2].length:0):0):Z&&w.slice(-Z.length)===Z?at(l,w.length-Z.length):w.indexOf(L)===0?at(l,L.length):l.length;
+   var sp=/\s$/.test(v.slice(0,x.index)),se=/^\s/.test(v.slice(x.index+x[0].length)),a=l.slice(0,i),z=l.slice(i);l=a+(sp&&!/\s$/.test(a)?" ":"")+pic+(se&&z&&!/^\s/.test(z)?" ":"")+z;v=v.slice(0,x.index)+pic.replace(/\u0003/g,"")+v.slice(x.index+x[0].length);re.lastIndex=x.index+pic.length}
+  return l}
+ function fromClip(h,t){if(h&&!isMd(t)&&typed(h,t))return t;
+  return clip(h,t)}
+ function clip(h,t){var x=clip0(h,t);if(x!==t&&/white-space/i.test(h)&&!/^ {0,3}(`{3}|~{3})/m.test(x))x=x.replace(/([^\s]) {2}\n/g,"$1\n");return x.replace(/(^|[^\n]\n)(\u00a0+)/g,function(_,a,b){return a+b.replace(/\u00a0/g," ")})}
+ function clip0(h,t){if(!h||isMd(t)||!/<(h[1-6]|ul|ol|li|table|strong|b|em|p|br|div)\b/i.test(h))return t;try{return window.PPExtract.toMarkdown(plain(h),{html:true})||t}catch(e){return t}}
  function fromBox(h){return window.PPExtract.toMarkdown(h,{html:true})}
- return {fromBox:fromBox,F:F,T:T,split:split,which:which,fromClip:fromClip}})();
+ return {weave:weave,
+  fromBox:fromBox,F:F,T:T,split:split,which:which,fromClip:fromClip}})();
 
 /* ===== Translate and Settings: the two pages. Runs inside the app function, so toast, saveBlob, psZip, show and the theme are the app's own. ===== */
 (function(){
@@ -8403,7 +8687,7 @@ function leaveTo(v){if(view===v)return;if(!(v==="tr"&&view==="set"))from[v]={v:v
 function back(v){var f=from[v]||{v:"home",y:0};if(f.v===v||f.v==="tr"&&v==="tr")f={v:"home",y:0};show(f.v);window.scrollTo({top:f.y,behavior:"instant"})}
 function open(){leaveTo("tr")}function openSet(){leaveTo("set")}
 trShow=function(v){[["tr","trBtn"],["set","setBtn"]].forEach(function(x){if(v===x[0])$(x[1]).setAttribute("aria-current","page");else $(x[1]).removeAttribute("aria-current")});RT.hide();if(v==="tr"){$("trBack").hidden=!from.tr||from.tr.v==="home";expire();render()}if(v==="set"){drawSvc();night()}bar()};
-$("trBtn").onclick=open;$("setBtn").onclick=openSet;$("setBack").onclick=function(){back("set")};$("trBack").onclick=function(){back("tr")};
+$("trBtn").onclick=open;$("setBtn").onclick=function(e){if(view!=="set")openSet();else if(e.detail<2)back("set")};$("setBack").onclick=function(){back("set")};$("trBack").onclick=function(){back("tr")};
 
 /* ---- settings ---- */
 $("setBack").innerHTML=$("trBack").innerHTML=tic("back")+"Back";$("thD").innerHTML=tic("sun")+"Day";$("thN").innerHTML=tic("moon")+"Night";
@@ -8490,7 +8774,8 @@ if(e.key!=="Tab"||e.metaKey||e.ctrlKey||e.altKey)return;var s=getSelection(),n=s
   else if(li){e.preventDefault();if(e.shiftKey?li.parentNode.closest("li")||li.parentNode.parentNode.matches("ul,ol"):li.previousElementSibling)cmd(e.shiftKey?"outdent":"indent")}}
  /* back to Markdown. Chrome puts an indented list beside its item, not inside it: move it in first. */
  function md(b,src){var c=b.cloneNode(true);c.querySelectorAll("ul>ul,ul>ol,ol>ul,ol>ol").forEach(function(l){var p=l.previousElementSibling;if(p&&p.tagName==="LI")p.appendChild(l)});
-  c.querySelectorAll("[contenteditable]").forEach(function(x){x.removeAttribute("contenteditable")});return keep(plain(MD.fromBox(c.innerHTML)),src)}
+  c.querySelectorAll("[contenteditable]").forEach(function(x){x.removeAttribute("contenteditable")});var m=plain(MD.fromBox(c.innerHTML)),same=src&&MD.weave(m,src,function(h){return plain(MD.fromBox(h))});if(same)return same;
+  return keep(m,src)}
  /* a line nobody edited goes back exactly as it was pasted */
  function keep(m,src){if(!src)return m;var P=/^(\s*(?:(?:[-*+]|\d+\.)\s+)?)(.*?)\s*$/,K=function(x){return x.replace(/\\([!-\/:-@\[-`{-~])/g,"$1")},M={};src.split("\n").forEach(function(l){var x=P.exec(l)[2];if(x)(M[K(x)]=M[K(x)]||[]).push(x)});
   return m.split("\n").map(function(l){var x=P.exec(l),o=x[2]&&M[K(x[2])],y=o&&(o.length>1?o.shift():o[0]);return y&&y!==x[2]&&RICH(y)===RICH(x[2])?x[1]+y:l}).join("\n")}
@@ -8522,7 +8807,7 @@ function tok(s){return esc(s).replace(TOKR,function(m){return '<span class="tr-t
 function hi(s,p,all){if(all)return '<span class="tr-hi">'+tok(s)+'</span>';return p?s.split(p).map(tok).join('<span class="tr-hi">'+esc(p)+'</span>'):tok(s)}
 function render(){keepTyped();readBox();if(st.lost&&st.phase==="load"&&!st.bot){err($("mdErr"),"Part of this text couldn’t be read safely. Undo the last edit and try again.");bar();return}var y=$("trPaste")?$("trPaste").scrollTop:0;$("trBody").innerHTML=st.phase==="load"?loadView():workView();if($("trPaste")){RT.set($("trPaste"),st.text);$("trPaste").scrollTop=y}RT.hide();putTyped();navTo();bar()}
 function loadView(){var n=picked().length,all=n===L.length;
- var left=st.bot?'<div class="tr-ch"><h2>Prompt</h2><button class="btn quiet sm" data-a="unload">Change</button></div><div class="tr-bot">'+tic("file")+'<b>'+esc(st.bot)+'</b>'+(st.kind?'<span class="kind">'+st.kind+'</span>':"")+'</div><ul class="tr-files">'+st.files.map(function(f){return '<li'+(f.miss?' class="no"':"")+'>'+tic(f.miss?"alert":"check")+esc(f.n)+(f.miss?"<em>Empty</em>":"")+"</li>"}).join("")+'</ul>'
+ var left=st.bot?'<div class="tr-ch"><h2>Prompt</h2><button class="btn quiet sm" data-a="unload">Change</button></div><div class="tr-bot">'+tic("file")+'<b>'+esc(st.bot)+'</b>'+(st.kind?'<span class="kind">'+st.kind+'</span>':"")+'</div><ul class="tr-files">'+st.files.map(function(f){return '<li'+(f.miss?' class="no"':"")+'>'+tic(f.miss?"alert":"check")+esc(f.n)+(f.miss?"<em>"+(f.why||"Empty")+"</em>":"")+"</li>"}).join("")+'</ul>'
  :'<div class="tr-ch"><h2>Prompt</h2><div class="tabs" role="tablist" aria-label="How to load the prompt"><button role="tab" data-a="mode" data-v="zip" aria-selected="'+(st.mode==="zip")+'">Files</button><button role="tab" data-a="mode" data-v="paste" aria-selected="'+(st.mode==="paste")+'">Paste</button></div></div>'+(st.mode==="zip"?'<div class="tr-drop" id="trDrop">'+tic("up")+'<b>Drop your files here</b><small>.md files, or a 5-bucket, 2-bucket or Magic Port ZIP</small><button class="btn quiet" data-a="load">Choose files</button><input type="file" id="trFile" accept=".zip,.md,.markdown,.txt" multiple hidden></div><div class="help err" id="mdErr" role="alert" hidden></div>':'<div id="trPaste" class="tr-rich" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Paste the text" data-ph="Paste a prompt, or any text to translate" spellcheck="false"></div><div class="help err" id="mdErr" role="alert" hidden></div><div class="tr-pasteact"><button class="btn quiet" data-a="use">Use this text</button></div>');
  return '<div class="tr-load"><section class="card tr-card">'+left+'</section><section class="card tr-card"><div class="tr-ch"><h2>Languages</h2><button class="tr-all" role="checkbox" aria-checked="'+(all?"true":n?"mixed":"false")+'" data-a="all"><span class="box">'+(n&&!all?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"><path d="M6 12h12"/></svg>':tic("check"))+'</span>Select all</button></div><div class="tr-langs">'+L.map(function(x){var on=!!st.sel[x[2]];return '<label class="ocard'+(on?" on":"")+'"><input type="checkbox" data-l="'+x[2]+'"'+(on?" checked":"")+'><span class="box">'+tic("check")+'</span><span><b>'+x[0]+'</b><small>'+x[1]+'</small></span></label>'}).join("")+'</div></section></div>'+toneCard()}
 /* ---- working ---- */
@@ -8552,7 +8837,9 @@ function inner(c,k,v){var u=job.R.U[k],D=job.S[c].done,ok=true,at=0;u.raw.replac
 function sect(fi,sec){var n=job.R.doc[fi].name.replace(/\.[^.]+$/,""),k=MD.which(n);if(k<0&&sec)k=MD.which(sec.replace(/[*_`]+/g,""));return k<0?n.replace(/[_]+/g," ").replace(/^\d+ /,""):MD.T[k]}
 function secOf(k){var a=job.R.U[k].at[0];return sect(a[0],job.R.doc[a[0]].L[a[1]].sec)}
 function tooks(s){return (s.match(TR.LK())||[]).join(" ")}
-function lineRow(c,k){var i=job.R.order.indexOf(k),ed=st.edit[c]===i,s=src(k),t=out(c,k);return '<div class="tr-row" data-i="'+i+'"><div class="tr-line">'+pair(tok(s),tok(t),c,s)+(ed?'':'<button class="btn quiet sm" data-a="edit">'+tic("edit")+'Edit</button>')+'</div>'+(ed?'<div class="tr-edit"><label for="trEd'+i+'">'+lang(c)[0]+' translation</label><textarea id="trEd'+i+'" rows="2">'+esc(t)+'</textarea><p class="help err" hidden></p><div class="act"><button class="btn quiet sm" data-a="cancel">Cancel</button><button class="btn sm" data-a="save">Save</button></div></div>':'')+'</div>'}
+function typedOn(c,i,q){if(st.shown===c)keepTyped();var a=c+"op"+i,mine=st.typed[a],bx=st.shown===c&&$("op"+i);delete st.typed[a];if(bx)bx.value=bx.defaultValue;if(mine===undefined||!mine.trim()||mine.trim()===out(c,q).trim())return false;
+ (st.edit[c]=st.edit[c]||{})[i]=1;st.typed[c+"trEd"+i]=mine;fold[secOf(q)]=true;return true}
+function lineRow(c,k){var i=job.R.order.indexOf(k),ed=!!(st.edit[c]||{})[i],s=src(k),t=out(c,k);return '<div class="tr-row" data-i="'+i+'"><div class="tr-line">'+pair(tok(s),tok(t),c,s)+(ed?'':'<button class="btn quiet sm" data-a="edit">'+tic("edit")+'Edit</button>')+'</div>'+(ed?'<div class="tr-edit"><label for="trEd'+i+'">'+lang(c)[0]+' translation</label><textarea id="trEd'+i+'" rows="2">'+esc(t)+'</textarea><p class="help err" hidden></p><div class="act"><button class="btn quiet sm" data-a="cancel">Cancel</button><button class="btn sm" data-a="save">Save</button></div></div>':'')+'</div>'}
 /* the parts fold like the live preview's; what needs the person stays open */
 var fold={};
 function group(t,rows,todo){if(!rows.length)return "";var n='<small>'+rows.length+' line'+(rows.length>1?'s':'')+'</small>';
@@ -8581,23 +8868,30 @@ function download(c){var r=finalFiles(c);if(r.bad){toast(lang(c)[0]+": download 
 /* ---- status bar ---- */
 function running(){return !!job&&job.state==="running"}
 var barWas="";
-function stopText(){var n=svc[job.svc]?svc[job.svc].n:"Sarvam",w={key:"The "+n+" key isn’t valid.",credit:"The "+n+" account has no credit left.",down:n+" isn’t answering.",limit:n+" is too busy.",request:n+" refused the request."}[job.why];return w?" "+w:job.why==="you"?'<span class="tr-wide"> No requests are being sent.</span>':" Something went wrong."}
-function busyText(){var b=["sarvam","claude"].filter(function(k){var x=job.o.lanes[k];return x&&x.busyFrom&&Date.now()-x.busyFrom>4000})[0];return b?". "+svc[b].n+" is busy, trying again.":""}
+function stopText(){var n=svc[job.svc]?svc[job.svc].n:"Sarvam",w={key:"The "+n+" key isn’t valid.",credit:"The "+n+" account has no credit left.",down:n+" isn’t answering.",limit:n+" is too busy.",request:n+" refused the request.",bad:n+" keeps sending answers that can’t be used."}[job.why];return w?" "+w:job.why==="you"?'<span class="tr-wide"> No requests are being sent.</span>':" Something went wrong."}
+function busyText(){var b=["sarvam","claude"].filter(function(k){var x=job.o.lanes[k];return x&&x.busyFrom&&Date.now()-x.busyFrom>4000&&x.open})[0];return b?". "+svc[b].n+" is busy, trying again.":slowText()}
+/* nothing has come back for a while */
+function slowText(){var b=["sarvam","claude"].filter(function(k){var x=job.o.lanes[k];return x&&x.open&&Date.now()-x.okAt>45000})[0];return b?". "+svc[b].n+" is slow to answer, still trying.":""}
 function bar(){var L=running()&&job.o.lanes.claude;if(L&&!L.dead&&!svc.claude.key)L.dead="key";if(running()&&(!ready("sarvam")||L&&!L.dead&&!ready("claude")))job.stop();var on=view==="tr"||view==="set"&&st.phase==="work"&&!picked().every(fin);$("trBar").hidden=!on;topBtn();if(!on){barWas="";return}var P=picked(),n=P.length,c,s,a;
- if(st.phase==="load"){var need=!st.bot?"Add a prompt":!n?"Pick a language":toneOn&&!call?"Choose a call type":!ready("sarvam")?(svc.sarvam.key?"Sarvam is off":"Add your Sarvam key"):"";
+ if(st.phase==="load"){var torn=st.bot?st.files.filter(function(f){return f.bad}).length:0,need=!st.bot?"Add a prompt":torn?torn+(torn>1?" files":" file")+" couldn’t be read":!n?"Pick a language":toneOn&&!call?"Choose a call type":!ready("sarvam")?(svc.sarvam.key?"Sarvam is off":"Add your Sarvam key"):"";
   c=need?"todo":"ok";s=tic(need?"alert":"check")+(need||"Everything’s ready");
-  a=st.bot&&n&&need&&!(toneOn&&!call)?'<button class="btn" data-b="set">Open settings</button>':'<button class="btn" data-b="go"'+(need?' aria-disabled="true"':'')+'>'+(n?"Translate<span class=\"tr-n\"> into "+n+" language"+(n>1?"s":"")+"</span>":"Translate")+'</button>'}
+  a=st.bot&&!torn&&n&&need&&!(toneOn&&!call)?'<button class="btn" data-b="set">Open settings</button>':'<button class="btn" data-b="go"'+(need?' aria-disabled="true"':'')+'>'+(n?"Translate<span class=\"tr-n\"> into "+n+" language"+(n>1?"s":"")+"</span>":"Translate")+'</button>'}
  else{var done=P.filter(fin),o=P.reduce(function(t,x){return t+open_(x).length},0);
   if(done.length<n){if(job.state==="stopped"){c="todo";s=tic("stop")+"<span>Stopped."+stopText()+"</span>";a='<button class="btn quiet" data-b="over">'+(st.sure?"Discard and start over":"Start over")+'</button><button class="btn" data-b="cont">Continue</button>'}
    else{c="";s="<span>"+done.length+" of "+n+" language"+(n>1?"s":"")+" done"+busyText()+"</span>";a='<button class="btn tr-stop" data-b="stop">'+tic("stop")+'Stop translation</button>'}}
-  else{c=o?"todo":"ok";s=tic(o?"alert":"check")+(o?o+" line"+(o>1?"s need":" needs")+" you":"Everything’s ready");a='<button class="btn quiet" data-b="over">'+(st.sure?"Discard and start over":"Start over")+'</button><button class="btn" data-b="all"'+(o?' aria-disabled="true"':"")+'>'+tic("down")+(n>1?"Download all":"Download")+'<span class="tr-zx"> (.zip)</span></button>'}}
+  else{c=o?"todo":"ok";s=tic(o?"alert":"check")+(o?o+" line"+(o>1?"s need":" needs")+" you"+(Object.keys(st.busy).length?busyText():""):"Everything’s ready");a='<button class="btn quiet" data-b="over">'+(st.sure?"Discard and start over":"Start over")+'</button><button class="btn" data-b="all"'+(o?' aria-disabled="true"':"")+'>'+tic("down")+(n>1?"Download all":"Download")+'<span class="tr-zx"> (.zip)</span></button>'}}
  /* only touched when it really changes, so a click on Stop is never lost */
- if(barWas===c+s+a)return;barWas=c+s+a;$("trStat").className="ab-status "+c;$("trStat").innerHTML=s;$("trAct").innerHTML=a}
+ if(barWas===c+s+a)return;
+ /* Continue comes up right where Stop was */
+ if(/"cont"/.test(a)&&!/"cont"/.test(barWas))st.contAt=Date.now();
+ barWas=c+s+a;$("trStat").className="ab-status "+c;$("trStat").innerHTML=s;$("trAct").innerHTML=a}
 var topWas="";
 function topBtn(){var t="Translate";if(view!=="tr"&&running()){var P=picked();t="<i>Translating </i>"+Math.floor(P.reduce(function(x,c){return x+job.pct(c)},0)/P.length)+"%"}else if(view!=="tr"&&job&&job.state==="stopped"&&job.why!=="you")t="Stopped";if(t!==topWas){topWas=t;$("trBtn").querySelector("span").innerHTML=t}}
 $("trBar").addEventListener("click",function(e){var b=e.target.closest("[data-b]");if(!b||b.getAttribute("aria-disabled"))return;var k=b.dataset.b;
- if(k==="set")openSet();if(k==="stop"&&Date.now()-st.began>700){job.stop();render()}
+ if(k==="set")openSet();if(k==="stop"&&Date.now()-st.began>700){job.stop();st.contAt=Date.now();render()}
  if(k==="over"){/* the second half of a double-click, or a key held down, is not a yes */if(st.sure&&(e.detail>1||Date.now()-st.sureAt<700)){st.sureAt=Date.now();return}if(!st.sure&&picked().some(function(c){return !st.got[c]&&Object.keys(job.S[c].done).length})){st.sure=true;st.sureAt=Date.now();bar();clearTimeout(st.sureT);st.sureT=setTimeout(function(){if(st.sure){st.sure=false;bar();var o=$("trAct").querySelector("[data-b=over]");if(o&&document.activeElement===document.body)o.focus()}},6000);var ov=$("trAct").querySelector("[data-b=over]");if(ov)ov.focus();return}job=null;st.sure=false;st.phase="load";st.got={};st.typed={};if(view!=="tr")open();else render();window.scrollTo(0,0)}
+ /* the second half of a double-click on Stop is not a Continue */
+ if(k==="cont"&&Date.now()-st.contAt<600)return;
  if(k==="cont"){resume();if(view==="tr")navFocus()}if(k==="go")start();
  if(k==="all"){if(st.saving)return;st.saving=true;var P=picked(),i=0,J=job;(function next(){if(job!==J){st.saving=false;return}if(i>=P.length){st.saving=false;toast(P.length>1?P.length+" ZIPs downloaded":"Downloaded","check");return}if(download(P[i++])===false){st.saving=false;return}setTimeout(next,450)})()}});
 
@@ -8647,15 +8941,32 @@ function loadFiles(l){var a=[].slice.call(l),z=a.filter(function(f){return /\.zi
  Promise.all(a.map(function(f){return f.text()})).then(function(T){var F=a.map(function(f,i){return {n:f.name,text:T[i],miss:!T[i].replace(/<!--[\s\S]*?-->/g,"").trim()}});
   if(F.every(function(f){return f.miss}))return fail(F.length>1?"These files are empty":"This file is empty");
   F.sort(function(x,y){return at(x.n)-at(y.n)||x.n.localeCompare(y.n)});var nf=F.filter(function(f){return !f.miss}).length;st.files=F;st.kind="";st.bot=nf+" file"+(nf>1?"s":"");render()}).catch(function(){fail("The files couldn’t be read. Try again.")})}
+/* What is in the ZIP besides the good files. torn: parts of the prompt that couldn't be read (0 to 4, 5 = main prompt); rest: files that are left out, by name; clash: the same part twice, so nothing is loaded */
+var TORN={encrypted:"Password-protected","too large":"Too large","name too long":"Name too long","not a text file":"Not a text file","unsupported compression":"Can’t be read","not a prompt file":"Not used"};
+function bare(t){return t.replace(/<!--[\s\S]*?-->/g,"").replace(/\s+/g," ").trim()}
+function zipParts(E){var at={},torn={},rest=[],Q=function(a){var n={};a.forEach(function(x){n[x]=(n[x]||0)+1});return Object.keys(n).map(function(x){return "“"+x+"”"+(n[x]>1?" ("+n[x]+" copies)":"")}).join(" and ")},
+ part=function(p){var n=p.split("/").pop().replace(/\.[^.]+$/,""),k=MD.which(n);return k>=0?k:/^\s*\d*[\s_.-]*(main|system)[\s_-]*prompt$/i.test(n)?5:-1},all=E.map(function(e){return {n:e.name}}).concat(E.skipped||[]);
+ all.forEach(function(e){e.n=e.n||e.name;e.k=part(e.n);e.other=e.why==="not a prompt file"||!/\.(md|markdown|txt)$/i.test(e.n)&&e.why!=="name too long";if(e.k>=0&&!e.other)(at[e.k]=at[e.k]||[]).push(e.n)});
+ all.forEach(function(e){var w=e.why?TORN[e.why]||"Damaged":"",b=e.n.split("/").pop();if(/^(magicport\.json|README-magicport\.txt)$/i.test(b)&&(!w||w==="Not used"))return;
+  if(e.k>=0&&!e.other){if(w)torn[e.k]={n:b,why:w}}else if(e.k>=0&&!at[e.k]&&!(e.k!==5&&at[5])&&!(e.k===5&&(at[1]||at[2]||at[3]||at[4])))torn[e.k]={n:b,why:"Not a .md file"};else rest.push({n:e.n,text:"",miss:true,why:w||"Not used",bad:e.why==="name too long"})});
+ var two=Object.keys(at).filter(function(k){return at[k].length>1}),sec=[1,2,3,4].filter(function(k){return at[k]}),clash=two.length?"This ZIP has more than one copy of the same part: "+two.map(function(k){return Q(at[k])}).join("; ")+". Keep one of each and add the ZIP again.":at[5]&&sec.length?"This ZIP has the prompt twice: in “"+at[5][0]+"” and in "+sec.map(function(k){return "“"+at[k][0]+"”"}).join(", ")+". Keep one and add the ZIP again.":"";
+ return {at:Object.keys(at).reduce(function(o,k){o[k]=at[k][0];return o},{}),torn:torn,rest:rest,clash:clash}}
 /* 5-bucket, 2-bucket and Magic Port ZIPs, read with the plugin's own reader. Only the prompt files are used. */
 function loadZip(f){var fail=function(m){var p=$("mdErr");if(p)err(p,esc(m))};if(!/\.zip$/i.test(f.name))return fail("Choose a .zip file");
  f.arrayBuffer().then(function(b){return window.PPUnzip.read(b)}).then(function(E){var has=[],p=[null,null,null,null,null],main=null,mp=false,any=false;
+  if(E.broken)return fail("This ZIP couldn’t be read. Export it again.");
+  var Z=zipParts(E);if(Z.clash)return fail(Z.clash);
   E.forEach(function(e){var b=e.name.split("/").pop();if(/^magicport\.json$/i.test(b))mp=true;if(!/\.(md|markdown|txt)$/i.test(b))return;
    var n=b.replace(/\.[^.]+$/,""),t=e.text.replace(/<!--[\s\S]*?-->/g,"").trim(),k=MD.which(n);
    if(k>=0){any=true;has[k]=1;p[k]=p[k]||(t&&e.text)}else if(/^\s*\d*[\s_.-]*(main|system)[\s_-]*prompt$/i.test(n)){any=true;main=t&&e.text}});
+  /* a part that is there but can't be read keeps its place in the list */
+  Object.keys(Z.torn).forEach(function(k){any=true;if(k==="5")main=main||""});
   if(!any)return fail("No prompt files in this ZIP. Choose a 5-bucket, 2-bucket or Magic Port ZIP, or add the .md files.");
-  var files,two=main!==null;if(two){var x=MD.split(main);if(clean(x)){if(p[0])x.parts[0]=p[0];files=five(x.parts)}else files=[{n:MD.F[0],text:p[0]||"",miss:!p[0]},{n:"2_Main_Prompt.md",text:main,miss:!main}]}else files=five(p).filter(function(f,i){return has[i]});
-  if(files.every(function(f){return f.miss}))return fail("The prompt files in this ZIP are empty");
+  var m0=main&&p[0]&&MD.split(main);if(m0&&clean(m0)&&m0.parts[0]&&bare(m0.parts[0])!==bare(p[0]))return fail("Two files in this ZIP hold a different first message: “"+Z.at[0]+"” and “"+Z.at[5]+"”. Keep one and add the ZIP again.");
+  var files,two=main!==null;if(two){var x=MD.split(main);if(clean(x)){if(p[0])x.parts[0]=p[0];files=five(x.parts)}else files=[{n:MD.F[0],text:p[0]||"",miss:!p[0]},{n:"2_Main_Prompt.md",text:main,miss:!main}]}else files=five(p).filter(function(f,i){return has[i]||Z.torn[i]});
+  files.forEach(function(f,i){var t=Z.torn[f.n==="2_Main_Prompt.md"?5:MD.F.indexOf(f.n)];if(t&&f.miss){f.n=t.n;f.why=t.why;f.bad=true}});
+  if(files.every(function(f){return f.miss}))return fail(Object.keys(Z.torn).length?"The prompt files in this ZIP couldn’t be read. Export it again.":"The prompt files in this ZIP are empty");
+  files=files.concat(Z.rest);
   st.files=files;st.kind=mp?"Magic Port":two?"2-bucket":"5-bucket";st.bot=f.name.replace(/\.zip$/i,"").replace(/\s*\((2-bucket|Magic Port)\)/i,"");render()}).catch(function(e){var m=e&&e.message||"";fail(!m||/central-directory/.test(m)?"This ZIP couldn’t be read. Export it again.":m)})}
 $("trBody").addEventListener("change",function(e){if(e.target.id==="trFile"&&e.target.files[0]){loadFiles(e.target.files);e.target.value=""}});
 /* Untouched text goes out exactly as it came in. Only after an edit is it read back from the box, and then checked. */
@@ -8674,7 +8985,7 @@ TB.addEventListener("dragover",function(e){if(inBox(e)&&[].indexOf.call(e.dataTr
 TB.addEventListener("drop",function(e){var b=inBox(e);if(!b)return;e.preventDefault();if(e.dataTransfer.files.length){loadFiles(e.dataTransfer.files);return}
  var r=document.caretRangeFromPoint&&document.caretRangeFromPoint(e.clientX,e.clientY);if(r){var s=getSelection();s.removeAllRanges();s.addRange(r)}pasteIn(b,e.dataTransfer)});function err(p,m){p.innerHTML=tic("alert")+"<span>"+m+"</span>";p.hidden=false}
 function put(c,k,text,p){var bad=function(m){err(p,m);return false},v=inner(c,k,text.trim());if(!text.trim())return bad("Type the "+lang(c)[0]+" wording first");if(v===null)return bad("Keep the quoted words as they are. They can be edited in their own line.");
- var r=job.fix(c,k,v);if(!r){st.got[c]=false;return true}return bad(r==="tokens"?"Keep the variables and tools exactly as they were: "+esc(tooks(src(k))||"none"):r==="quotes"?"Keep the same number of quote marks":r==="line"?"Keep it on one line":"This can’t be used")}
+ var r=job.fix(c,k,v);if(!r){st.got[c]=false;return true}return bad(r==="tokens"?"Keep the variables and tools exactly as they were: "+esc(tooks(src(k))||"none"):r==="quotes"?"Keep the same number of quote marks":r==="line"?"Keep it on one line":r==="bar"?(/\|/.test(src(k))?"Keep the same number of “|” signs":"Take out the “|” sign"):r==="start"?"Don’t start the line with a list, heading or quote sign (-, #, &gt; or 1.)":"This can’t be used")}
 $("trBody").addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b||b.getAttribute("aria-disabled"))return;var k=b.dataset.a,v=b.dataset.v,c=st.cur;
  if(k==="tone"){toneOn=!toneOn;if(!toneOn){call="";tone="same";toneMoved=false}render();var sw=document.querySelector("[data-a=tone]");sw.focus({preventScroll:true});if(toneOn)sw.closest("section").scrollIntoView({block:"nearest"});return}
  if(k==="mode"){st.mode=v;render()}if(k==="load")$("trFile").click();if(k==="use")useText();if(k==="unload"){st.bot=null;render()}
@@ -8682,13 +8993,20 @@ $("trBody").addEventListener("click",function(e){var b=e.target.closest("[data-a
  if(k==="lang"){keepTyped();st.cur=v;render();var nb=$("trNav").querySelector('[data-v="'+v+'"]');if(nb)nb.focus({preventScroll:true})}
  if(k==="dl"){var n=download(c);if(n)toast("Downloaded "+n,"check")}
  var row=b.closest("[data-i]"),i=row&&+row.dataset.i,q=row&&job.R.order[i];if(!row)return;
- if(k==="edit"){st.edit[c]=i;repanel();$("trEd"+i).focus()}
- if(k==="cancel"){delete st.edit[c];repanel();delete st.typed[c+"trEd"+i];toRow(i)}
- if(k==="save"&&put(c,q,$("trEd"+i).value,row.querySelector(".help.err"))){delete st.edit[c];repanel();delete st.typed[c+"trEd"+i];toRow(i);toast("Saved","check")}
- if(k==="replace"){var t=row.querySelector("textarea"),p=row.querySelector(".help.err");if(t.value.trim()===src(q).trim())return err(p,"This is still the original line");if(put(c,q,t.value,p)){repanel();delete st.typed[c+"op"+i];toNext(i);toast("Replaced","check")}}
- if(k==="keep"){job.keep(c,q);st.got[c]=false;repanel();delete st.typed[c+"op"+i];toNext(i);toast("Kept as is","check")}
+ /* the list has just moved up: the second half of a double-click lands on a line nobody looked at */
+ if(Date.now()-st.doneAt<600)return;
+ if(k==="edit"){keepTyped();var ed0=st.edit[c]||{},ed1={};Object.keys(ed0).forEach(function(j){if(st.typed[c+"trEd"+j]!==undefined)ed1[j]=1});ed1[i]=1;st.edit[c]=ed1;repanel();$("trEd"+i).focus()}
+ if(k==="cancel"){delete st.edit[c][i];repanel();delete st.typed[c+"trEd"+i];toRow(i)}
+ if(k==="save"&&put(c,q,$("trEd"+i).value,row.querySelector(".help.err"))){delete st.edit[c][i];repanel();delete st.typed[c+"trEd"+i];toRow(i);toast("Saved","check")}
+ if(k==="replace"){var t=row.querySelector("textarea"),p=row.querySelector(".help.err");if(t.value.trim()===src(q).trim())return err(p,"This is still the original line");if(put(c,q,t.value,p)){st.doneAt=Date.now();repanel();delete st.typed[c+"op"+i];toNext(i);toast("Replaced","check")}}
+ if(k==="keep"){st.doneAt=Date.now();job.keep(c,q);st.got[c]=false;repanel();delete st.typed[c+"op"+i];toNext(i);toast("Kept as is","check")}
  if(k==="retry"){if(!ready("sarvam"))return err(row.querySelector(".help.err"),"Sarvam is off. Turn it on in Settings.");var J=job;st.busy[c+i]=true;row.querySelector(".help.err").hidden=true;b.textContent="Retrying…";b.setAttribute("aria-disabled","true");if(J.state!=="running")J.o.lanes=lanes();
-  J.retry(c,q).then(function(ok){return ok?"":"No better translation came back. Type it here."},function(x){return x&&x.fail==="key"?"The Sarvam key isn’t valid.":x&&x.fail==="credit"?"The Sarvam account has no credit left.":x&&x.stop?"Stopped":"Sarvam couldn’t be reached. Try again."}).then(function(m){delete st.busy[c+i];if(job!==J)return;if(view!=="tr"||st.cur!==c){paint();return}if(J.S[c].kept[q])return;if(!m){st.got[c]=false;keepTyped();var mine=st.typed[c+"op"+i];if(mine!==undefined){st.edit[c]=i;st.typed[c+"trEd"+i]=mine}delete st.typed[c+"op"+i];var bx=$("op"+i);if(bx)bx.value=bx.defaultValue}repanel();if(!m)toast("Translated","check");else{var r=$("trPanel").querySelector('[data-i="'+i+'"] .help.err');if(r)err(r,esc(m))}})}});
+  /* the bar says so while the service is slow or busy */
+  (function look(){if(job!==J||!st.busy[c+i])return;paint();setTimeout(look,2000)})();
+  J.retry(c,q).then(function(ok){return ok?"":"No better translation came back. Type it here."},function(x){return x&&x.fail==="key"?"The Sarvam key isn’t valid.":x&&x.fail==="credit"?"The Sarvam account has no credit left.":x&&x.stop?"Stopped":x&&x.fail==="limit"?"Sarvam is too busy. Try again later.":x&&x.fail==="bad"?"Sarvam keeps sending answers that can’t be used. Try again later.":"Sarvam couldn’t be reached. Try again."}).then(function(m){delete st.busy[c+i];if(job!==J)return;
+   /* what the person had typed goes along to the line's own place, open and ready to save */
+   var own=!m&&!J.S[c].kept[q]&&typedOn(c,i,q);if(!m)st.got[c]=false;
+   if(view!=="tr"||st.cur!==c){paint();return}if(J.S[c].kept[q])return;var af=document.activeElement,at=!af||af===document.body||!!(af.closest&&af.closest('[data-i="'+i+'"]'));if(!m)st.doneAt=Date.now();repanel();if(own&&at&&$("trEd"+i))$("trEd"+i).focus();if(!m)toast("Translated","check");else{var r=$("trPanel").querySelector('[data-i="'+i+'"] .help.err');if(r)err(r,esc(m))}})}});
 })();
 
 drawReg();

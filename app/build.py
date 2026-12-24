@@ -47,6 +47,15 @@ i=head.rindex('</style>');head=head[:i]+css+head[i+8:]
 js=''
 for f in ['up','bptp','pdm','npa']:
     js+='<script>\n'+pathlib.Path(str(REPO/'engine')+'/%s.js'%f).read_text(encoding='utf-8').replace('</script','<\\/script')+'\n</script>\n'
+# own payment steps (all bots): one step per line, a number is removed only at the start of a line ("1. EMI or 2. Full due" stays whole)
+for a,b in [
+ ('    if((l.match(/(?:^|\\s)\\d+[.)]\\s+\\S/g)||[]).length>=2){out=out.concat(l.split(/(?:^|\\s)\\d+[.)]\\s+/));return;}\n',''),
+ ('    var q=l.match(/["“”][^"“”]+["“”]/g)||[];\n',''),
+ ('    if(q.length>=2&&!/[^\\s,;.।|\\/>→–—-]/.test(l.replace(/["“”][^"“”]+["“”]/g,""))){out=out.concat(q);return;}\n',''),
+ ('    if(one&&(l.match(/।/g)||[]).length>=2){out=out.concat(l.split("।").map(function(s){return s.trim();}).filter(Boolean).map(function(s){return s+"।";}));return;}\n',''),
+ ('s=(s||"").trim().replace(/^\\d+[.)]\\s*/,"").trim();','s=(s||"").trim().replace(/^[\\d०-९]+[.)](?![\\d०-९])\\s*/,"").trim();'),
+]:
+    assert js.count(a)==4,(a,js.count(a)); js=js.replace(a,b)
 app=pathlib.Path(str(REPO/'app/app.js')).read_text(encoding='utf-8')
 npa=pathlib.Path(str(REPO/'app/npa_app.js')).read_text(encoding='utf-8')
 app=rep(app,'\ndrawReg();\n})();','\n'+npa+'\ndrawReg();\n})();')

@@ -11,14 +11,14 @@ Pick the kind of call, fill in the client's details, choose how the bot should b
 2. Double-click it. It runs in any browser — no install, no server. Building bots works fully offline; only **Translate** needs the internet.
 3. Open a bot from the home page (grouped by loan life cycle: Pre Due → Post Due → Post Due – Broken Promise to Pay → NPA / Settlements), or press **Start a new bot** and answer a few questions.
 4. Fill in **Basics → Payment options → Call behaviour → Escalation**. The live preview shows exactly what changes in the bot and the analyzer as you go.
-   The client's own payment steps: every line you type becomes one step, and a step that asks the customer to tell an OTP, PIN, CVV, password or card number stops the build.
+   The client's own payment steps: every line you type becomes one step (a number inside a line doesn't split it), and a step that asks the customer to tell an OTP, PIN, CVV, password or card number stops the build.
 5. **Review & build** → **Files**:
    - **Magic Port ZIP** — the full bot for the PromptPort plugin's Magic Port import (checked with v5.9.6; a full migration runs on 2-field bots, 5-field bots take the prompt files only), in the plugin's own export format: the 5 prompt files, `magicport.json` (variables — every one the prompt uses plus `client_loan_id` — languages, post-call analysis prompt and keys) and `README-magicport.txt`. Recover overdue EMIs and Settle in one or two payments also carry the live on-call `send_payment_link` tool (only when the prompt can send the link; Authorization is the placeholder `Basic <base_64>`) and the webhook. Pre-call tools are never included; add them in the dashboard.
    - **Analyser Variables** — the post-call analysis keys on their own, as a ZIP with `post-call-analysis-keys.json` (PromptPort keys-export format) or copied as JSON.
    - **Post Call Analyser word count** — shown next to the file, counted the way the voice panel counts words; red, with a warning in Checks, when it is over the 5,000-word analysis limit.
    - **5 Buckets ZIP** — the five prompt files (`1_First_Message.md` … `5_FAQs.md`). **Copy** gives all five under `# First Message`, `# Objective`, `# Response Guidelines`, `# Conversation Flow`, `# FAQs`.
    - **Post Call Analyser** — the analyzer prompt.
-   - **PromptSmith Bot-Config** — download the setup to reload it later.
+   - **PromptSmith Bot-Config** — download the setup to reload it later. Only this file counts as saved: leaving a changed setup without it asks first. The browser's Back and Forward keep what you typed.
 
    Import with the PromptPort plugin: on Ringg each file goes into its own field; on Rezolv the plugin fills First message and combines the other four into Main prompt.
 
@@ -30,10 +30,11 @@ Pick the kind of call, fill in the client's details, choose how the bot should b
 
 **Translate** (top right) turns a finished prompt into Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu or Assamese.
 
-1. In **Settings**, paste your own Sarvam key (needed) and Claude key (optional second reviewer; skipped if the key is wrong, expired or out of credit), press **Save**, then **Test key**. Keys stay in your browser only, for 7 days, and go only to the service they belong to.
+1. In **Settings**, paste your own Sarvam key (needed) and Claude key (optional second reviewer; skipped if the key is wrong, expired, out of credit or at its monthly cap), press **Save**, then **Test key**. Keys stay in your browser only, for 7 days, and go only to the service they belong to.
 2. In **Translate**, add `.md` files or a 5-bucket, 2-bucket or Magic Port ZIP, or paste any text. Pick the languages and, if you like, a tone (Warm, Firm, Serious).
 3. Only the Indian-language lines are sent, including those typed in English letters. English text, variables, tools and layout are put back exactly as they were.
 4. Every line is checked. One that can't be trusted is listed under **Needs you**, to retry, type or keep. Then download one ZIP per language, with the same file names.
+5. If a service stops answering or its answers can't be used, the run stops, keeps the finished lines and offers **Continue**. Files in a ZIP that can't be read or are there twice are named.
 
 A line goes to "Needs you" when the translation loses or adds a "not", swaps before and after, changes a number, a day or who calls whom, adds a threat, or says someone has died; warnings about OTP, PIN, CVV and passwords are checked most strictly.
 
