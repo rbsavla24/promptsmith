@@ -8541,7 +8541,7 @@ var SKIP='<small>SKIPPED</small>';
 function steps(){var r=job.S[st.cur],no=skipped(st.cur),off=job.state==="stopped",on=r.on;return STEPS().map(function(s,i){if(no&&s==="Claude review")return '<li class="tr-no"><span class="d">'+(i+1)+'</span>'+s+SKIP+'</li>';var c=!on?"":i<r.stage?"done":i===r.stage?"now":"";return '<li class="'+c+'"><span class="d">'+(i<r.stage?tic("check"):i+1)+'</span>'+s+(!on?(i?'':'<small>Waiting</small>'):i===r.stage&&off?'<small>Stopped here</small>':i===r.stage&&/review/.test(s)?'<small>Round '+r.round+'</small>':'')+'</li>'}).join("")}
 function panel(){var c=st.cur,x=lang(c),h='<div class="tr-ph"><h2>'+x[0]+'<span>'+x[1]+'</span>'+(st.opt.tone==="same"?"":'<span class="pill">'+TONES.filter(function(t){return t[0]===st.opt.tone})[0][1]+' tone</span>')+'</h2>';
  if(!fin(c))return h+'</div><ol class="tr-steps" id="trSteps">'+steps()+'</ol>';
- return h+'<button class="btn" data-a="dl"'+(open_(c).length?' aria-disabled="true"':"")+'>'+tic("down")+'Download ZIP</button></div>'+(skipped(c)?'<ol class="tr-steps"><li class="tr-no"><span class="d">3</span>Claude review'+SKIP+'</li></ol>':'')+'<div class="tr-list">'+rows(c)+'</div>'}
+ return h+'<button class="btn" data-a="dl"'+(open_(c).length?' aria-disabled="true"':"")+'>'+tic("down")+'Download ZIP</button></div>'+'<div class="tr-list">'+rows(c)+'</div>'}
 function pair(a,b,c,src){return '<div class="tr-pair"><div><span class="l">Original</span><p'+(/[\u0900-\u097F]/.test(src)?' lang="hi"':'')+'>'+a+'</p></div><div><span class="l">'+lang(c)[0]+'</span><p>'+b+'</p></div></div>'}
 /* a rule with quoted words in it is shown whole; the quotes are lines of their own */
 var QM=/\uE000(\d+)\uE001/g;
